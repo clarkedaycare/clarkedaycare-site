@@ -174,7 +174,7 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
     var btn=form.querySelector('button[type=submit]'); var err=document.getElementById('sendErr');
     btn.disabled=true; if(err) err.hidden=true;
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
-      body:(function(){var fd=new FormData(form);form.querySelectorAll('input[type=date]').forEach(function(i){if(i.value&&!i.disabled){var d=new Date(i.value+'T12:00:00');fd.set(i.name,d.toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'}));}});return new URLSearchParams(fd).toString();})()})
+      body:(function(){var fd=new FormData(form);form.querySelectorAll('.dob3').forEach(function(w){var s=w.querySelectorAll('select');var v=[];s.forEach(function(x){fd.delete(x.name);if(!x.disabled)v.push(x.value)});if(v.length===3&&(v[0]||v[1]||v[2])){fd.set(w.getAttribute('data-field'),(v[0]+' '+v[1]+(v[2]?', '+v[2]:'')).trim());}});return new URLSearchParams(fd).toString();})()})
     .then(function(r){ if(!r.ok) throw new Error(r.status);
       document.getElementById('formWrap').hidden=true;
       var t=document.getElementById('thanks'); t.hidden=false; t.scrollIntoView({behavior:'smooth',block:'center'}); })
