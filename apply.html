@@ -204,7 +204,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
     var ss=w.querySelectorAll('select'), m=ss[0], d=ss[1], y=ss[2];
     var start=sel(startField), prog=sel(progField); if(!start||!prog) return;
     var hint=document.createElement('p'); hint.className='aghint';
-    hint.style.cssText='margin:8px 2px 0;font-size:16px;font-weight:600;line-height:1.45;color:#43557d';
+    hint.style.cssText='margin:10px 2px 0;font-size:18px;font-weight:600;line-height:1.4;text-wrap:balance;color:#43557d';
     prog.parentNode.appendChild(hint);
     function req(){var on=!w.closest('[hidden]');[m,d,y].forEach(function(x){x.required=on;});}
     REQS.push(req); req();
@@ -224,7 +224,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
       var sp=start.value?start.value.split(' '):null;
       if(!haveDob||!sp){
         Array.prototype.forEach.call(prog.options,function(o,i){o.disabled=true;}); prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= haveDob ? 'Now choose a start date. Children can start once they’re 7 months old, so earlier months are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
+        hint.textContent= haveDob ? 'Now pick a start date. Children can start from 7 months old.' : 'Choose a birth date and start date to match a program.'; hint.style.color='#43557d'; return;
       }
       var sm=MONTHS.indexOf(sp[0]), sy=parseInt(sp[1],10);
       var age=(sy-yi)*12+(sm-mi)-(dd>1?1:0);
@@ -232,11 +232,11 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
       prog.disabled=false;
       Array.prototype.forEach.call(prog.options,function(o,i){ if(i===0){o.disabled=true;return;} o.disabled=!(fit&&o.text.indexOf(fit.key)===0); if(!o.disabled) prog.selectedIndex=i; });
       if(!fit){ prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= age<MIN_AGE ? 'Children can start once they’re 7 months old. Please choose a later start date.' : 'Our programs are for children up to 5 years old. Please get in touch and we’ll be happy to help.';
+        hint.textContent= age<MIN_AGE ? 'Children start from 7 months old. Please pick a later date.' : 'Our programs are for children up to 5. Please get in touch.';
         hint.style.color='#c0392b'; return; }
       var yrs=Math.floor(age/12), mos=age%12;
-      var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years')+(mos?' '+mos+(mos===1?' month':' months'):'');
-      hint.textContent='Your child will be '+ageTxt+' old at the start date, so the '+fit.label+' program is the right fit.'; hint.style.color='#4f7a2a';
+      var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years');
+      hint.textContent='Your child will be '+ageTxt+' old, so '+fit.label+' is the right fit.'; hint.style.color='#4f7a2a';
     }
     [m,d,y,start].forEach(function(x){x.addEventListener('change',upd);});
     upd();
