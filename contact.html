@@ -201,14 +201,17 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
       var dd=parseInt(d.value,10);
       var haveDob=mi>=0&&yi&&dd;
       // grey out start months before the child is born
-      Array.prototype.forEach.call(start.options,function(o,i){ if(i===0) return;
-        var p=o.text.split(' '), sm=MONTHS.indexOf(p[0]), sy=parseInt(p[1],10);
-        o.disabled=!!(haveDob&&((sy-yi)*12+(sm-mi)-(dd>1?1:0))<MIN_AGE); });
-      if(start.selectedOptions[0]&&start.selectedOptions[0].disabled&&start.selectedIndex>0){start.selectedIndex=0;}
+      // only list the start months the child is old enough for
+      if(!start._all){start._all=Array.prototype.slice.call(start.options,1);}
+      var cur=start.value;
+      while(start.options.length>1){start.remove(1);}
+      start._all.forEach(function(o){ var p=o.text.split(' '), sm=MONTHS.indexOf(p[0]), sy=parseInt(p[1],10);
+        if(!(haveDob&&((sy-yi)*12+(sm-mi)-(dd>1?1:0))<MIN_AGE)){o.disabled=false;start.appendChild(o);} });
+      start.value=cur; if(start.value!==cur){start.selectedIndex=0;}
       var sp=start.value?start.value.split(' '):null;
       if(!haveDob||!sp){
         Array.prototype.forEach.call(prog.options,function(o,i){o.disabled=true;}); prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= haveDob ? 'Now choose a start date. Children can start once they’re 7 months old, so earlier months are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
+        hint.textContent= haveDob ? 'Now choose a start date. Children can start once they’re 7 months old, so only months from then on are shown.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
       }
       var sm=MONTHS.indexOf(sp[0]), sy=parseInt(sp[1],10);
       var age=(sy-yi)*12+(sm-mi)-(dd>1?1:0);
