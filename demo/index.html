@@ -51,6 +51,9 @@ function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=ne
   const note=(k,n,o)=>{if(kids[k]){kids[k].note=n;if(o)kids[k].noteOut=o}};
   note('k0','Grandma is picking up today');note('k9','Picking up early at 3:30 for a dentist appointment',full?'Away Friday':0);note('k2','Has a slight cough, please call if it gets worse');note('k12','Bottle in the bag, last fed at 7:00');note('k27','Dropping lunch off later today');note('k17','Dad is picking up today');
   if(full&&kids.k9)kids.k9.out=at(15,25);
+  const by=(k,f,w,r)=>{if(kids[k]&&kids[k][f==='in'?'in':'out']){kids[k][f+'By']=w;kids[k][f+'Reason']=r}};
+  by('k7','in','Priya Sharma','Parent forgot to sign in');by('k16','in','Hannah Park','Parent forgot to sign in');by('k30','in','Leila Hosseini','Parent forgot to sign in');
+  if(full){by('k5','out','Maria Lopez','Parent forgot to sign out');by('k20','out','Grace Liu','Parent forgot to sign out');by('k32','out','Julia Novak','Parent forgot to sign out')}
   if(kids.k2&&kids.k29){const p=x=>x;kids.k29.in=p(kids.k2.in);if(kids.k2.out)kids.k29.out=p(kids.k2.out);else delete kids.k29.out}
   S.forEach((x,i)=>{if(!full&&i==7)return;const h=SH[i];const r={name:x[0],role:x[1],room:x[2],in:at(h[0],h[1])};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]);staff['s'+i]=r});
   store['days/'+key(d)]={date:key(d),kids,staff}}
