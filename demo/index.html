@@ -72,6 +72,9 @@ window.claude={use:async n=>n==='db'?{doc:docRef,collection:p=>q(p)}:n==='downlo
 .clock b{display:block;font-size:34px;font-weight:700;line-height:1;white-space:nowrap}
 .clock span{font-size:16px;color:var(--soft)}
 .banner{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:var(--cr);border:1.5px solid var(--pe);font-size:16px}
+.bic{display:inline-block;width:34px;height:34px;flex:none;margin-right:2px;vertical-align:-7px;background:var(--logo) 0 0/102px 34px no-repeat}
+#recBody .progh{margin-top:40px;padding-top:34px;border-top:2px solid #dde2ec}
+#recBody .progh:first-child{margin-top:8px;padding-top:0;border-top:0}
 </style>
 <header class="wrap">
   <div class="top">
@@ -538,8 +541,8 @@ function drawRec(){const {k,d}=recCache;const {kr,sr}=dayRows(d);const live=k===
   const other=sr.filter(x=>!ROOMS.some(r=>r.id===x.room));
   $('#recBody').innerHTML=kr.map(({r,rows})=>{const st=sr.filter(x=>x.room===r.id);
     const nk=rows.filter(x=>x.in).length,ne=st.filter(x=>x.in).length;
-    return `<div class="ghead">${dot(r)}${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="cnt"><span>Children <b>${nk}<i> / ${r.cap}</i></b></span><span class="${ne>=r.edu?'full':''}">Educators <b>${ne}<i> / ${r.edu}</i></b></span></span></div><div class="grp">${ed(st,r.edu)}<div class="gdiv"></div>${ch(rows,r.cap)}</div>`}).join('')+
-    (other.length?`<div class="ghead"><span class="dot" style="background:#43557d"></span>Other staff</div><div class="grp">${ed(other)}</div>`:'')+
+    return `<div class="ghead progh"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="cnt"><span>Children <b>${nk}<i> / ${r.cap}</i></b></span><span class="${ne>=r.edu?'full':''}">Educators <b>${ne}<i> / ${r.edu}</i></b></span></span></div><div class="grp">${ed(st,r.edu)}<div class="gdiv"></div>${ch(rows,r.cap)}</div>`}).join('')+
+    (other.length?`<div class="ghead progh"><span class="bic" aria-hidden="true"></span>Other staff</div><div class="grp">${ed(other)}</div>`:'')+
     `<p class="foot2">Tap any row to fix a time. Hours have ${LUNCH()} min of lunch taken off shifts of 5 hours or more.</p>`;
   $$('[data-ed]').forEach(tr=>tr.onclick=()=>{const [kind,id]=tr.dataset.ed.split('|');const a=((recCache.d||{})[kind]||{})[id]||{};
     if(kind==='kids'&&recCache.k===today){fixWho='Director';fixBack=()=>{fixWho=null;fixBack=null;go('admin')};return boardMenu(id)}editRow(kind,id)});}
@@ -635,6 +638,7 @@ $('#np').oninput=()=>{const v=$('#np').value.trim();$('#pmsg').textContent=v.len
 /* ---------- data ---------- */
 function refresh(){const v=($$('.view').find(s=>!s.hidden)?.id||'').slice(2);if(v==='home')renderHome();if(v==='room')renderRoom();if(v==='family')renderFamily();if(v==='board')renderBoard();if(v==='admin'){renderKidAdmin();renderStaffAdmin();if(recCache&&recCache.k===today){recCache.d=day;drawRec()}}}
 function subDay(){if(!db)return;if(unDay)unDay();day={};unDay=db.doc('days/'+today).onSnapshot(s=>{day=s.exists?s.data():{};refresh()},e=>banner('Lost connection to today\'s records. Reload the page.'));}
+document.documentElement.style.setProperty('--logo',`url("${$('.top img').src}")`);
 renderHome();
 (async()=>{db=await claude.use('db');dl=await claude.use('downloads');
   if(!db){banner('Records can\'t be saved in this view. Open the app from claude.ai while signed in.');return}
