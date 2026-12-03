@@ -619,7 +619,7 @@ td.note{color:#3d6a1f;font-size:15px}td.note b{color:#102a5c}.nl+.nl{margin-top:
 @page{size:letter;margin:11mm 12mm}</style></head><body>${body}${anyEd?'<p class="f">* Time corrected by admin.</p>':''}</body></html>`;
   save(`Clarke attendance ${k}.html`,html)}
 function renderKidAdmin(){famOptions();$('#kidAdmin').innerHTML=ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id);
-  return `<div class="ghead">${dot(r)}${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="meta">${l.length} ${l.length===1?'child':'children'}</span></div><div class="grp">`+
+  return `<div class="ghead"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="meta">${l.length} ${l.length===1?'child':'children'}</span></div><div class="grp">`+
   (l.length?l.map((k,i)=>`<div class="gr" style="grid-template-columns:minmax(0,1fr) auto auto auto"><span class="nm">${esc(k.first)} ${esc(k.last)}<span class="rl">Family code ${esc(k.fam||'—')}${k.fam&&famKids(String(k.fam)).length>1?' · siblings: '+esc(famKids(String(k.fam)).filter(o=>o.id!==k.id).map(o=>o.first).join(', ')):''}</span></span><button class="lnk" data-nf="${esc(k.id)}">Reset code</button><select data-mv="${esc(k.id)}" aria-label="Room">${ROOMS.map(o=>`<option value="${o.id}" ${o.id==k.room?'selected':''}>Room ${o.id}</option>`).join('')}</select><button class="rm" data-rm="${esc(k.id)}">Remove</button></div>`).join(''):'<div class="empty2">No children yet.</div>')+'</div>'}).join('');
   $$('[data-nf]').forEach(b=>b.onclick=()=>{const k=kids.find(x=>x.id===b.dataset.nf);const sib=k.fam?famKids(String(k.fam)):[k];const who=sib.map(x=>x.first).join(' & ');
     openDlg(`<h2>Reset family code</h2><p style="margin-bottom:16px">For ${esc(who)}. The old code will stop working. Give the family their new code.</p><div class="fld"><input id="nfc" inputmode="numeric" maxlength="4" value="${famCode()}" style="font-size:28px;font-weight:700;text-align:center;letter-spacing:.2em"></div><p class="kmsg" id="nfm"></p><div class="acts"><button class="big yes" id="es">Save code</button><button class="big no" id="dn">Cancel</button></div>`);
@@ -641,7 +641,7 @@ const SHIFTS=['7:30-16:30','8:00-17:00','8:30-17:30'];
 function shf(v){if(!v)return '';const f=t=>{let[h,m]=t.split(':').map(Number);const ap=h>=12?' PM':' AM';h=h>12?h-12:h;return h+':'+String(m).padStart(2,'0')+ap};const[a,b]=v.split('-');return f(a)+' – '+f(b)}
 function shOf(x){return x.shift??staff.find(s=>s.id===x.id)?.shift??''}
 function renderStaffAdmin(){$('#staffAdmin').innerHTML=SLOTS.map(sl=>{const l=staff.filter(x=>(+x.room||0)===sl.id);if(!l.length&&sl.id===0)return '';
-  return `<div class="ghead">${dot(ROOMS.find(x=>x.id===sl.id)||null)}${sl.id===0?'Not in a room':(sl.id===3?'Preschool':'Infant &amp; Toddler')+' · Room '+sl.id}<span class="meta">${l.length} ${l.length===1?'educator':'educators'}</span></div><div class="grp">`+
+  return `<div class="ghead"><span class="bic" aria-hidden="true"></span>${sl.id===0?'Not in a room':(sl.id===3?'Preschool':'Infant &amp; Toddler')+' · Room '+sl.id}<span class="meta">${l.length} ${l.length===1?'educator':'educators'}</span></div><div class="grp">`+
   (l.length?l.map(s=>`<div class="gr" style="grid-template-columns:minmax(0,1fr) auto auto auto auto"><span class="nm">${esc(s.name)}<span class="rl">${s.role?esc(s.role)+' · ':''}${s.temp?`Starter code ${esc(s.pin)}`:'Own code set'}</span></span><select data-ssh="${esc(s.id)}" aria-label="Shift"><option value="">No set shift</option>${SHIFTS.map(o=>`<option value="${o}" ${o===(s.shift||'')?'selected':''}>${shf(o)}</option>`).join('')}</select><select data-smv="${esc(s.id)}" aria-label="Room">${SLOTS.map(o=>`<option value="${o.id}" ${o.id===(+s.room||0)?'selected':''}>${o.id?'Room '+o.id:'No room'}</option>`).join('')}</select><button class="lnk" data-pin="${esc(s.id)}">Reset code</button><button class="rm" data-srm="${esc(s.id)}">Remove</button></div>`).join(''):'<div class="empty2">No educators yet.</div>')+'</div>'}).join('');
   $$('[data-ssh]').forEach(x=>x.onchange=()=>need()&&db.doc('staff/'+x.dataset.ssh).update({shift:x.value}));
   $$('[data-smv]').forEach(x=>x.onchange=()=>need()&&db.doc('staff/'+x.dataset.smv).update({room:+x.value}));
@@ -684,12 +684,23 @@ renderHome();
   .rc p,.rc.v[data-parents] p,.rc.s p{font-size:15px;line-height:1.3}
   .rc .arr{font-size:28px}
   .forstaff{margin:12px 4px -4px;font-size:14px}
-  .foot{position:static;justify-content:center;padding:26px 20px 100px}
+  .view{padding:16px 0 32px}
+  .foot{position:static;justify-content:center;padding:0 20px 40px}
+  #staffAdmin select[data-ssh]{flex:1 1 100%}
   .datebar{flex-wrap:wrap;gap:8px}.dlabel{flex:1;min-width:0}.dlabel b{font-size:20px}
   .dbsp{display:block;flex:0 0 100%;height:0}.datebar .pill{flex:1;padding:10px 8px;font-size:15px}
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat b{font-size:26px}.stat span{font-size:12px;display:block;line-height:1.25}
   .ghead.progh{flex-wrap:wrap;font-size:21px}.ghead.progh .cnt{flex:0 0 100%;margin:8px 0 0}
   .gsub b{white-space:nowrap}.gsub b small{white-space:nowrap}
+  .ghead{flex-wrap:wrap;font-size:20px;row-gap:2px}.ghead .meta{flex:0 0 100%;margin:2px 0 0;font-size:13px}
+  .rtitle{gap:12px;margin-top:14px}.rtitle .badge{width:50px;height:50px;font-size:22px}.rtitle h1{font-size:28px;line-height:1.1}
+  .fk{grid-template-columns:50px minmax(0,1fr);gap:12px 14px;padding:16px;min-height:0;border-radius:22px}
+  .fk .badge{width:50px;height:50px;font-size:22px}.fkt b{font-size:26px}.fkt .fr2{font-size:15px}.fkt .fs{font-size:14px}
+  .fk .fa{grid-column:1/-1;display:flex;justify-content:center;width:100%;text-align:center}
+  #kidAdmin .gr,#staffAdmin .gr{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px}
+  #kidAdmin .gr .nm,#staffAdmin .gr .nm{flex:0 0 100%;font-size:18px}
+  #kidAdmin select,#staffAdmin select{flex:1;min-width:0}
+  .fr{padding:0 14px;gap:8px}.fr label{width:96px;font-size:15px}.fr select,.fr input{min-width:0;flex:1}
   .c4{grid-template-columns:minmax(0,1fr) 62px 58px 42px!important;gap:6px!important;padding-left:14px!important;padding-right:14px!important}.c4 .tc{font-size:14px}.c4 .nm{font-size:17px}.c4 .rl{font-size:13px}.c4 .live{font-size:14px}
 }
 </style>
