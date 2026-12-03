@@ -275,7 +275,7 @@ button.gr:active{background:#f7f8fa}
     <form class="form" id="kidForm">
       <div class="fr"><label for="kf">First name</label><input id="kf" required autocomplete="off"></div>
       <div class="fr"><label for="kl">Last name</label><input id="kl" required autocomplete="off"></div>
-      <div class="fr"><label for="kfm">Family</label><select id="kfm"><option value="new">New family</option><option value="sib">Brother or sister of a child here</option></select></div>
+      <div class="fr"><label for="kfm">Family</label><select id="kfm"><option value="new">New family</option><option value="sib">Sibling of a child here</option></select></div>
       <div class="fr" id="kfNew"><label for="kfam">Family code</label><input id="kfam" inputmode="numeric" maxlength="4" placeholder="Leave blank and we'll make one" autocomplete="off"></div>
       <div class="fr" id="kfSib" hidden><label for="ksib">Sibling of</label><select id="ksib"></select></div>
       <p class="kmsg" id="kmsg" role="alert"></p>
@@ -735,7 +735,7 @@ html,body,button,a{touch-action:manipulation}html{-webkit-text-size-adjust:100%;
   #kidAdmin .gr .nm,#staffAdmin .gr .nm{flex:0 0 100%;font-size:18px}
   #kidAdmin select,#staffAdmin select{flex:1;min-width:0}
   .fr{padding:0 14px;gap:8px}.fr label{width:96px;font-size:15px}.fr select,.fr input{min-width:0;flex:1}
-  .c4{grid-template-columns:minmax(0,1fr) 62px 58px 42px!important;gap:6px!important;padding-left:14px!important;padding-right:14px!important}.c4 .tc{font-size:14px}.c4 .nm{font-size:17px}.c4 .rl{font-size:13px}.c4 .live{font-size:14px}
+  .c4{grid-template-columns:minmax(0,1fr) 60px 58px 54px!important;gap:6px!important;padding-left:14px!important;padding-right:14px!important}.c4 .tc,#recBody .c3 .tc{font-size:15px}#recBody .c3{padding-left:14px;padding-right:14px}.gr.c3 .nm,.gr.c4 .nm{font-size:18px}.gsub b{font-size:22px!important}.c4 .hr .edited{display:block;font-size:11px;white-space:normal;line-height:1.2}.c4 .rl{font-size:13px}.c4 .live{font-size:14px}
 }
 </style>
 </body>
