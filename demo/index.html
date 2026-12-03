@@ -686,6 +686,16 @@ renderHome();
   .rc .arr{font-size:28px}
   .forstaff{margin:12px 4px -4px;font-size:14px}
   html,body{overscroll-behavior-y:none}
+  body{display:flex;flex-direction:column;min-height:100svh}
+  main.wrap{flex:1;display:flex;flex-direction:column;width:100%;box-sizing:border-box}
+  main .view:not([hidden]){flex:1;display:flex;flex-direction:column}
+  #v-home .hello{margin:10px 0 22px}#v-home .hello h1{font-size:46px}#v-home .hello img{height:136px}
+  header.wrap{width:100%;box-sizing:border-box}
+  #v-home .rooms{flex:1;align-content:center;gap:14px}
+  #v-home .forstaff{margin:6px 4px -4px}
+  #v-home .rc{min-height:clamp(100px,17svh,160px);padding:18px 20px}#v-home .rc h2{font-size:28px}#v-home .rc p{font-size:16px}
+  #v-home .rc .badge{width:62px;height:62px}
+  #v-family #famList{flex:1}
   .view{padding:16px 0 16px}
   .foot{position:static;justify-content:center;padding:0 20px 24px}
   .ov{padding:16px}.dlg{padding:26px 20px 22px;border-radius:28px}.dlg h2{font-size:26px}
