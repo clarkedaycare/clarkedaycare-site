@@ -305,6 +305,7 @@ button.gr:active{background:#f7f8fa}
 .dlg p{font-size:20px;color:var(--soft);margin:0 0 26px}
 .dlg .acts{display:grid;gap:12px}
 .big{font-size:24px;font-weight:700;padding:20px;border-radius:999px;min-height:72px}
+.big.navy{background:var(--n);color:#fff;box-shadow:0 5px 0 #0a1c40}
 .big.yes{background:var(--g);color:#fff;box-shadow:0 5px 0 #4f7a2a}
 .big.no{box-shadow:inset 0 0 0 2px var(--n)}
 .tick{width:110px;height:110px;border-radius:50%;background:var(--lg);display:grid;place-items:center;margin:0 auto 18px}
@@ -451,7 +452,7 @@ function staffClock(){if(!need())return;
     {sub:'Enter your staff code',link:'Change my code',onLink:()=>pinPad('Change my code',v=>staff.find(x=>String(x.pin)===v)||false,s=>newCode(s,()=>done('Code changed','','Use your new code next time.'),'Hi '+s.name.split(' ')[0]),{sub:'Enter your current code'})});}
 function staffMenu(s){const first=s.name.split(' ')[0];const a=(day.staff||{})[s.id]||{};const r=ROOMS.find(x=>x.id==s.room);
   const act=!a.in?'Clock in':!a.out?'Clock out':null;
-  openDlg(`<h2 style="margin-bottom:6px">Hi ${esc(first)}</h2><p style="margin-bottom:22px">${a.in?`Clocked in at ${esc(tm(a.in))}${a.out?' · out at '+esc(tm(a.out)):''}`:'What would you like to do?'}</p><div class="acts">${act?`<button class="big yes" id="m1">${act}</button>`:''}${r?`<button class="big no" id="m2">See ${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}</button>`:''}<button class="txtbtn" id="dn" style="margin-top:4px">Close</button></div>`);
+  openDlg(`<h2 style="margin-bottom:6px">Hi ${esc(first)}</h2><p style="margin-bottom:22px">${a.in?`Clocked in at ${esc(tm(a.in))}${a.out?' · out at '+esc(tm(a.out)):''}`:'What would you like to do?'}</p><div class="acts">${r?`<button class="big navy" id="m2">See ${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}</button>`:''}${act?`<button class="big ${a.in?'no':'yes'}" id="m1">${act}</button>`:''}<button class="txtbtn" id="dn" style="margin-top:4px">Close</button></div>`);
   if(act)$('#m1').onclick=()=>clock(s);if(r)$('#m2').onclick=()=>{closeDlg();board=r.id;go('board')};$('#dn').onclick=closeDlg;}
 function renderBoard(){const r=ROOMS.find(x=>x.id===board);if(!r)return go('home');const K=day.kids||{},S=day.staff||{};
   const list=kids.filter(k=>k.room==r.id).map(k=>({...k,a:K[k.id]||{}}));const inK=list.filter(x=>x.a.in).sort((x,y)=>x.a.in.localeCompare(y.a.in)||x.first.localeCompare(y.first)),abs=list.filter(x=>!x.a.in);
