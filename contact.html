@@ -25,7 +25,7 @@ body{margin:0;background:#ffffff}
 .root{background:#ffffff!important}
 .root .card,.root .faq{background:#ffffff!important;border:1.5px solid #f0c9a0!important;box-shadow:0 4px 14px rgba(16, 42, 92, 0.05)!important}
 .root .photo{box-shadow:none!important}
-.root .hreg,.root a.cbtn[href="register.html"]{background:#ffffff!important;color:#102a5c!important;box-shadow:inset 0 0 0 2px #102a5c}
+.root .hreg,.root a.cbtn[href="apply.html"]{background:#ffffff!important;color:#102a5c!important;box-shadow:inset 0 0 0 2px #102a5c}
 .root section.hero{padding-bottom:28px!important}
 .root form button[type=submit]{background:#ffffff!important;color:#102a5c!important;box-shadow:inset 0 0 0 2px #102a5c!important;padding:9px 32px!important;font-size:18px!important}
 a{color:#102a5c}a:hover{color:#e06c0a}
@@ -128,7 +128,7 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
 <a href="space.html" style="text-decoration: none; color: #102a5c;">Our Space</a>
 <a href="faq.html" style="text-decoration: none; color: #102a5c;">FAQ</a>
 </nav>
-<a class="hreg" href="register.html" style="text-decoration: none; background: #ffffff; color: #102a5c; box-shadow: inset 0 0 0 2px #102a5c; padding: 12px 40px; border-radius: 999px; font-weight: 700; font-size: 21px">Register</a>
+<a class="hreg" href="apply.html" style="text-decoration: none; background: #ffffff; color: #102a5c; box-shadow: inset 0 0 0 2px #102a5c; padding: 12px 40px; border-radius: 999px; font-weight: 700; font-size: 21px">Apply now</a>
 </div>
 </header>
 <section class="sec hero" style="max-width: 980px; margin: 0 auto; padding: 36px 32px 48px; text-align: center">
@@ -145,7 +145,7 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
 <label class="fld"><span>Phone <span style="font-weight:500;color:#43557d">(optional)</span></span><input type="tel" name="Phone" autocomplete="tel"></label>
 <label class="fld" style="grid-column: 1 / -1">Email<input type="email" name="Email" autocomplete="email" required></label>
 <label class="fld" style="grid-column: 1 / -1">Message<textarea name="Message" rows="5" required></textarea></label>
-<p style="grid-column: 1 / -1; margin: 0; text-align: center; font-size: 16px">Looking to enrol? Please use our <a href="register.html" style="font-weight:700;text-decoration:none">registration</a> or <a href="waitlist.html" style="font-weight:700;text-decoration:none">waitlist</a> <span style="white-space:nowrap">form instead.</span></p>
+<p style="grid-column: 1 / -1; margin: 0; text-align: center; font-size: 16px">Looking to enrol? Please fill out our <a href="apply.html" style="font-weight:700;text-decoration:none">application</a> <span style="white-space:nowrap">form instead.</span></p>
 <p class="priv" style="grid-column: 1 / -1; margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #43557d">Your information is kept confidential and used only to respond to <span style="white-space: nowrap">your message.</span></p>
 <p id="sendErr" hidden role="alert" style="grid-column: 1 / -1; margin: 0; text-align: center; color: #c0392b; font-weight: 600; font-size: 16px">Sorry, something went wrong. Please try again or email us at hello@clarkedaycare.com.</p>
 <button type="submit" style="grid-column: 1 / -1; justify-self: center; border: 0; cursor: pointer; background: #102a5c; color: #ffffff; padding: 11px 40px; border-radius: 999px; font-family: Outfit, sans-serif; font-weight: 700; font-size: 19px">Send message</button>
@@ -170,9 +170,62 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
   var addWrap=document.getElementById('addSibWrap'), sibWrap=document.getElementById('sibWrap');
   if(add) add.addEventListener('click',function(){addWrap.hidden=true;sibWrap.hidden=false;});
   if(rem) rem.addEventListener('click',function(){sibWrap.hidden=true;addWrap.hidden=false;
-    sibWrap.querySelectorAll('input,select').forEach(function(el){ if(el.tagName==='SELECT'){el.selectedIndex=0}else{el.value=''} });});
+    sibWrap.querySelectorAll('input,select').forEach(function(el){ if(el.tagName==='SELECT'){el.selectedIndex=0;el.dispatchEvent(new Event('change'))}else{el.value=''} });});
+
+  // --- match program to child's age at the start date ---
+  var REQS=[];
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var PROGS=[{key:'Infant',min:0,max:18,label:'Infant'},{key:'Toddler',min:18,max:36,label:'Toddler'},{key:'Preschool',min:36,max:72,label:'Preschool'}];
+  function sel(n){return form.querySelector('[name="'+n+'"]');}
+  function setup(prefix,dobField,startField,progField){
+    var w=form.querySelector('.dob3[data-field="'+dobField+'"]'); if(!w) return;
+    var ss=w.querySelectorAll('select'), m=ss[0], d=ss[1], y=ss[2];
+    var start=sel(startField), prog=sel(progField); if(!start||!prog) return;
+    var hint=document.createElement('p'); hint.className='aghint';
+    hint.style.cssText='margin:6px 2px 0;font-size:14px;font-weight:500;line-height:1.4;color:#43557d';
+    prog.parentNode.appendChild(hint);
+    function req(){var on=!w.closest('[hidden]');[m,d,y].forEach(function(x){x.required=on;});}
+    REQS.push(req); req();
+    function upd(){
+      var mi=MONTHS.indexOf(m.value), yi=parseInt(y.value,10);
+      // days in month
+      if(mi>=0){var dim=new Date(yi||2024,mi+1,0).getDate();
+        Array.prototype.forEach.call(d.options,function(o,i){ if(i>0){o.disabled=parseInt(o.value||o.text,10)>dim;} });
+        if(d.selectedOptions[0]&&d.selectedOptions[0].disabled){d.selectedIndex=0;}}
+      var dd=parseInt(d.value,10);
+      var haveDob=mi>=0&&yi&&dd;
+      // grey out start months before the child is born
+      Array.prototype.forEach.call(start.options,function(o,i){ if(i===0) return;
+        var p=o.text.split(' '), sm=MONTHS.indexOf(p[0]), sy=parseInt(p[1],10);
+        o.disabled=!!(haveDob&&(sy*12+sm)<(yi*12+mi)); });
+      if(start.selectedOptions[0]&&start.selectedOptions[0].disabled&&start.selectedIndex>0){start.selectedIndex=0;}
+      var sp=start.value?start.value.split(' '):null;
+      if(!haveDob||!sp){
+        Array.prototype.forEach.call(prog.options,function(o,i){o.disabled=true;}); prog.selectedIndex=0; prog.disabled=true;
+        hint.textContent= haveDob ? 'Now choose a start date. Months before your child’s birth are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
+      }
+      var sm=MONTHS.indexOf(sp[0]), sy=parseInt(sp[1],10);
+      var age=(sy-yi)*12+(sm-mi)-(dd>1?1:0);
+      var fit=null; PROGS.forEach(function(g){ if(age>=g.min&&age<g.max) fit=g; });
+      prog.disabled=false;
+      Array.prototype.forEach.call(prog.options,function(o,i){ if(i===0){o.disabled=true;return;} o.disabled=!(fit&&o.text.indexOf(fit.key)===0); if(!o.disabled) prog.selectedIndex=i; });
+      if(!fit){ prog.selectedIndex=0; prog.disabled=true;
+        hint.textContent= age<0 ? 'Please choose a start date after your child is born.' : 'Our programs are for children up to 5 years old. Please get in touch and we’ll be happy to help.';
+        hint.style.color='#c0392b'; return; }
+      var yrs=Math.floor(age/12), mos=age%12;
+      var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years')+(mos?' '+mos+(mos===1?' month':' months'):'');
+      hint.textContent='Your child will be '+ageTxt+' old at the start date, so the '+fit.label+' program is the right fit.'; hint.style.color='#4f7a2a';
+    }
+    [m,d,y,start].forEach(function(x){x.addEventListener('change',upd);});
+    upd();
+  }
+  setup('', "Child's date of birth or due date", 'Preferred start date', 'Program');
+  setup('sib', "Sibling's date of birth or due date", "Sibling's preferred start date", "Sibling's program");
+  [add,rem].forEach(function(b){ if(b) b.addEventListener('click',function(){REQS.forEach(function(f){f();});}); });
   form.addEventListener('submit',function(e){
     e.preventDefault();
+    var progs=[].filter.call(form.querySelectorAll('select[name$="rogram"]'),function(x){return !x.closest('[hidden]')&&!x.value;});
+    if(progs.length){ var h=progs[0].parentNode.querySelector('.aghint'); if(h){h.style.color='#c0392b';} progs[0].parentNode.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(sibWrap){sibWrap.querySelectorAll('input,select').forEach(function(el){el.disabled=sibWrap.hidden;});}
     var btn=form.querySelector('button[type=submit]'); var err=document.getElementById('sendErr');
     btn.disabled=true; if(err) err.hidden=true;
