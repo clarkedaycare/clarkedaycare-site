@@ -389,7 +389,7 @@ function tick(){const d=new Date();$('#clk').textContent=d.toLocaleTimeString('e
 tick();setInterval(tick,15000);
 
 /* ---------- views ---------- */
-function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('.foot').hidden=v==='admin'||v==='board';document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
+function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('.foot').hidden=v!=='home';document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
   if(v==='home')renderHome();if(v==='room')renderRoom();if(v==='family')renderFamily();if(v==='board')renderBoard();if(v==='admin'){renderAdmin();}}
 function resetIdle(v){clearTimeout(idle);const cur=v||($$('.view').find(s=>!s.hidden)?.id||'').slice(2);
   if(cur&&cur!=='home')idle=setTimeout(()=>go('home'),cur==='admin'?300000:cur==='board'?180000:cur==='family'?45000:60000);}
@@ -697,6 +697,8 @@ renderHome();
   .fk{grid-template-columns:50px minmax(0,1fr);gap:12px 14px;padding:16px;min-height:0;border-radius:22px}
   .fk .badge{width:50px;height:50px;font-size:22px}.fkt b{font-size:26px}.fkt .fr2{font-size:15px}.fkt .fs{font-size:14px}
   .fk .fa{grid-column:1/-1;display:flex;justify-content:center;width:100%;text-align:center}
+  .fk{gap:10px 12px;padding:14px;margin-bottom:12px}.fk .badge{width:44px;height:44px;font-size:20px}.fk .fa{padding:11px 16px;font-size:17px}.fkt b{font-size:24px}
+  #v-family h1{font-size:34px!important;margin:4px 0 4px!important}#v-family .sub{font-size:15px;margin-bottom:14px}#v-family .big{min-height:52px;padding:12px;font-size:19px}
   #kidAdmin .gr,#staffAdmin .gr{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 16px}
   #kidAdmin .gr .nm,#staffAdmin .gr .nm{flex:0 0 100%;font-size:18px}
   #kidAdmin select,#staffAdmin select{flex:1;min-width:0}
