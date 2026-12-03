@@ -668,5 +668,30 @@ renderHome();
 })();
 }
 </script>
+<style id="mobile">
+@media (max-width:600px){
+  .top{padding:14px 0 12px;gap:10px}.top img{height:50px}
+  .clock b{font-size:24px}.clock span{font-size:13px;white-space:nowrap}
+  .hello{grid-template-columns:minmax(0,1fr) 92px;gap:8px;margin:6px 0 18px}
+  .hello h1{font-size:42px;line-height:1.04}
+  .hello img{height:118px;margin-bottom:-4px}
+  .hello .sub{font-size:16px}
+  .rooms{gap:14px}
+  .rc,.rc.v[data-parents]{grid-template-columns:58px minmax(0,1fr) auto;gap:14px;padding:18px 18px;min-height:0;border-radius:22px}
+  .rc .badge,.rc.v[data-parents] .badge{width:58px;height:58px;font-size:26px}
+  .rc .badge svg{width:30px;height:30px}
+  .rc h2,.rc.v[data-parents] h2,.rc.s h2{font-size:26px}
+  .rc p,.rc.v[data-parents] p,.rc.s p{font-size:15px;line-height:1.3}
+  .rc .arr{font-size:28px}
+  .forstaff{margin:12px 4px -4px;font-size:14px}
+  .foot{position:static;justify-content:center;padding:26px 20px 100px}
+  .datebar{flex-wrap:wrap;gap:8px}.dlabel{flex:1;min-width:0}.dlabel b{font-size:20px}
+  .dbsp{display:block;flex:0 0 100%;height:0}.datebar .pill{flex:1;padding:10px 8px;font-size:15px}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}.stat b{font-size:26px}.stat span{font-size:12px;display:block;line-height:1.25}
+  .ghead.progh{flex-wrap:wrap;font-size:21px}.ghead.progh .cnt{flex:0 0 100%;margin:8px 0 0}
+  .gsub b{white-space:nowrap}.gsub b small{white-space:nowrap}
+  .c4{grid-template-columns:minmax(0,1fr) 62px 58px 42px!important;gap:6px!important;padding-left:14px!important;padding-right:14px!important}.c4 .tc{font-size:14px}.c4 .nm{font-size:17px}.c4 .rl{font-size:13px}.c4 .live{font-size:14px}
+}
+</style>
 </body>
 </html>
