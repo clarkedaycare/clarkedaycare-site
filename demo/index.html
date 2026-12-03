@@ -474,7 +474,7 @@ function boardFix(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)re
   const def=mode==='in'?'Parent forgot to sign in':'Parent forgot to sign out';
   openDlg(`<h2 style="margin-bottom:6px">${esc(k.first)} ${esc(k.last)}</h2><p style="margin-bottom:18px">${mode==='in'?'Not signed in today':mode==='out'?'Signed in at '+esc(tm(a.in)):'Signed out at '+esc(tm(a.out))}</p>
    <div class="fld"><label for="bt">${mode==='in'?'Sign-in time':'Sign-out time'}</label><input type="time" id="bt" value="${mode==='outfix'?hm(a.out):hhmm}"></div>
-   <div class="fld"><label for="br">Reason</label><select id="br" style="width:100%"><option>Parent forgot to sign in</option><option>Parent forgot to sign out</option><option value="other">Other</option></select></div>
+   <div class="fld"><label for="br">Reason</label><select id="br" style="width:100%"><option>${mode==='in'?'Parent forgot to sign in':'Parent forgot to sign out'}</option><option value="other">Other</option></select></div>
    <div class="fld" id="bow" hidden><input id="bo" placeholder="Type the reason" maxlength="120"></div>
    <p class="kmsg" id="bmsg"></p>
    <div class="acts"><button class="big yes" id="bs">${mode==='in'?'Sign in':'Sign out'}</button><button class="big no" id="dn">Cancel</button></div>`);
