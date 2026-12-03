@@ -40,7 +40,7 @@ const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee'
 for(let i=0;i<38;i++)store['children/k'+i]={first:F[i],last:L[i],room:i<12?1:i<24?2:3,fam:String(5100+i*7),active:true};
 store['children/k2'].fam=store['children/k29'].fam='1222';
 const S=[['Priya Sharma','ECE Infant/Toddler',1,'1222'],['Maria Lopez','ECE',1,'3691'],['Emily Wong','ECE Assistant',1,'1470'],['Hannah Park','ECE Infant/Toddler',2,'7531'],['Grace Liu','ECE Assistant',2,'8642'],['Sofia Rossi','ECE',2,'9513'],['Leila Hosseini','ECE',3,'3579'],['Julia Novak','ECE Assistant',3,'4400']];
-S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],room:x[2],pin:x[3],temp:i==7,active:true});
+S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],room:x[2],pin:x[3],temp:false,active:true});
 store['settings/main']={pin:'1222',lunch:60};
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TI=[[7,32],[7,45],[7,52],[8,5],[8,12],[8,20],[8,31],[8,40],[8,47],[9,3],[7,38],[8,15],[8,26],[7,58],[9,10],[8,2]],TO=[[17,30],[17,25],[17,15],[17,1],[16,30],[17,22],[16,45],[17,28],[16,10],[17,18],[17,5],[16,55],[17,12],[17,29],[16,38],[17,8]];
@@ -55,7 +55,7 @@ function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=ne
   by('k7','in','Priya Sharma','Parent forgot to sign in');by('k16','in','Hannah Park','Parent forgot to sign in');by('k30','in','Leila Hosseini','Parent forgot to sign in');
   if(full){by('k5','out','Maria Lopez','Parent forgot to sign out');by('k20','out','Grace Liu','Parent forgot to sign out');by('k32','out','Julia Novak','Parent forgot to sign out')}
   if(kids.k2&&kids.k29){const p=x=>x;kids.k29.in=p(kids.k2.in);if(kids.k2.out)kids.k29.out=p(kids.k2.out);else delete kids.k29.out}
-  S.forEach((x,i)=>{if(!full&&i==7)return;const h=SH[i];const r={name:x[0],role:x[1],room:x[2],in:at(h[0],h[1])};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]);staff['s'+i]=r});
+  S.forEach((x,i)=>{const h=SH[i];const r={name:x[0],role:x[1],room:x[2],in:at(h[0],h[1])};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]);staff['s'+i]=r});
   store['days/'+key(d)]={date:key(d),kids,staff}}
 mk(0,false);mk(1,true);mk(2,true);
 const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove();return{status:'saved'}}};
