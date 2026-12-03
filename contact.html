@@ -208,7 +208,7 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
       var sp=start.value?start.value.split(' '):null;
       if(!haveDob||!sp){
         Array.prototype.forEach.call(prog.options,function(o,i){o.disabled=true;}); prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= haveDob ? 'Now pick a start date. Children can start from 7 months old.' : 'Choose a birth date and start date to match a program.'; hint.style.color='#43557d'; return;
+        hint.textContent= haveDob ? 'Now choose a start date. Children can start once they’re 7 months old, so earlier months are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
       }
       var sm=MONTHS.indexOf(sp[0]), sy=parseInt(sp[1],10);
       var age=(sy-yi)*12+(sm-mi)-(dd>1?1:0);
@@ -216,11 +216,11 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
       prog.disabled=false;
       Array.prototype.forEach.call(prog.options,function(o,i){ if(i===0){o.disabled=true;return;} o.disabled=!(fit&&o.text.indexOf(fit.key)===0); if(!o.disabled) prog.selectedIndex=i; });
       if(!fit){ prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= age<MIN_AGE ? 'Children start from 7 months old. Please pick a later date.' : 'Our programs are for children up to 5. Please get in touch.';
+        hint.textContent= age<MIN_AGE ? 'Children can start once they’re 7 months old. Please choose a later start date.' : 'Our programs are for children up to 5 years old. Please get in touch and we’ll be happy to help.';
         hint.style.color='#c0392b'; return; }
       var yrs=Math.floor(age/12), mos=age%12;
-      var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years');
-      hint.textContent='Your child will be '+ageTxt+' old, so '+fit.label+' is the right fit.'; hint.style.color='#4f7a2a';
+      var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years')+(mos?' '+mos+(mos===1?' month':' months'):'');
+      hint.textContent='Your child will be '+ageTxt+' old at the start date, so the '+fit.label+' program is the right fit.'; hint.style.color='#4f7a2a';
     }
     [m,d,y,start].forEach(function(x){x.addEventListener('change',upd);});
     upd();
