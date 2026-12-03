@@ -191,7 +191,8 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
   // --- match program to child's age at the start date ---
   var REQS=[];
   var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var PROGS=[{key:'Infant',min:0,max:18,label:'Infant'},{key:'Toddler',min:18,max:36,label:'Toddler'},{key:'Preschool',min:36,max:72,label:'Preschool'}];
+  var MIN_AGE=7;
+  var PROGS=[{key:'Infant',min:MIN_AGE,max:18,label:'Infant'},{key:'Toddler',min:18,max:36,label:'Toddler'},{key:'Preschool',min:36,max:72,label:'Preschool'}];
   function sel(n){return form.querySelector('[name="'+n+'"]');}
   function setup(prefix,dobField,startField,progField){
     var w=form.querySelector('.dob3[data-field="'+dobField+'"]'); if(!w) return;
@@ -213,12 +214,12 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
       // grey out start months before the child is born
       Array.prototype.forEach.call(start.options,function(o,i){ if(i===0) return;
         var p=o.text.split(' '), sm=MONTHS.indexOf(p[0]), sy=parseInt(p[1],10);
-        o.disabled=!!(haveDob&&(sy*12+sm)<(yi*12+mi)); });
+        o.disabled=!!(haveDob&&((sy-yi)*12+(sm-mi)-(dd>1?1:0))<MIN_AGE); });
       if(start.selectedOptions[0]&&start.selectedOptions[0].disabled&&start.selectedIndex>0){start.selectedIndex=0;}
       var sp=start.value?start.value.split(' '):null;
       if(!haveDob||!sp){
         Array.prototype.forEach.call(prog.options,function(o,i){o.disabled=true;}); prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= haveDob ? 'Now choose a start date. Months before your child’s birth are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
+        hint.textContent= haveDob ? 'Now choose a start date. Children can start once they’re 7 months old, so earlier months are greyed out.' : 'Choose a date of birth (or due date) and a start date, and we’ll match the program.'; hint.style.color='#43557d'; return;
       }
       var sm=MONTHS.indexOf(sp[0]), sy=parseInt(sp[1],10);
       var age=(sy-yi)*12+(sm-mi)-(dd>1?1:0);
@@ -226,7 +227,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
       prog.disabled=false;
       Array.prototype.forEach.call(prog.options,function(o,i){ if(i===0){o.disabled=true;return;} o.disabled=!(fit&&o.text.indexOf(fit.key)===0); if(!o.disabled) prog.selectedIndex=i; });
       if(!fit){ prog.selectedIndex=0; prog.disabled=true;
-        hint.textContent= age<0 ? 'Please choose a start date after your child is born.' : 'Our programs are for children up to 5 years old. Please get in touch and we’ll be happy to help.';
+        hint.textContent= age<MIN_AGE ? 'Children can start once they’re 7 months old. Please choose a later start date.' : 'Our programs are for children up to 5 years old. Please get in touch and we’ll be happy to help.';
         hint.style.color='#c0392b'; return; }
       var yrs=Math.floor(age/12), mos=age%12;
       var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years')+(mos?' '+mos+(mos===1?' month':' months'):'');
