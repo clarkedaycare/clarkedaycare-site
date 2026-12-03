@@ -39,7 +39,7 @@ const F=['Emma','Liam','Ava','Noah','Olivia','Lucas','Mia','Ethan','Sophia','Jac
 const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee','Wilson','Garcia','Ahmed','Tran','Park','Wong','Lopez','Silva','Clark','Shah','Novak','Rossi','Ito','Hall','King','Moore','Young','Reid','Fox','Khan','Thompson','Gill','Lam','Ross','Bell','Cho','Hart','Bauer','Dunn'];
 for(let i=0;i<38;i++)store['children/k'+i]={first:F[i],last:L[i],room:i<12?1:i<24?2:3,fam:String(5100+i*7),active:true};
 store['children/k2'].fam=store['children/k29'].fam='1222';
-const S=[['Priya Sharma','ECE Infant/Toddler',1,'1222'],['Maria Lopez','ECE',1,'3691'],['Emily Wong','ECE Assistant',1,'1470'],['Hannah Park','ECE Infant/Toddler',2,'7531'],['Grace Liu','ECE Assistant',2,'8642'],['Sofia Rossi','ECE',2,'9513'],['Leila Hosseini','ECE',3,'3579'],['Julia Novak','ECE Assistant',3,'4400']];
+const S=[['Priya Sharma','ECE-IT',1,'1222'],['Maria Lopez','ECE',1,'3691'],['Emily Wong','ECE Assistant',1,'1470'],['Hannah Park','ECE-IT',2,'7531'],['Grace Liu','ECE Assistant',2,'8642'],['Sofia Rossi','ECE',2,'9513'],['Leila Hosseini','ECE',3,'3579'],['Julia Novak','ECE',3,'4400']];
 S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],room:x[2],pin:x[3],temp:false,active:true});
 store['settings/main']={pin:'1222',lunch:60};
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -274,7 +274,7 @@ button.gr:active{background:#f7f8fa}
     <div class="ghead">Add an educator</div>
     <form class="form" id="stForm">
       <div class="fr"><label for="sn">Full name</label><input id="sn" required autocomplete="off"></div>
-      <div class="fr"><label for="sr">Role</label><input id="sr" placeholder="e.g. ECE, ECE Assistant" autocomplete="off"></div>
+      <div class="fr"><label for="sr">Role</label><select id="sr"><option value="ECE-IT">ECE-IT</option><option value="ECE">ECE</option><option value="ECE Assistant">ECE Assistant</option></select></div>
       <div class="fr"><label for="srr">Room</label><select id="srr"><option value="1">Infant &amp; Toddler · Room 1</option><option value="2">Infant &amp; Toddler · Room 2</option><option value="3">Preschool · Room 3</option><option value="0">Not in a room</option></select></div>
       <div class="act"><button class="addbtn">Add educator</button></div>
     </form>
@@ -611,7 +611,7 @@ function renderStaffAdmin(){$('#staffAdmin').innerHTML=SLOTS.map(sl=>{const l=st
   $$('[data-pin]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===b.dataset.pin);ask(`Reset ${s.name}'s code?`,'They get a new starter code and create their own code next time they clock in.','Yes, reset',async()=>{await db.doc('staff/'+s.id).update({pin:starter(),temp:true});closeDlg()})});
   $$('[data-srm]').forEach(b=>b.onclick=()=>{const s=staff.find(x=>x.id===b.dataset.srm);ask(`Remove ${s.name}?`,'They will no longer be able to clock in. Their past hours are kept.','Yes, remove',async()=>{await db.doc('staff/'+s.id).update({active:false,pin:'',temp:false});closeDlg()})});}
 $('#stForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const n=$('#sn').value.trim();if(!n)return;
-  await db.collection('staff').doc().set({name:n,role:$('#sr').value.trim(),room:+$('#srr').value,pin:starter(),temp:true,active:true});['#sn','#sr'].forEach(s=>$(s).value='');banner('')};
+  await db.collection('staff').doc().set({name:n,role:$('#sr').value.trim(),room:+$('#srr').value,pin:starter(),temp:true,active:true});$('#sn').value='';banner('')};
 $('#lunchForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const v=Math.max(0,+$('#ll').value||0);await db.doc('settings/main').set({...settings,lunch:v});banner('Lunch saved.')};
 $('#pinForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const v=$('#np').value.trim();if(!/^\d{4}$/.test(v))return;if(staff.some(x=>String(x.pin)===v)||kids.some(k=>String(k.fam||'')===v)){$('#pmsg').textContent=`Code ${v} is taken. Please choose a different code.`;return}$('#pmsg').textContent='';await db.doc('settings/main').set({...settings,pin:v});$('#np').value='';banner('Director PIN saved.')};
 $('#np').oninput=()=>{const v=$('#np').value.trim();$('#pmsg').textContent=v.length===4&&(staff.some(x=>String(x.pin)===v)||kids.some(k=>String(k.fam||'')===v))?`Code ${v} is taken. Please choose a different code.`:''};
