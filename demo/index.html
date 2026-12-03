@@ -620,7 +620,7 @@ $('#kidForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const f=$(
   await db.collection('children').doc().set({first:f,last:l,room:+$('#kr').value,fam:c,active:true,added:new Date().toISOString()});
   ['#kf','#kl','#kfam'].forEach(x=>$(x).value='');banner(`${f} added. Family code: ${c}`);$('#kf').focus();};
 const SHIFTS=['7:30-16:30','8:00-17:00','8:30-17:30'];
-function shf(v){if(!v)return '';const f=t=>{let[h,m]=t.split(':').map(Number);h=h>12?h-12:h;return h+':'+String(m).padStart(2,'0')};const[a,b]=v.split('-');return f(a)+' – '+f(b)}
+function shf(v){if(!v)return '';const f=t=>{let[h,m]=t.split(':').map(Number);const ap=h>=12?' PM':' AM';h=h>12?h-12:h;return h+':'+String(m).padStart(2,'0')+ap};const[a,b]=v.split('-');return f(a)+' – '+f(b)}
 function shOf(x){return x.shift??staff.find(s=>s.id===x.id)?.shift??''}
 function renderStaffAdmin(){$('#staffAdmin').innerHTML=SLOTS.map(sl=>{const l=staff.filter(x=>(+x.room||0)===sl.id);if(!l.length&&sl.id===0)return '';
   return `<div class="ghead">${dot(ROOMS.find(x=>x.id===sl.id)||null)}${sl.id===0?'Not in a room':(sl.id===3?'Preschool':'Infant &amp; Toddler')+' · Room '+sl.id}<span class="meta">${l.length} ${l.length===1?'educator':'educators'}</span></div><div class="grp">`+
