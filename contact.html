@@ -188,7 +188,7 @@ body nav.fnav a.fon{border-bottom-color:#e06c0a}
     var ss=w.querySelectorAll('select'), m=ss[0], d=ss[1], y=ss[2];
     var start=sel(startField), prog=sel(progField); if(!start||!prog) return;
     var hint=document.createElement('p'); hint.className='aghint';
-    hint.style.cssText='margin:6px 2px 0;font-size:14px;font-weight:500;line-height:1.4;color:#43557d';
+    hint.style.cssText='margin:8px 2px 0;font-size:16px;font-weight:600;line-height:1.45;color:#43557d';
     prog.parentNode.appendChild(hint);
     function req(){var on=!w.closest('[hidden]');[m,d,y].forEach(function(x){x.required=on;});}
     REQS.push(req); req();
