@@ -236,7 +236,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
         hint.style.color='#c0392b'; return; }
       var yrs=Math.floor(age/12), mos=age%12;
       var ageTxt= age<24 ? age+(age===1?' month':' months') : yrs+(yrs===1?' year':' years')+(mos?' '+mos+(mos===1?' month':' months'):'');
-      hint.textContent='Your child will be '+ageTxt+' old at the start date, so the '+fit.label+' program is the right fit.'; hint.style.color='#4f7a2a';
+      hint.textContent='Your child will be '+ageTxt+' old at the start date, so our '+fit.label+' program is the right fit.'; hint.style.color='#4f7a2a';
     }
     [m,d,y,start].forEach(function(x){x.addEventListener('change',upd);});
     upd();
