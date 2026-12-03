@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, calm front-desk kiosk for parents in a hurry; the director's records screen is plain and exact.
+/* VOICE: warm, calm front-desk kiosk for parents in a hurry; the admin records screen is plain and exact.
    IDEA: the paper sign-in binder at a daycare door, made touchable — one big tab per room.
    PICTURE: the three room cards themselves, stacked tall for a portrait iPad.
    COLOUR and TYPE: Clarke website — white, navy #102a5c, orange #e06c0a, green #66993a, peach borders; Outfit.
@@ -241,7 +241,7 @@ button.gr:active{background:#f7f8fa}
   <button class="big no" data-go="home" style="width:100%;background:#fff;margin-top:6px">Close</button>
 </section>
 <section class="view" id="v-admin" hidden>
-  <div class="ahead"><h1>Director</h1><button class="txtbtn" data-go="home">Done</button></div>
+  <div class="ahead"><h1>Admin</h1><button class="txtbtn" data-go="home">Done</button></div>
   <div class="segc" role="tablist">
     <button role="tab" data-tab="rec" aria-selected="true">Records</button>
     <button role="tab" data-tab="kids">Children</button>
@@ -253,6 +253,7 @@ button.gr:active{background:#f7f8fa}
       <button class="arrow" id="dPrev" aria-label="Previous day">‹</button>
       <div class="dlabel"><b id="dLbl"></b><span id="dSub">Tap to pick a date</span><input type="date" id="recDate" aria-label="Pick a date"></div>
       <button class="arrow" id="dNext" aria-label="Next day">›</button>
+      <button class="pill" id="calBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Calendar</button>
       <button class="pill" id="recToday">Today</button>
       <button class="pill dark" id="exportBtn">Export</button>
     </div>
@@ -286,13 +287,13 @@ button.gr:active{background:#f7f8fa}
     <div id="staffAdmin"></div>
   </div>
   <div id="t-set" hidden>
-    <div class="ghead">Director PIN</div>
+    <div class="ghead">Admin PIN</div>
     <form class="form" id="pinForm">
       <div class="fr"><label for="np">New PIN</label><input id="np" placeholder="4 digits" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>
       <p class="kmsg" id="pmsg" role="alert"></p>
       <div class="act"><button class="addbtn">Save PIN</button></div>
     </form>
-    <p class="foot2">Opens this Director screen. It keeps parents and educators out of the records.</p>
+    <p class="foot2">Opens this Admin screen. It keeps parents and educators out of the records.</p>
     <div class="ghead">Lunch</div>
     <form class="form" id="lunchForm">
       <div class="fr"><label for="ll">Lunch length</label><input id="ll" type="number" min="0" max="120" step="15" inputmode="numeric"><span class="note">minutes</span></div>
@@ -356,7 +357,7 @@ button.gr:active{background:#f7f8fa}
 .dlg .fld{margin-bottom:16px}
 .dlg input,.dlg select{width:100%;font:inherit;font-size:19px;min-height:54px;padding:10px 14px;border:1.5px solid #e8cba6;border-radius:14px;background:#fff;color:var(--n)}
 </style>
-<div class="foot"><button id="adminBtn">Director</button></div>
+<div class="foot"><button id="adminBtn">Admin</button></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -415,7 +416,7 @@ function pinPad(title,check,onOk,opt={}){let v='';
 
 /* ---------- writes ---------- */
 let q=Promise.resolve();
-function dayWrite(k,patch){q=q.then(async()=>{const ref=db.doc('days/'+k);const s=await ref.get();if(s.exists)await ref.update(patch);else await ref.set(Object.assign({date:k},patch));}).catch(e=>{banner('That didn\'t save ('+(e&&e.code||'error')+'). Please tell the director.');throw e});return q;}
+function dayWrite(k,patch){q=q.then(async()=>{const ref=db.doc('days/'+k);const s=await ref.get();if(s.exists)await ref.update(patch);else await ref.set(Object.assign({date:k},patch));}).catch(e=>{banner('That didn\'t save ('+(e&&e.code||'error')+'). Please tell admin.');throw e});return q;}
 function need(){if(!db){banner('Records can\'t be saved right now. Make sure this iPad is signed in to Claude and online.');return false}return true}
 
 /* ---------- home ---------- */
@@ -428,7 +429,7 @@ function renderHome(){const K=day.kids||{},S=day.staff||{};
 function renderRoom(){const r=ROOMS.find(x=>x.id===room);if(!r)return go('home');const K=day.kids||{};
   $('#roomHead').innerHTML=`<div class="${r.c}"><div class="badge">${r.id}</div></div><div><h1>${r.id===3?'Preschool Program':'Infant &amp; Toddler Program'}</h1><p class="sub" style="margin:2px 0 0;font-weight:600">${esc(r.label)} · Tap your child's name</p></div>`;
   const list=kids.filter(k=>k.room==r.id);
-  if(!list.length){$('#kidList').innerHTML=`<div class="empty" style="grid-column:1/-1">No children in this room yet.<br>The director can add them from the Director screen.</div>`;return}
+  if(!list.length){$('#kidList').innerHTML=`<div class="empty" style="grid-column:1/-1">No children in this room yet.<br>Admin can add them from the Admin screen.</div>`;return}
   $('#kidList').innerHTML=list.map(k=>`<button class="kid" data-kid="${esc(k.id)}"><b>${esc(shortName(k))}</b></button>`).join('');
   $$('[data-kid]').forEach(b=>b.onclick=()=>tapKid(b.dataset.kid));}
 function confirmKid(k,mode,onYes){const full=shortName(k),r=ROOMS.find(x=>x.id==k.room);const now=tm(new Date().toISOString());
@@ -468,20 +469,20 @@ function renderBoard(){const r=ROOMS.find(x=>x.id===board);if(!r)return go('home
   const here=inK.filter(x=>!x.a.out).length,on=st.filter(x=>x.in&&!x.out).length,notes=list.filter(x=>x.a.note||x.a.noteOut||x.a.staffNotes);
   $('#bHead').innerHTML=`<div class="${r.c}"><div class="badge">${r.id}</div></div><div><h1>${r.id===3?'Preschool Program':'Infant &amp; Toddler Program'}</h1><p class="sub" style="margin:2px 0 0;font-weight:600">${esc(r.label)} · Today</p></div>`;
   $('#bStats').innerHTML=`<div class="stat"><b>${here}<small> / ${r.cap}</small></b><span>Children here now</span></div><div class="stat"><b>${on}<small> / ${r.edu}</small></b><span>Educators on shift</span></div><div class="stat"><b>${notes.length}</b><span>Parent notes</span></div>`;
-  $('#bBody').innerHTML=(notes.length?`<div class="ghead">Notes</div><div class="grp">${notes.map(x=>`<div class="gr" style="grid-template-columns:minmax(0,1fr)"><span class="nm">${esc(x.first)} ${esc(x.last)}${x.a.note?`<span class="nt" style="font-size:16px;margin-top:6px"><b style="color:var(--n)">Drop-off:</b> ${esc(x.a.note)}</span>`:''}${x.a.noteOut?`<span class="nt" style="font-size:16px;margin-top:6px"><b style="color:var(--n)">Pick-up:</b> ${esc(x.a.noteOut)}</span>`:''}${(x.a.staffNotes?Object.values(x.a.staffNotes).sort((p,q)=>p.at<q.at?-1:1).map(n=>`<span class="nt" style="font-size:16px;margin-top:6px;color:#43557d"><b style="color:var(--n)">Note from ${esc(n.by)}:</b> ${esc(n.text)}</span>`).join(''):'')}</span></div>`).join('')}</div>`:'')+
-    `<div class="ghead">Children<span class="meta">Tap a child to sign in, sign out or add a note</span></div><div class="grp">${inK.length?`<div class="gsub c3"><b>Signed in<small>${inK.length} of ${r.cap}</small></b><span class="tc">In</span><span class="tc">Out</span></div>`+inK.map(x=>`<button class="gr c3" data-bk="${esc(x.id)}"><span class="nm">${esc(x.first)} ${esc(x.last)}${x.a.inBy||x.a.outBy?`<span class="rl">${esc([x.a.inBy&&'Signed in by '+x.a.inBy,x.a.outBy&&'Signed out by '+x.a.outBy].filter(Boolean).join(' · '))}</span>`:''}</span><span class="tc">${esc(tm(x.a.in))}</span><span class="tc">${x.a.out?esc(tm(x.a.out)):'<span class="hereT">Here</span>'}<span class="chev">›</span></span></button>`).join(''):'<div class="empty2">No children signed in yet.</div>'}${abs.length?`<div class="gsub c3 absh"><b>Not in today<small>${abs.length}</small></b></div>`+abs.map(x=>`<button class="gr c3" data-bk="${esc(x.id)}"><span class="nm dimn">${esc(x.first+' '+x.last)}<span class="rl tap">Tap to sign in</span></span><span></span><span class="tc"><span class="absl">Absent</span></span></button>`).join(''):''}</div>`+
+  $('#bBody').innerHTML=(notes.length?`<div class="ghead">Notes</div><div class="grp">${notes.map(x=>`<div class="gr" style="grid-template-columns:minmax(0,1fr)"><span class="nm">${esc(x.first)} ${esc(x.last)}${x.a.note?`<span class="nt" style="font-size:16px;margin-top:6px"><b style="color:var(--n)">Drop-off:</b> ${esc(x.a.note)}</span>`:''}${x.a.noteOut?`<span class="nt" style="font-size:16px;margin-top:6px"><b style="color:var(--n)">Pick-up:</b> ${esc(x.a.noteOut)}</span>`:''}${(x.a.staffNotes?Object.values(x.a.staffNotes).sort((p,q)=>p.at<q.at?-1:1).map(n=>`<span class="nt" style="font-size:16px;margin-top:6px;color:#43557d"><b style="color:var(--n)">Note from ${esc(ADM(n.by)?"Admin":n.by)}:</b> ${esc(n.text)}</span>`).join(''):'')}</span></div>`).join('')}</div>`:'')+
+    `<div class="ghead">Children<span class="meta">Tap a child to sign in, sign out or add a note</span></div><div class="grp">${inK.length?`<div class="gsub c3"><b>Signed in<small>${inK.length} of ${r.cap}</small></b><span class="tc">In</span><span class="tc">Out</span></div>`+inK.map(x=>`<button class="gr c3" data-bk="${esc(x.id)}"><span class="nm">${esc(x.first)} ${esc(x.last)}${x.a.inBy||x.a.outBy?`<span class="rl">${esc([x.a.inBy&&'Signed in by '+(ADM(x.a.inBy)?'Admin':x.a.inBy),x.a.outBy&&'Signed out by '+(ADM(x.a.outBy)?'Admin':x.a.outBy)].filter(Boolean).join(' · '))}</span>`:''}</span><span class="tc">${esc(tm(x.a.in))}</span><span class="tc">${x.a.out?esc(tm(x.a.out)):'<span class="hereT">Here</span>'}<span class="chev">›</span></span></button>`).join(''):'<div class="empty2">No children signed in yet.</div>'}${abs.length?`<div class="gsub c3 absh"><b>Not in today<small>${abs.length}</small></b></div>`+abs.map(x=>`<button class="gr c3" data-bk="${esc(x.id)}"><span class="nm dimn">${esc(x.first+' '+x.last)}<span class="rl tap">Tap to sign in</span></span><span></span><span class="tc"><span class="absl">Absent</span></span></button>`).join(''):''}</div>`+
     `<div class="ghead">Educators</div><div class="grp">${st.length?`<div class="gsub c3"><b>On shift<small>${on} of ${r.edu}</small></b><span class="tc">In</span><span class="tc">Out</span></div>`+st.map(x=>`<div class="gr c3"><span class="nm">${esc(x.name)}<span class="rl">${[x.role&&esc(x.role),shOf(x)&&'Shift '+shf(shOf(x))].filter(Boolean).join(' · ')}</span></span><span class="tc">${esc(tm(x.in))}</span><span class="tc">${x.out?esc(tm(x.out)):'<span class="live">On shift</span>'}</span></div>`).join(''):'<div class="empty2">No educators clocked in yet.</div>'}</div>`;
   $$('[data-bk]').forEach(x=>x.onclick=()=>boardMenu(x.dataset.bk));}
 let fixWho=null,fixBack=null;
 function boardMenu(id){const k=kids.find(x=>x.id===id);if(!k)return;const a=(day.kids||{})[id]||{};
   const act=!a.in?'Sign in':!a.out?'Sign out':'';const st=!a.in?'Not signed in today':!a.out?'Here since '+tm(a.in):'Signed out at '+tm(a.out);
   openDlg(`<h2 style="margin-bottom:6px">${esc(k.first)} ${esc(k.last)}</h2><p style="margin-bottom:22px">${esc(st)}</p><div class="acts">${act?`<button class="big yes" id="ma">${act}</button>`:''}<button class="big no" id="mn">Add a note</button>${a.out?'<button class="big no" id="mf">Change sign-out time</button>':''}<button class="txtbtn" id="dn" style="margin-top:4px">Close</button></div>`);
-  if(act)$('#ma').onclick=()=>boardFix(id);if(a.out)$('#mf').onclick=()=>boardFix(id);$('#mn').onclick=()=>staffNote(id);$('#dn').onclick=()=>{if(fixWho==='Director'){fixWho=null;fixBack=null}closeDlg()};}
-function staffNote(id){if(!need())return;const k=kids.find(x=>x.id===id);const who=fixWho||(boardStaff?boardStaff.name:'Educator');const back=fixBack||(()=>go('board'));
-  openDlg(`<h2 style="margin-bottom:6px">Note for ${esc(k.first)}</h2><p style="margin-bottom:16px">From ${esc(who)}. Shown as a staff note, not from a parent.</p><div class="fld"><textarea id="snt" maxlength="300" rows="3" placeholder="e.g. Mom called, picking up at 4:00" style="width:100%;font:inherit;font-size:18px;border:1.5px solid #e8cba6;border-radius:14px;padding:12px 14px;min-height:96px;resize:none;color:var(--n)"></textarea></div><p class="kmsg" id="snm"></p><div class="acts"><button class="big yes" id="sns">Save note</button><button class="big no" id="dn">Cancel</button></div>`);
-  $('#snt').focus();$('#dn').onclick=()=>boardMenu(id);
+  if(act)$('#ma').onclick=()=>boardFix(id);if(a.out)$('#mf').onclick=()=>boardFix(id);$('#mn').onclick=()=>staffNote(id);$('#dn').onclick=()=>{if(ADM(fixWho)){fixWho=null;fixBack=null}closeDlg()};}
+function staffNote(id,dk){dk=dk||today;if(!need())return;const k=kids.find(x=>x.id===id);const who=fixWho||(boardStaff?boardStaff.name:'Educator');const back=fixBack||(()=>go('board'));
+  openDlg(`<h2 style="margin-bottom:6px">Note for ${esc(k.first)}</h2><p style="margin-bottom:16px">${dk!==today?`For ${esc(longDate(dk))}. `:''}From ${esc(who)}. Shown as a staff note, not from a parent.</p><div class="fld"><textarea id="snt" maxlength="300" rows="3" placeholder="e.g. Mom called, picking up at 4:00" style="width:100%;font:inherit;font-size:18px;border:1.5px solid #e8cba6;border-radius:14px;padding:12px 14px;min-height:96px;resize:none;color:var(--n)"></textarea></div><p class="kmsg" id="snm"></p><div class="acts"><button class="big yes" id="sns">Save note</button><button class="big no" id="dn">Cancel</button></div>`);
+  $('#snt').focus();$('#dn').onclick=()=>{if(dk!==today){fixWho=null;fixBack=null;closeDlg()}else boardMenu(id)};
   $('#sns').onclick=async()=>{const t=$('#snt').value.trim();if(!t){$('#snm').textContent='Please type a note.';return}$('#sns').disabled=true;const at=new Date().toISOString();
-    await dayWrite(today,{kids:{[id]:{name:k.first+' '+k.last,room:k.room,staffNotes:{['n'+Date.now()]:{by:who,text:t,at}}}}});closeDlg();back();};}
+    await dayWrite(dk,{kids:{[id]:{name:k.first+' '+k.last,room:k.room,staffNotes:{['n'+Date.now()]:{by:who,text:t,at}}}}});closeDlg();back();};}
 function boardFix(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)return;const a=(day.kids||{})[id]||{};const who=fixWho||(boardStaff?boardStaff.name:'Educator');const back=fixBack||(()=>go('board'));
   const mode=!a.in?'in':!a.out?'out':'outfix';const now=new Date();const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   const def=mode==='in'?'Parent forgot to sign in':'Parent forgot to sign out';
@@ -491,7 +492,7 @@ function boardFix(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)re
    <div class="fld" id="bow" hidden><input id="bo" placeholder="Type the reason" maxlength="120"></div>
    <p class="kmsg" id="bmsg"></p>
    <div class="acts"><button class="big yes" id="bs">${mode==='in'?'Sign in':'Sign out'}</button><button class="big no" id="dn">Cancel</button></div>`);
-  $('#dn').addEventListener('click',()=>{if(fixWho==='Director'){fixWho=null;fixBack=null}});$('#br').value=def;$('#br').onchange=()=>{$('#bow').hidden=$('#br').value!=='other'};$('#dn').onclick=closeDlg;
+  $('#dn').addEventListener('click',()=>{if(ADM(fixWho)){fixWho=null;fixBack=null}});$('#br').value=def;$('#br').onchange=()=>{$('#bow').hidden=$('#br').value!=='other'};$('#dn').onclick=closeDlg;
   $('#bs').onclick=async()=>{const t=$('#bt').value;if(!t){$('#bmsg').textContent='Please choose a time.';return}const reason=$('#br').value==='other'?$('#bo').value.trim():$('#br').value;if(!reason){$('#bmsg').textContent='Please type a reason.';return}
     const iso=new Date(today+'T'+t).toISOString();if(mode!=='in'&&iso<a.in){$('#bmsg').textContent='Sign-out time is before the sign-in time.';return}
     const rec={name:k.first+' '+k.last,room:k.room};if(mode==='in'){rec.in=iso;rec.inBy=who;rec.inReason=reason}else{rec.out=iso;rec.outBy=who;rec.outReason=reason}
@@ -505,47 +506,52 @@ function newCode(s,then,hi){pinPad(hi,v=>codeUsed(v,s.id)?'That code is taken. P
 function clock(s){const id=s.id,first=s.name.split(' ')[0];const a=(day.staff||{})[id]||{};const rec={name:s.name,role:s.role||'',room:+s.room||0,shift:s.shift||''};
   if(!a.in)askT(`Clock in, ${first}?`,[['Clocking in',tm(new Date().toISOString()),1]],'Yes, clock in',async()=>{const t=new Date().toISOString();await dayWrite(today,{staff:{[id]:{...rec,in:t}}});done(`${first}, you're clocked in`,tm(t))});
   else if(!a.out)askT(`Clock out, ${first}?`,[['Clocked in',tm(a.in)],['Clocking out',tm(new Date().toISOString()),1]],'Yes, clock out',async()=>{const t=new Date().toISOString();await dayWrite(today,{staff:{[id]:{...rec,out:t}}});done(`${first}, you're clocked out`,tm(t))});
-  else{openDlg(`<h2>Already clocked out</h2><p>${esc(tm(a.in))} – ${esc(tm(a.out))} today. Ask the director to fix any times.</p><div class="acts"><button class="big no" id="dn">OK</button></div>`);$('#dn').onclick=closeDlg}}
+  else{openDlg(`<h2>Already clocked out</h2><p>${esc(tm(a.in))} – ${esc(tm(a.out))} today. Ask admin to fix any times.</p><div class="acts"><button class="big no" id="dn">OK</button></div>`);$('#dn').onclick=closeDlg}}
 function famCode(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(famCheck(c));return c}
 function starter(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(codeUsed(c)||/^(\d)\1{3}$/.test(c));return c}
 
-/* ---------- director ---------- */
-$('#adminBtn').onclick=()=>pinPad('Director',p=>p===String(settings.pin||'1234'),()=>go('admin'),{sub:'Enter the Director PIN'});
+/* ---------- admin ---------- */
+function ADM(x){return x==='Admin'||x==='Dir'+'ector'}
+$('#adminBtn').onclick=()=>pinPad('Admin',p=>p===String(settings.pin||'1234'),()=>go('admin'),{sub:'Enter the Admin PIN'});
 $$('.segc button').forEach(t=>t.onclick=()=>{$$('.segc button').forEach(x=>x.setAttribute('aria-selected',x===t));['rec','kids','team','set'].forEach(n=>$('#t-'+n).hidden=n!==t.dataset.tab);renderAdmin()});
 const shiftDay=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return key(d)};
 $('#recDate').value=today;$('#recDate').onchange=()=>loadRec();
 $('#recToday').onclick=()=>{$('#recDate').value=today;loadRec()};
 $('#dPrev').onclick=()=>{$('#recDate').value=shiftDay($('#recDate').value||today,-1);loadRec()};
-$('#dNext').onclick=()=>{const n=shiftDay($('#recDate').value||today,1);if(n>today)return;$('#recDate').value=n;loadRec()};
-function renderAdmin(){$('#ll').value=LUNCH();loadRec();renderKidAdmin();renderStaffAdmin();if(String(settings.pin||'1234')==='1234')banner('Tip: change the Director PIN from 1234 in Settings.');}
+const MAXD=()=>shiftDay(today,365);
+$('#dNext').onclick=()=>{const n=shiftDay($('#recDate').value||today,1);if(n>MAXD())return;$('#recDate').value=n;loadRec()};
+$('#calBtn').onclick=()=>{const i=$('#recDate');i.max=MAXD();try{i.showPicker()}catch(e){i.focus();i.click()}};
+function renderAdmin(){$('#ll').value=LUNCH();loadRec();renderKidAdmin();renderStaffAdmin();if(String(settings.pin||'1234')==='1234')banner('Tip: change the Admin PIN from 1234 in Settings.');}
 async function loadRec(){const k=$('#recDate').value||today;
   $('#dLbl').textContent=k===today?'Today':new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
   $('#dSub').textContent=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});
-  $('#dNext').disabled=k>=today;$('#dNext').style.opacity=k>=today?.35:1;
+  $('#recDate').max=MAXD();$('#dNext').disabled=k>=MAXD();$('#dNext').style.opacity=k>=MAXD()?.35:1;
   if(k===today){recCache={k,d:day};return drawRec()}
   if(!db){recCache={k,d:{}};return drawRec()}
   $('#recBody').innerHTML='<p class="note">Loading…</p>';
   try{const s=await db.doc('days/'+k).get();recCache={k,d:s.exists?s.data():{}}}catch(e){recCache={k,d:{}};banner('Couldn\'t load that day. Check the Wi-Fi.')}drawRec();}
 function dayRows(d){const K=d.kids||{},S=d.staff||{};
-  const kr=ROOMS.map(r=>{const ids=new Set(Object.keys(K).filter(i=>K[i].room==r.id));if(recCache&&recCache.k===today)kids.filter(x=>x.room==r.id).forEach(x=>ids.add(x.id));
-    const rows=[...ids].map(i=>{const a=K[i]||{},kk=kids.find(x=>x.id===i);return{id:i,name:a.name||(kk?kk.first+' '+kk.last:'(removed)'),in:a.in,out:a.out,ei:a.editedIn,eo:a.editedOut,note:[a.note&&('Drop-off: '+a.note),a.noteOut&&('Pick-up: '+a.noteOut),a.inBy&&((a.inBy==='Director'?'Director: signed in':'Educator: signed in by '+a.inBy)+' – '+(a.inReason||'')),a.outBy&&((a.outBy==='Director'?'Director: signed out':'Educator: signed out by '+a.outBy)+' – '+(a.outReason||'')),...(a.staffNotes?Object.values(a.staffNotes).sort((p,q)=>p.at<q.at?-1:1).map(n=>(n.by==='Director'?'Director note':'Educator note')+': '+n.text+(n.by==='Director'?'':' ('+n.by+')')):[])].filter(Boolean).join(' · ')}}).sort((a,b)=>(a.in||'~').localeCompare(b.in||'~')||a.name.localeCompare(b.name));return{r,rows}});
+  const kr=ROOMS.map(r=>{const ids=new Set(Object.keys(K).filter(i=>K[i].room==r.id));if(recCache&&recCache.k>=today)kids.filter(x=>x.room==r.id).forEach(x=>ids.add(x.id));
+    const rows=[...ids].map(i=>{const a=K[i]||{},kk=kids.find(x=>x.id===i);return{id:i,name:a.name||(kk?kk.first+' '+kk.last:'(removed)'),in:a.in,out:a.out,ei:a.editedIn,eo:a.editedOut,note:[a.note&&('Drop-off: '+a.note),a.noteOut&&('Pick-up: '+a.noteOut),a.inBy&&((ADM(a.inBy)?'Admin: signed in':'Educator: signed in by '+a.inBy)+' – '+(a.inReason||'')),a.outBy&&((ADM(a.outBy)?'Admin: signed out':'Educator: signed out by '+a.outBy)+' – '+(a.outReason||'')),...(a.staffNotes?Object.values(a.staffNotes).sort((p,q)=>p.at<q.at?-1:1).map(n=>(ADM(n.by)?'Admin note':'Educator note')+': '+n.text+(ADM(n.by)?'':' ('+n.by+')')):[])].filter(Boolean).join(' · ')}}).sort((a,b)=>(a.in||'~').localeCompare(b.in||'~')||a.name.localeCompare(b.name));return{r,rows}});
   const sr=Object.keys(S).map(i=>({id:i,room:+(S[i].room??staff.find(x=>x.id===i)?.room??0)||0,name:S[i].name,role:S[i].role,shift:S[i].shift??staff.find(x=>x.id===i)?.shift??'',in:S[i].in,out:S[i].out,ei:S[i].editedIn,eo:S[i].editedOut})).sort((a,b)=>(a.in||'~').localeCompare(b.in||'~')||a.name.localeCompare(b.name));return{kr,sr};}
-function drawRec(){const {k,d}=recCache;const {kr,sr}=dayRows(d);const live=k===today;
+function drawRec(){const {k,d}=recCache;const {kr,sr}=dayRows(d);const live=k===today,fut=k>today;
   const T=(iso,e)=>iso?`${esc(tm(iso))}${e?'<span class="edited">edited</span>':''}`:'<span class="dim">—</span>';
   const kidsHere=kr.reduce((n,x)=>n+x.rows.filter(y=>y.in&&!y.out).length,0),kidsAtt=kr.reduce((n,x)=>n+x.rows.filter(y=>y.in).length,0),enrolled=kids.length;
   const onShift=sr.filter(x=>x.in&&!x.out).length,worked=sr.filter(x=>x.in).length,mins=sr.reduce((n,x)=>n+(netMin(x.in,x.out)||0),0),notes=kr.reduce((n,x)=>n+x.rows.filter(y=>y.note).length,0);
-  $('#stats').innerHTML=live?`<div class="stat"><b>${kidsHere}<small> / ${enrolled}</small></b><span>Children here now</span></div><div class="stat"><b>${onShift}</b><span>Educators on shift</span></div><div class="stat"><b>${notes}</b><span>Parent notes today</span></div>`
+  $('#stats').innerHTML=fut?`<div class="stat"><b>${notes}</b><span>Notes for this day</span></div><div class="stat" style="grid-column:span 2"><b style="font-size:20px;line-height:1.35">Planning ahead</b><span>Tap a child to leave a note. Educators will see it on their room page that day.</span></div>`:live?`<div class="stat"><b>${kidsHere}<small> / ${enrolled}</small></b><span>Children here now</span></div><div class="stat"><b>${onShift}</b><span>Educators on shift</span></div><div class="stat"><b>${notes}</b><span>Parent notes today</span></div>`
     :`<div class="stat"><b>${kidsAtt}</b><span>Children attended</span></div><div class="stat"><b>${worked}</b><span>Educators worked</span></div><div class="stat"><b>${esc(fmtM(mins))}</b><span>Educator hours</span></div>`;
   const ed=(list,of)=>list.length?`<div class="gsub c4"><b>Educators<small>${list.filter(x=>x.in).length}${of?' of '+of:''}</small></b><span class="tc">In</span><span class="tc">Out</span><span class="tc">Hours</span></div>${list.map(x=>`<button class="gr c4" data-ed="staff|${esc(x.id)}"><span class="nm">${esc(x.name)}<span class="rl">${[x.role&&esc(x.role),x.shift&&'Shift '+shf(x.shift)].filter(Boolean).join(' · ')}</span></span><span class="tc">${T(x.in,x.ei)}</span><span class="tc">${x.out?T(x.out,x.eo):x.in?(live?'<span class="live">On shift</span>':'<span class="edited">not clocked out</span>'):'<span class="dim">—</span>'}</span><span class="tc hr">${x.out?esc(hours(x.in,x.out)):'<span class="dim">—</span>'}${x.out&&lunchTxt(x.in,x.out)?`<span class="edited">after ${esc(lunchTxt(x.in,x.out))}</span>`:''}</span></button>`).join('')}`:`<div class="gsub c4"><b>Educators</b></div><div class="empty2">No educators clocked in.</div>`;
-  const ch=(all,of)=>{const rows=all.filter(x=>x.in),abs=all.filter(x=>!x.in);return (rows.length?`<div class="gsub c3"><b>Children<small>${rows.length}${of?' of '+of:''}</small></b><span class="tc">In</span><span class="tc">Out</span></div>${rows.map(x=>`<button class="gr c3" data-ed="kids|${esc(x.id)}"><span class="nm">${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span><span class="tc">${x.in?T(x.in,x.ei):'<span class="dim">Absent</span>'}</span><span class="tc">${x.out?T(x.out,x.eo):x.in&&live?'<span class="hereT">Here</span>':'<span class="dim">—</span>'}</span></button>`).join('')}`:`<div class="gsub c3"><b>Children<small>0${of?' of '+of:''}</small></b></div><div class="empty2">No children signed in.</div>`)+(abs.length?`<div class="gsub c3 absh"><b>Not in today<small>${abs.length}</small></b></div>`+abs.map(x=>`<button class="gr c3" data-ed="kids|${esc(x.id)}"><span class="nm dimn">${esc(x.name)}<span class="rl tap">Tap to sign in</span></span><span></span><span class="tc"><span class="absl">Absent</span></span></button>`).join(''):'')};
+  const ch=(all,of)=>{const rows=all.filter(x=>x.in),abs=all.filter(x=>!x.in);if(fut)return `<div class="gsub c3"><b>Children<small>${all.length}</small></b><span></span><span class="tc">Tap to add a note</span></div>${all.map(x=>`<button class="gr c3" data-ed="kids|${esc(x.id)}"><span class="nm">${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span><span></span><span class="tc" style="font-size:22px;color:var(--soft)">›</span></button>`).join('')}`;return (rows.length?`<div class="gsub c3"><b>Children<small>${rows.length}${of?' of '+of:''}</small></b><span class="tc">In</span><span class="tc">Out</span></div>${rows.map(x=>`<button class="gr c3" data-ed="kids|${esc(x.id)}"><span class="nm">${esc(x.name)}${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</span><span class="tc">${x.in?T(x.in,x.ei):'<span class="dim">Absent</span>'}</span><span class="tc">${x.out?T(x.out,x.eo):x.in&&live?'<span class="hereT">Here</span>':'<span class="dim">—</span>'}</span></button>`).join('')}`:`<div class="gsub c3"><b>Children<small>0${of?' of '+of:''}</small></b></div><div class="empty2">No children signed in.</div>`)+(fut?'':abs.length?`<div class="gsub c3 absh"><b>Not in today<small>${abs.length}</small></b></div>`+abs.map(x=>`<button class="gr c3" data-ed="kids|${esc(x.id)}"><span class="nm dimn">${esc(x.name)}<span class="rl tap">Tap to sign in</span></span><span></span><span class="tc"><span class="absl">Absent</span></span></button>`).join(''):'')};
   const other=sr.filter(x=>!ROOMS.some(r=>r.id===x.room));
   $('#recBody').innerHTML=kr.map(({r,rows})=>{const st=sr.filter(x=>x.room===r.id);
     const nk=rows.filter(x=>x.in).length,ne=st.filter(x=>x.in).length;
+    if(fut)return `<div class="ghead progh"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}</div><div class="grp">${ch(rows,r.cap)}</div>`;
     return `<div class="ghead progh"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="cnt"><span>Children <b>${nk}<i> / ${r.cap}</i></b></span><span class="${ne>=r.edu?'full':''}">Educators <b>${ne}<i> / ${r.edu}</i></b></span></span></div><div class="grp">${ed(st,r.edu)}<div class="gdiv"></div>${ch(rows,r.cap)}</div>`}).join('')+
     (other.length?`<div class="ghead progh"><span class="bic" aria-hidden="true"></span>Other staff</div><div class="grp">${ed(other)}</div>`:'')+
     `<p class="foot2">Tap any row to fix a time. Hours have ${LUNCH()} min of lunch taken off shifts of 5 hours or more.</p>`;
   $$('[data-ed]').forEach(tr=>tr.onclick=()=>{const [kind,id]=tr.dataset.ed.split('|');const a=((recCache.d||{})[kind]||{})[id]||{};
-    if(kind==='kids'&&recCache.k===today){fixWho='Director';fixBack=()=>{fixWho=null;fixBack=null;go('admin')};return boardMenu(id)}editRow(kind,id)});}
+    if(kind==='kids'&&recCache.k>today){fixWho='Admin';fixBack=()=>{fixWho=null;fixBack=null;go('admin')};return staffNote(id,recCache.k)}
+    if(kind==='kids'&&recCache.k===today){fixWho='Admin';fixBack=()=>{fixWho=null;fixBack=null;go('admin')};return boardMenu(id)}editRow(kind,id)});}
 function editRow(kind,id){if(!need())return;const {k,d}=recCache;const a=(d[kind]||{})[id]||{};
   const nm=a.name||(kind==='kids'?(()=>{const x=kids.find(y=>y.id===id);return x?x.first+' '+x.last:''})():'');
   openDlg(`<h2>${esc(nm)}</h2><p style="margin-bottom:18px">${esc(longDate(k))}</p><div class="fld"><label for="ei">${kind==='kids'?'Signed in':'Clocked in'}</label><input type="time" id="ei" value="${hm(a.in)}"></div><div class="fld" ${kind==='kids'&&!a.in?'hidden':''}><label for="eo">${kind==='kids'?'Signed out':'Clocked out'}</label><input type="time" id="eo" value="${hm(a.out)}"></div><div class="acts"><button class="big yes" id="es">Save</button><button class="big no" id="dn">Cancel</button></div>`);
@@ -564,7 +570,7 @@ const HEAD='Date,Room,Type,Name,Role,In,Out,Hours (lunch taken off),Edited,Paren
 async function save(filename,data){if(!dl){banner('Downloads aren\'t available in this view. Open the app in claude.ai to download.');return}
   try{await dl.save({filename,data})}catch(e){if(e&&e.code!=='declined')banner('Couldn\'t download: '+(e.message||e.code))}}
 $('#exportBtn').onclick=()=>{const k=recCache.k,m=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
-  openDlg(`<h2>Export</h2><p style="margin-bottom:18px">${esc(longDate(k))}</p><div class="ex"><button id="x1">Printable sheet<span>Daily record for licensing, with a signature line</span></button><button id="x2">Spreadsheet: this day<span>Opens in Excel or Numbers</span></button><button id="x3">Spreadsheet: all of ${esc(m)}<span>Every day this month in one file</span></button></div><div class="acts"><button class="big no" id="dn">Close</button></div>`);
+  openDlg(`<h2>Export</h2><p style="margin-bottom:18px">${esc(longDate(k))}</p><div class="ex"><button id="x1">Printable sheet<span>Daily record for licensing, one page per room</span></button><button id="x2">Spreadsheet: this day<span>Opens in Excel or Numbers</span></button><button id="x3">Spreadsheet: all of ${esc(m)}<span>Every day this month in one file</span></button></div><div class="acts"><button class="big no" id="dn">Close</button></div>`);
   $('#dn').onclick=closeDlg;$('#x1').onclick=()=>{closeDlg();sheet()};$('#x2').onclick=()=>{closeDlg();dayCsv()};$('#x3').onclick=()=>{closeDlg();monthCsv()};};
 function dayCsv(){const {k,d}=recCache;save(`Clarke attendance ${k}.csv`,HEAD+'\n'+csvRows(k,d).join('\n'))}
 async function monthCsv(){if(!need())return;const k=recCache.k,m=k.slice(0,7);
@@ -579,9 +585,9 @@ async function sheet(){const {k,d}=recCache;const {kr,sr}=dayRows(d);let logo=''
   const ff=(fr?`@font-face{font-family:Outfit;src:url(${fr});font-weight:400}`:'')+(fb?`@font-face{font-family:Outfit;src:url(${fb});font-weight:700}`:'');
   let anyEd=false;const e=f=>{if(f){anyEd=true;return ' *'}return ''};
   const head=r=>`<header><img src="${logo}" alt="Clarke Daycare Centre"><div class="hd"><h1>Daily attendance record</h1><div class="dt">${esc(longDate(k))}</div><div class="ad">101 – 511 Clarke Road, Coquitlam</div></div></header>
-    <div class="room">${dot(r)}${r?`${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}`:'Other staff'}</div>`;
-  const stp=l=>l.length?`<table><tr><th>Educator</th><th>Role</th><th class="t">Shift</th><th class="t">Clock in</th><th class="t">Clock out</th><th class="t">Hours worked</th></tr>${l.map(x=>`<tr><td class="n">${esc(x.name)}</td><td>${esc(x.role)}</td><td class="t">${x.shift?esc(shf(x.shift)):'—'}</td><td class="t">${x.in?esc(tm(x.in))+e(x.ei):'—'}</td><td class="t">${x.out?esc(tm(x.out))+e(x.eo):'—'}</td><td class="t b">${esc(hours(x.in,x.out))||'—'}${lunchTxt(x.in,x.out)?`<div class="lu">after ${esc(lunchTxt(x.in,x.out))}</div>`:''}</td></tr>`).join('')}</table>`:'<p class="none">No educators clocked in.</p>';
-  const ktb=rows0=>{const rows=[...rows0.filter(x=>x.in),...rows0.filter(x=>!x.in)];return rows.length?`<table><tr><th>Child</th><th class="t">Time in</th><th class="t">Time out</th><th>Parent notes</th></tr>${rows.map(x=>`<tr class="${x.in?'':'abs'}"><td class="n">${esc(x.name)}</td><td class="t">${x.in?esc(tm(x.in))+e(x.ei):'<span class="absent">Absent</span>'}</td><td class="t">${x.out?esc(tm(x.out))+e(x.eo):''}</td><td class="note">${x.note?x.note.split(' · ').map(z=>`<div class="nl">${esc(z).replace(/^(Drop-off|Pick-up|Educator|Director|Educator note|Director note):/,'<b>$1:</b>')}</div>`).join(''):''}</td></tr>`).join('')}</table>`:'<p class="none">No children recorded.</p>'};
+    <div class="room"><span class="bic"></span>${r?`${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}`:'Other staff'}</div>`;
+  const stp=l=>l.length?`<table><tr><th>Educator</th><th>Role and shift</th><th class="t">Clock in</th><th class="t">Clock out</th><th class="t">Hours worked</th></tr>${l.map(x=>`<tr><td class="n">${esc(x.name)}</td><td>${esc(x.role)}${x.shift?`<div class="lu">${esc(shf(x.shift))}</div>`:''}</td><td class="t">${x.in?esc(tm(x.in))+e(x.ei):'—'}</td><td class="t">${x.out?esc(tm(x.out))+e(x.eo):'—'}</td><td class="t b">${esc(hours(x.in,x.out))||'—'}${lunchTxt(x.in,x.out)?`<div class="lu">after ${esc(lunchTxt(x.in,x.out))}</div>`:''}</td></tr>`).join('')}</table>`:'<p class="none">No educators clocked in.</p>';
+  const ktb=rows0=>{const rows=[...rows0.filter(x=>x.in),...rows0.filter(x=>!x.in)];return rows.length?`<table><tr><th>Child</th><th class="t">Time in</th><th class="t">Time out</th><th>Parent notes</th></tr>${rows.map(x=>`<tr class="${x.in?'':'abs'}"><td class="n">${esc(x.name)}</td><td class="t">${x.in?esc(tm(x.in))+e(x.ei):'<span class="absent">Absent</span>'}</td><td class="t">${x.out?esc(tm(x.out))+e(x.eo):''}</td><td class="note">${x.note?x.note.split(' · ').map(z=>`<div class="nl">${esc(z).replace(/^(Drop-off|Pick-up|Educator|Admin|Educator note|Admin note):/,'<b>$1:</b>')}</div>`).join(''):''}</td></tr>`).join('')}</table>`:'<p class="none">No children recorded.</p>'};
   const pages=kr.map(({r,rows})=>{const st=sr.filter(x=>x.room===r.id);const att=rows.filter(x=>x.in).length;
     return `<section>${head(r)}<h2>Educators <span class="ct">${st.filter(x=>x.in).length} of ${r.edu}</span></h2>${stp(st)}<h2>Children <span class="ct">${att} of ${r.cap}</span></h2>${ktb(rows)}</section>`});
   const other=sr.filter(x=>!ROOMS.some(r=>r.id===x.room));if(other.length)pages.push(`<section>${head(null)}<h2>Educators</h2>${stp(other)}</section>`);
@@ -591,14 +597,14 @@ async function sheet(){const {k,d}=recCache;const {kr,sr}=dayRows(d);let logo=''
 section{break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:10px;border-bottom:2px solid #f0c9a0}
 header img{height:42px}.hd{text-align:right}h1{font-size:22px;font-weight:700;margin:0}.dt{font-size:16px;font-weight:700;margin-top:2px}.ad{font-size:13px;color:#43557d}
-.room{display:flex;align-items:center;gap:12px;font-size:26px;font-weight:700;margin:14px 0 2px;letter-spacing:-.01em}.dot{width:18px;height:18px;border-radius:50%;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bic{width:30px;height:30px;flex:none;background:url(${logo}) 0 0/90px 30px no-repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}.room{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin:14px 0 2px;letter-spacing:-.01em}.dot{width:18px;height:18px;border-radius:50%;display:inline-block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sum{display:flex;gap:26px;font-size:15px;color:#43557d;margin-bottom:2px}.sum b{color:#102a5c;font-size:18px}
 h2{font-size:19px;font-weight:700;margin:16px 0 6px}.ct{font-size:15px;font-weight:700;color:#43557d;background:#f4f5f8;border-radius:999px;padding:2px 10px;margin-left:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 table{width:100%;border-collapse:collapse;font-size:15.5px}th{text-align:left;font-weight:700;font-size:14.5px;color:#102a5c;background:#f4f5f8;padding:7px 12px;border-bottom:1.5px solid #c9cfdb;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 td{padding:6px 12px;border-bottom:1px solid #e3e6ec;vertical-align:top}td.n{font-weight:700;font-size:17px;white-space:nowrap}td.t,th.t{white-space:nowrap;font-variant-numeric:tabular-nums}td.b{font-weight:700}
 tr{break-inside:avoid}.absent{color:#c9473a;font-weight:700}tr.abs td.n{color:#8b95aa}
 td.note{color:#3d6a1f;font-size:15px}td.note b{color:#102a5c}.nl+.nl{margin-top:10px;padding-top:8px;border-top:1px dashed #d6dbe4}.lu{font-size:12.5px;font-weight:400;color:#43557d}.none{color:#8b95aa}.f{margin-top:18px;font-size:12px;color:#43557d}
-@page{size:letter;margin:11mm 12mm}</style></head><body>${body}${anyEd?'<p class="f">* Time corrected by the director.</p>':''}</body></html>`;
+@page{size:letter;margin:11mm 12mm}</style></head><body>${body}${anyEd?'<p class="f">* Time corrected by admin.</p>':''}</body></html>`;
   save(`Clarke attendance ${k}.html`,html)}
 function renderKidAdmin(){famOptions();$('#kidAdmin').innerHTML=ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id);
   return `<div class="ghead">${dot(r)}${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="meta">${l.length} ${l.length===1?'child':'children'}</span></div><div class="grp">`+
@@ -632,7 +638,7 @@ function renderStaffAdmin(){$('#staffAdmin').innerHTML=SLOTS.map(sl=>{const l=st
 $('#stForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const n=$('#sn').value.trim();if(!n)return;
   await db.collection('staff').doc().set({name:n,role:$('#sr').value.trim(),shift:$('#ssh').value,room:+$('#srr').value,pin:starter(),temp:true,active:true});$('#sn').value='';banner('')};
 $('#lunchForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const v=Math.max(0,+$('#ll').value||0);await db.doc('settings/main').set({...settings,lunch:v});banner('Lunch saved.')};
-$('#pinForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const v=$('#np').value.trim();if(!/^\d{4}$/.test(v))return;if(staff.some(x=>String(x.pin)===v)||kids.some(k=>String(k.fam||'')===v)){$('#pmsg').textContent=`Code ${v} is taken. Please choose a different code.`;return}$('#pmsg').textContent='';await db.doc('settings/main').set({...settings,pin:v});$('#np').value='';banner('Director PIN saved.')};
+$('#pinForm').onsubmit=async e=>{e.preventDefault();if(!need())return;const v=$('#np').value.trim();if(!/^\d{4}$/.test(v))return;if(staff.some(x=>String(x.pin)===v)||kids.some(k=>String(k.fam||'')===v)){$('#pmsg').textContent=`Code ${v} is taken. Please choose a different code.`;return}$('#pmsg').textContent='';await db.doc('settings/main').set({...settings,pin:v});$('#np').value='';banner('Admin PIN saved.')};
 $('#np').oninput=()=>{const v=$('#np').value.trim();$('#pmsg').textContent=v.length===4&&(staff.some(x=>String(x.pin)===v)||kids.some(k=>String(k.fam||'')===v))?`Code ${v} is taken. Please choose a different code.`:''};
 
 /* ---------- data ---------- */
