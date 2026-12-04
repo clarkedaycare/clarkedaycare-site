@@ -560,7 +560,7 @@ function monWire(redraw){$$('[data-mon]').forEach(b=>b.onclick=()=>{kMon=monAdd(
 function kidTags(k){const a=kMon+'-01',z=monEnd(kMon),lo=a<today?today:a;const ns=(upc[k.id]||[]).filter(e=>e.to>=lo&&e.from<=z);const out=ns.slice(0,2).map(e=>`<span class="tgn">Note ${esc(tagRng(e))}</span>`);if(ns.length>2)out.push(`<span class="tgn">+${ns.length-2} more</span>`);
   const b=k.bday&&k.bday.slice(5,7)===kMon.slice(5,7)?bdInfo(k,a<today?today:a):null,b0=bdInfo(k);let shown=false;if(b&&b.next<=z&&b.next>=today){shown=true;out.push(bdTag(b,b.next===today,k))}
   if(!shown&&+k.room!==3&&b0&&b0.turns===3&&b0.days<=92)out.push(bdTag(b0,b0.days===0,k));return out.join('')}
-function bdTag(b,td,k){const mv=k&&+k.room!==3&&b.turns===3;return `<span class="tgb"><span>Birthday ${td?'today':esc(b.short)}</span><span class="tga">Age ${b.turns}</span>${mv?`<span class="tgs ${k.moveOk?'ok':'wait'}">${k.moveOk?'Preschool spot confirmed':'Spot not confirmed'}</span>`:''}</span>`}
+function bdTag(b,td,k){const mv=k&&+k.room!==3&&b.turns===3;return `<span class="tgb"><span>Birthday ${td?'today':esc(b.short)}</span><span class="tga">Age ${b.turns}</span>${mv?`<span class="tgs ${k.moveOk?'ok':'wait'}">${k.moveOk?'Preschool spot confirmed':'Preschool spot not confirmed'}</span>`:''}</span>`}
 function turning3(){return kids.filter(k=>+k.room!==3).map(k=>[k,bdInfo(k)]).filter(([k,b])=>b&&b.turns===3&&b.days<=92).sort((x,y)=>x[1].days-y[1].days)}
 
 const MUP='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
