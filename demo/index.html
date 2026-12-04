@@ -403,9 +403,11 @@ tick();(function clk(){setTimeout(()=>{tick();clk()},1000-Date.now()%1000+5)})()
 /* ---------- views ---------- */
 function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#adminBtn').hidden=v!=='home';document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
   if(v==='home')renderHome();if(v==='room')renderRoom();if(v==='family')renderFamily();if(v==='board')bLoad(bDate);if(v==='admin'){renderAdmin();}}
-function resetIdle(v){clearTimeout(idle);const cur=v||($$('.view').find(s=>!s.hidden)?.id||'').slice(2);
-  if(cur&&cur!=='home')idle=setTimeout(()=>go('home'),cur==='admin'?300000:cur==='board'?180000:cur==='family'?45000:60000);}
-document.addEventListener('pointerdown',()=>resetIdle());
+let idleAt=0,idleMs=0;const IDLE=c=>c==='admin'||c==='board'?900000:c==='family'?45000:60000;
+function resetIdle(v){clearTimeout(idle);const cur=v||($$('.view').find(s=>!s.hidden)?.id||'').slice(2);idleMs=0;
+  if(cur&&cur!=='home'){idleMs=IDLE(cur);idleAt=Date.now();idle=setTimeout(()=>go('home'),idleMs);}}
+['pointerdown','keydown','touchmove','wheel'].forEach(ev=>document.addEventListener(ev,()=>resetIdle(),{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idleMs&&Date.now()-idleAt>=idleMs)go('home')});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 
 function banner(msg){const b=$('#banner');b.hidden=!msg;b.textContent=msg||''}
