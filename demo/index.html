@@ -557,6 +557,8 @@ const monMax=()=>monAdd(today.slice(0,7),6);
 function monBar(){if(kMon<today.slice(0,7))kMon=today.slice(0,7);if(kMon>monMax())kMon=monMax();const t=new Date(kMon+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
   return `<div class="mbar"><button class="arrow" data-mon="-1" aria-label="Previous month" ${kMon<=today.slice(0,7)?'disabled':''}>‹</button><b>${esc(t)}</b><button class="arrow" data-mon="1" aria-label="Next month" ${kMon>=monMax()?'disabled':''}>›</button></div>`}
 function monWire(redraw){$$('[data-mon]').forEach(b=>b.onclick=()=>{kMon=monAdd(kMon,+b.dataset.mon);redraw()})}
+function kidKey(k){const a=kMon+'-01',z=monEnd(kMon),lo=a<today?today:a,d=[];(upc[k.id]||[]).filter(e=>e.to>=lo&&e.from<=z).forEach(e=>d.push(e.from<lo?lo:e.from));const b=k.bday&&k.bday.slice(5,7)===kMon.slice(5,7)?bdInfo(k,lo):null,b0=bdInfo(k);let sh=false;if(b&&b.next<=z&&b.next>=today){sh=true;d.push(b.next)}if(!sh&&+k.room!==3&&b0&&b0.turns===3&&b0.days<=92)d.push(b0.next);return d.sort()[0]||'9999'}
+function kidSort(a,b){const x=kidKey(a),y=kidKey(b);return x<y?-1:x>y?1:a.first.localeCompare(b.first)||a.last.localeCompare(b.last)}
 function kidTags(k){const a=kMon+'-01',z=monEnd(kMon),lo=a<today?today:a;const ns=(upc[k.id]||[]).filter(e=>e.to>=lo&&e.from<=z);const out=ns.slice(0,2).map(e=>`<span class="tgn">Note ${esc(tagRng(e))}</span>`);if(ns.length>2)out.push(`<span class="tgn">+${ns.length-2} more</span>`);
   const b=k.bday&&k.bday.slice(5,7)===kMon.slice(5,7)?bdInfo(k,a<today?today:a):null,b0=bdInfo(k);let shown=false;if(b&&b.next<=z&&b.next>=today){shown=true;out.push(bdTag(b,b.next===today,k))}
   if(!shown&&+k.room!==3&&b0&&b0.turns===3&&b0.days<=92)out.push(bdTag(b0,b0.days===0,k));return out.join('')}
@@ -584,7 +586,7 @@ const PBEAR='data:image/webp;base64,UklGRhgpAABXRUJQVlA4WAoAAAAQAAAApgAAxwAAQUxQ
 function bdRows(L){return L.map(([n,t])=>`<div class="gr" style="grid-template-columns:minmax(0,1fr)"><span class="nm">${esc(n)}<span class="nt" style="font-size:16px;margin-top:6px"><img class="bdi2" src="${PBEAR}" alt=""><span class="nlab">Birthday today</span> · ${t} ${t===1?'year':'years'} old</span></span></div>`).join('')}
 function bdCard(L){if(!L.length)return '';return `<div class="mu bdc"><div class="lb"><img src="${PBEAR}" alt="">${L.length>1?'Birthdays today':'Birthday today'}</div>${L.map(([n,t])=>`<div class="mr"><b>${esc(n)}</b><span class="mrl">${t} ${t===1?'year':'years'} old</span></div>`).join('')}</div>`}
 let bTab='today';
-function renderKidsTab(r){const list=kids.filter(k=>k.room==r.id).sort((a,b)=>a.first.localeCompare(b.first)||a.last.localeCompare(b.last));
+function renderKidsTab(r){const list=kids.filter(k=>k.room==r.id).sort(kidSort);
   $('#bBody').innerHTML=monBar()+`<div class="grp">${list.map(k=>`<button class="ckrow" data-kc="${esc(k.id)}"><span class="nm">${esc(k.first)} ${esc(k.last)}</span><span class="tags">${kidTags(k)}</span><span class="ch">›</span></button>`).join('')||'<div class="empty2">No children in this room.</div>'}</div>`;
   $$('[data-kc]').forEach(b=>b.onclick=()=>kidCard(b.dataset.kc));monWire(()=>renderKidsTab(r));}
 function staffNote(id,dk,opt){opt=opt||{};dk=dk||today;while(WKND(dk))dk=shiftDay(dk,1);if(!need())return;const k=kids.find(x=>x.id===id);if(!k)return;const who=fixWho||(boardStaff?boardStaff.name:'Educator');const back=opt.back||fixBack||(()=>go('board'));const mx=shiftDay(today,183);let fr=dk,to=dk;
@@ -763,7 +765,7 @@ function editKid(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)ret
     const bd=$('#ekb').value||'';if(f!==k.first||l!==k.last||bd!==(k.bday||''))await db.doc('children/'+k.id).update({first:f,last:l,bday:bd});
     if(document.querySelector('[data-sp]')){const md=mvOk?(($('#mvd')||{}).value||''):'';if(mvOk!==!!k.moveOk||md!==(k.moveDate||''))await db.doc('children/'+k.id).update({moveOk:mvOk,moveDate:md})}
     if(to!=k.room)ask(`Move ${f} ${l}?`,`Are you sure you want to move ${f} to ${roomFull(to)}?`,'Yes, move',async()=>{await db.doc('children/'+k.id).update(to===3?{room:to,moveOk:false,moveDate:''}:{room:to});closeDlg();banner(`${f} moved to ${roomFull(to)}.`)});else{closeDlg();banner(`${f} ${l} saved.`)}};}
-function renderKidAdmin(){famOptions();$('#kidAdmin').innerHTML=t3Box()+monBar()+ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id).sort((a,b)=>a.first.localeCompare(b.first));
+function renderKidAdmin(){famOptions();$('#kidAdmin').innerHTML=t3Box()+monBar()+ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id).sort(kidSort);
   return `<div class="ghead cnth"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="meta">${l.length} / ${r.cap}</span></div><div class="grp">`+
   (l.length?l.map(k=>`<div class="gr mrow kadm"><button class="nm kn" data-kc="${esc(k.id)}">${esc(k.first)} ${esc(k.last)}</button><span class="tags">${kidTags(k)}</span><button class="edb" data-ek="${esc(k.id)}">Edit</button></div>`).join(''):'<div class="empty2">No children yet.</div>')+'</div>'}).join('');
   $$('[data-ek]').forEach(b=>b.onclick=()=>editKid(b.dataset.ek));$$('#kidAdmin [data-kc]').forEach(b=>b.onclick=()=>kidCard(b.dataset.kc));monWire(renderKidAdmin);if(Date.now()-upcAt>15000)loadUpc().then(()=>{if(!$('#kidAdmin').closest('[hidden]'))renderKidAdmin()});}
