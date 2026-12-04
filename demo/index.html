@@ -63,7 +63,7 @@ function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=ne
   const by=(k,f,w,r)=>{if(kids[k]&&kids[k][f==='in'?'in':'out']){kids[k][f+'By']=w;kids[k][f+'Reason']=r}};
   by('k7','in','Priya Sharma','Parent forgot to sign in');by('k16','in','Hannah Park','Parent forgot to sign in');by('k30','in','Leila Hosseini','Parent forgot to sign in');
   if(full){by('k5','out','Maria Lopez','Parent forgot to sign out');by('k20','out','Grace Liu','Parent forgot to sign out');by('k32','out','Julia Novak','Parent forgot to sign out')}
-  if(kids.k2&&kids.k29){const p=x=>x;kids.k29.in=p(kids.k2.in);if(kids.k2.out)kids.k29.out=p(kids.k2.out);else delete kids.k29.out}
+  if(off===0)delete kids.k2;
   S.forEach((x,i)=>{const h=SH[i],v=((off*3+i*5)%5)-2;const r={name:x[0],role:x[1],shift:x[3],room:x[2],in:at(h[0],h[1]+v)};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]-v);staff['s'+i]=r});
   store['days/'+key(d)]={date:key(d),kids,staff}}
 mk(0,false);mk(1,true);mk(2,true);
