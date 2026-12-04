@@ -413,7 +413,7 @@ function tick(){const d=new Date();$('#clk').textContent=d.toLocaleTimeString('e
 tick();(function clk(){setTimeout(()=>{tick();clk()},1000-Date.now()%1000+5)})();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 
 /* ---------- views ---------- */
-function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#adminBtn').hidden=v!=='home';$('#outBtn').hidden=true;$('#outBot').hidden=v==='home';document.body.classList.toggle('inapp',v!=='home');kMon=today.slice(0,7);document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
+function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#adminBtn').hidden=v!=='home';$('#outBtn').hidden=true;$('#outBot').hidden=v==='home'||v==='family'||v==='room';document.body.classList.toggle('inapp',v!=='home');kMon=today.slice(0,7);document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
   if(v==='home')renderHome();if(v==='room')renderRoom();if(v==='family')renderFamily();if(v==='board')bLoad(bDate);if(v==='admin'){renderAdmin();}}
 let idleAt=0,idleMs=0;const IDLE=c=>c==='admin'||c==='board'?900000:c==='family'?45000:60000;
 function resetIdle(v){clearTimeout(idle);const cur=v||($$('.view').find(s=>!s.hidden)?.id||'').slice(2);idleMs=0;
@@ -845,7 +845,7 @@ html,body,button,a{touch-action:manipulation}html{-webkit-text-size-adjust:100%;
 #v-home .rooms{flex:none!important;align-content:start!important}
 @media(min-width:601px){#v-home:not([hidden]){display:flex!important;flex-direction:column;justify-content:center;min-height:calc(100svh - 190px)}#v-home .hello{margin-top:-60px!important}}
 .lobtn{display:block;margin:34px auto 0;border:1.5px solid var(--n);border-radius:999px;padding:9px 30px;font:inherit;font-size:17px;font-weight:500;background:transparent;color:var(--n);cursor:pointer}.lobtn:active{transform:scale(.97)}
-body.inapp .view{padding-bottom:0!important}body.inapp .lobtn{margin-bottom:120px}
+body.inapp .view{padding-bottom:0!important;margin-bottom:0!important;flex:none!important;min-height:0!important}body.inapp .lobtn{margin:22px auto calc(48px + env(safe-area-inset-bottom))}body.inapp .view :is(#bBody,#kidAdmin,#famList,.tabp,.tab,section,.panel) > :last-child,body.inapp .view > :last-child{margin-bottom:0!important}
 </style>
 <style id="mobile">
 @media (max-width:600px){
