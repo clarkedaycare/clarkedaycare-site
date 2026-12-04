@@ -64,7 +64,7 @@ function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=ne
   by('k7','in','Priya Sharma','Parent forgot to sign in');by('k16','in','Hannah Park','Parent forgot to sign in');by('k30','in','Leila Hosseini','Parent forgot to sign in');
   if(full){by('k5','out','Maria Lopez','Parent forgot to sign out');by('k20','out','Grace Liu','Parent forgot to sign out');by('k32','out','Julia Novak','Parent forgot to sign out')}
   if(off===0)delete kids.k2;
-  S.forEach((x,i)=>{const h=SH[i],v=((off*3+i*5)%5)-2;const r={name:x[0],role:x[1],shift:x[3],room:x[2],in:at(h[0],h[1]+v)};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]-v);staff['s'+i]=r});
+  S.forEach((x,i)=>{const h=SH[i],v=((off*3+i*5)%5)-2;if(off===0&&i===0)return;const r={name:x[0],role:x[1],shift:x[3],room:x[2],in:at(h[0],h[1]+v)};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]-v);staff['s'+i]=r});
   store['days/'+key(d)]={date:key(d),kids,staff}}
 mk(0,false);mk(1,true);mk(2,true);
 const dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;document.body.appendChild(a);a.click();a.remove();return{status:'saved'}}};
@@ -478,9 +478,9 @@ function staffClock(){if(!need())return;
   pinPad('Educators',v=>staff.find(x=>String(x.pin)===v)||false,(s)=>{if(s.temp)return newCode(s,()=>staffMenu(s),'Welcome, '+s.name.split(' ')[0]+'!');staffMenu(s)},
     {sub:'Enter your staff code',link:'Change my code',onLink:()=>pinPad('Change my code',v=>staff.find(x=>String(x.pin)===v)||false,s=>newCode(s,()=>done('Code changed','','Use your new code next time.'),'Hi '+s.name.split(' ')[0]),{sub:'Enter your current code'})});}
 function staffMenu(s){const first=s.name.split(' ')[0];const a=(day.staff||{})[s.id]||{};const r=ROOMS.find(x=>x.id==s.room);
-  const act=!a.in?'Clock in':!a.out?'Clock out':null;
+  const act=!a.in||a.out?'Clock in':'Clock out';
   openDlg(`<h2 style="margin-bottom:6px">Hi ${esc(first)}</h2><p style="margin-bottom:22px">${a.in?`Clocked in at ${esc(tm(a.in))}${a.out?' · out at '+esc(tm(a.out)):''}`:'What would you like to do?'}</p><div class="acts">${r?`<button class="big no" id="m2">See <span class="lng">${r.id===3?'Preschool':'Infant &amp; Toddler'} · </span>${esc(r.label)}</button>`:''}${act?`<button class="big yes" id="m1">${act}</button>`:''}<button class="txtbtn" id="dn" style="margin-top:4px">Close</button></div>`);
-  if(act)$('#m1').onclick=()=>clock(s);if(r)$('#m2').onclick=()=>{closeDlg();board=r.id;boardStaff=s;bDate=today;go('board')};$('#dn').onclick=closeDlg;}
+  if(act)$('#m1').onclick=async()=>{if(a.out){await dayWrite(today,{staff:{[s.id]:{in:null,out:null}}});day.staff[s.id]={...day.staff[s.id],in:null,out:null};}clock(s)};if(r)$('#m2').onclick=()=>{closeDlg();board=r.id;boardStaff=s;bDate=today;go('board')};$('#dn').onclick=closeDlg;}
 function renderBoard(){const r=ROOMS.find(x=>x.id===board);if(!r)return go('home');const live=bDate===today,fut=bDate>today,D=live?day:(bDay||{});const K=D.kids||{},S=D.staff||{};
   const list=kids.filter(k=>k.room==r.id).map(k=>({...k,a:K[k.id]||{}}));const inK=list.filter(x=>x.a.in).sort((x,y)=>x.a.in.localeCompare(y.a.in)||x.first.localeCompare(y.first)),abs=list.filter(x=>!x.a.in);
   const st=Object.keys(S).map(i=>({...S[i],id:i})).filter(x=>(+x.room||0)===r.id).sort((x,y)=>(x.in||'~').localeCompare(y.in||'~')||x.name.localeCompare(y.name));
