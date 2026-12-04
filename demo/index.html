@@ -505,7 +505,7 @@ function staffNote(id,dk){dk=dk||today;if(!need())return;const k=kids.find(x=>x.
   const upd=()=>{const st=$('#sn0').value||dk;const m6=new Date(st+'T12:00');m6.setMonth(m6.getMonth()+6);const mx=m6.getFullYear()+'-'+String(m6.getMonth()+1).padStart(2,'0')+'-'+String(m6.getDate()).padStart(2,'0');$('#sne').min=st;$('#sne').max=mx;if(($('#sne').value||'')<st)$('#sne').value=st;if($('#sne').value>mx)$('#sne').value=mx;const ds=noteDates(),n=ds.length,r=$('#snr').value;
     $('#snr').options[1].textContent='Every week on '+new Date(st+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
     $('#snc').textContent=n===1?'Just '+F(ds[0]):r==='week'?'Every '+new Date(st+'T12:00').toLocaleDateString('en-CA',{weekday:'long'})+' · '+n+' weeks, until '+F(ds[n-1]):F(ds[0])+' – '+F(ds[n-1])+' · '+n+' days, weekends skipped'};
-  $('#sn0').oninput=$('#sn0').onchange=$('#sne').oninput=$('#sne').onchange=$('#snr').onchange=upd;upd();
+  $('#sn0').oninput=$('#sn0').onchange=$('#sne').oninput=$('#sne').onchange=upd;$('#snr').onchange=()=>{upd();$('#sne').value=$('#snr').value==='week'?$('#sne').max:($('#sn0').value||dk);upd()};upd();
   $('#snt').focus();$('#dn').onclick=()=>{if(dk!==today){fixWho=null;fixBack=null;closeDlg()}else boardMenu(id)};
   $('#sns').onclick=async()=>{const t=$('#snt').value.trim();if(!t){$('#snm').textContent='Please type a note.';return}$('#sns').disabled=true;const at=new Date().toISOString();
     const ds=noteDates(),nid='n'+Date.now(),to=ds[ds.length-1],rep=$('#snr').value==='week'&&ds.length>1?'week':'',from=ds[0];
