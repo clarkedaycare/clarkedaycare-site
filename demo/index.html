@@ -256,7 +256,7 @@ button.gr:active{background:#f7f8fa}
 <section class="view" id="v-board" hidden>
   <div class="rtitle" id="bHead" style="margin:10px 0 22px"></div>
   <div class="segc btabs" role="tablist"><button role="tab" data-bt="today" aria-selected="true">Today</button><button role="tab" data-bt="kids" aria-selected="false">Children</button></div>
-  <div class="datebar"><button class="arrow" id="bPrev" aria-label="Previous day">‹</button><div class="dlabel" id="bDl"><b id="bLbl"></b><span id="bSub"></span></div><button class="arrow" id="bNext" aria-label="Next day">›</button><span class="dbsp"></span><button class="pill" id="bToday">Today</button><button class="pill" id="bCal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Calendar</button></div>
+  <div class="datebar"><button class="arrow" id="bPrev" aria-label="Previous day">‹</button><div class="dlabel" id="bDl"><b id="bLbl"></b><span id="bSub"></span></div><button class="arrow" id="bNext" aria-label="Next day">›</button><span class="dbsp"></span><button class="pill" id="bToday">Today</button><button class="pill" id="bCal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Calendar</button><button class="pill" id="bExp"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Export</button></div>
   <div class="stats" id="bStats" style="margin-bottom:34px"></div>
   <div id="bBody"></div>
 </section>
@@ -275,7 +275,7 @@ button.gr:active{background:#f7f8fa}
       <button class="arrow" id="dNext" aria-label="Next day">›</button>
       <span class="dbsp"></span><button class="pill" id="recToday">Today</button>
       <button class="pill" id="calBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Calendar</button>
-      <button class="pill dark" id="exportBtn">Export</button>
+      <button class="pill" id="exportBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Export</button>
     </div>
     <div class="stats" id="stats"></div>
     <div id="recBody"></div>
@@ -491,7 +491,7 @@ function staffMenu(s){const first=s.name.split(' ')[0];const a=(day.staff||{})[s
   const act=!a.in||a.out?'Clock in':'Clock out';
   const rb=r?`<button class="big no" id="m2">See <span class="lng">${r.id===3?'Preschool':'Infant &amp; Toddler'} · </span>${esc(r.label)}</button>`:'',ab=act?`<button class="big yes" id="m1">${act}</button>`:'';
   openDlg(`<button class="dlgx" id="dn" aria-label="Close">×</button><h2 style="margin-bottom:6px">Hi ${esc(first)}</h2><p style="margin-bottom:22px">${a.in?`Clocked in at ${esc(tm(a.in))}${a.out?' · out at '+esc(tm(a.out)):''}`:'What would you like to do?'}</p><div class="acts">${act==='Clock in'?ab+rb:rb+ab}</div>`);
-  if(act)$('#m1').onclick=async()=>{if(a.out){await dayWrite(today,{staff:{[s.id]:{in:null,out:null}}});day.staff[s.id]={...day.staff[s.id],in:null,out:null};}clock(s)};if(r)$('#m2').onclick=()=>{closeDlg();fixWho=null;fixBack=null;bTab='today';board=r.id;boardStaff=s;bDate=today;go('board')};$('#dn').onclick=closeDlg;}
+  if(act)$('#m1').onclick=async()=>{if(a.out){await dayWrite(today,{staff:{[s.id]:{in:null,out:null}}});day.staff[s.id]={...day.staff[s.id],in:null,out:null};}clock(s)};if(r)$('#m2').onclick=()=>{closeDlg();fixWho=null;fixBack=null;bTab='today';board=r.id;boardStaff=s;bDate=today;go('board');const nk='nseen'+s.id+today;if(!window[nk]){window[nk]=1;setTimeout(()=>noteAlert(r.id),400)}};$('#dn').onclick=closeDlg;}
 function renderBoard(){const r=ROOMS.find(x=>x.id===board);if(!r)return go('home');$$('[data-bt]').forEach(b=>b.setAttribute('aria-selected',b.dataset.bt===bTab));$('#v-board .datebar').style.display=bTab==='kids'?'none':'';$('#bStats').style.display=bTab==='kids'?'none':'';if(bTab==='kids'){const h=`<div class="${r.c}"><div class="badge">${r.id}</div></div><div><h1>${r.id===3?'Preschool Program':'Infant &amp; Toddler Program'}</h1><p class="sub" style="margin:2px 0 0;font-weight:600">${esc(r.label)} · Children</p></div>`;$('#bHead').innerHTML=h;renderKidsTab(r);loadUpc().then(()=>{if(bTab==='kids'&&board===r.id)renderKidsTab(r)});return}const live=bDate===today,fut=bDate>today,D=live?day:(bDay||{});const K=D.kids||{},S=D.staff||{};
   const list=kids.filter(k=>k.room==r.id).map(k=>({...k,a:K[k.id]||{}}));const inK=list.filter(x=>x.a.in).sort((x,y)=>x.a.in.localeCompare(y.a.in)||x.first.localeCompare(y.first)),abs=list.filter(x=>!x.a.in);
   const st=Object.keys(S).map(i=>({...S[i],id:i})).filter(x=>(+x.room||0)===r.id);if(live)staff.filter(p=>(+p.room||0)===r.id&&p.active!==false&&!st.some(x=>x.id===p.id)).forEach(p=>st.push({id:p.id,name:p.name,role:p.role}));st.sort((x,y)=>shS(shOf(x,bDate))-shS(shOf(y,bDate))||x.name.localeCompare(y.name));
@@ -507,7 +507,7 @@ function renderBoard(){const r=ROOMS.find(x=>x.id===board);if(!r)return go('home
   else if(!live){let h=$('#bBody').innerHTML;h=h.replace('<span class="meta">Tap a child to sign in, sign out or add a note</span>','').split('<span class="rl tap">Tap to sign in</span>').join('').split('<span class="hereT">Here</span>').join('<span class="dim">—</span>').split('<span class="chev">›</span>').join('').split('>On shift<small>').join('>Worked<small>');$('#bBody').innerHTML=h;}
   $$('[data-bk]').forEach(x=>x.onclick=()=>live?boardMenu(x.dataset.bk):fut?staffNote(x.dataset.bk,bDate):null);}
 let bDate=today,bDay=null;
-function bBar(){$('#bLbl').textContent=bDate===today?'Today':new Date(bDate+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});$('#bSub').textContent=new Date(bDate+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});const m=bDate>=MAXD();$('#bNext').disabled=m;$('#bNext').style.opacity=m?.35:1}
+function bBar(){$('#bToday').hidden=bDate===today;$('#bLbl').textContent=bDate===today?'Today':new Date(bDate+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});$('#bSub').textContent=new Date(bDate+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});const m=bDate>=MAXD();$('#bNext').disabled=m;$('#bNext').style.opacity=m?.35:1}
 async function bLoad(k){bDate=k;bDay=null;if(k!==today){$('#bBody').innerHTML='<p class="note">Loading…</p>';if(db){try{const s=await db.doc('days/'+k).get();if(bDate!==k)return;bDay=s.exists?s.data():{}}catch(e){bDay={}}}else bDay={}}renderBoard()}
 function rng(n){if(!n.to||n.to===n.from)return '';const f=x=>new Date(x+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});return n.rep==='week'?' (every '+new Date(n.from+'T12:00').toLocaleDateString('en-CA',{weekday:'long'})+' until '+f(n.to)+')':' ('+f(n.from)+' – '+f(n.to)+')'}
 let fixWho=null,fixBack=null;
@@ -602,7 +602,8 @@ $('#adminBtn').onclick=()=>pinPad('Admin',p=>p===String(settings.pin||'1234'),()
 $$('.segc button').forEach(t=>t.onclick=()=>{$$('.segc button').forEach(x=>x.setAttribute('aria-selected',x===t));['rec','kids','team','set'].forEach(n=>$('#t-'+n).hidden=n!==t.dataset.tab);renderAdmin()});
 const shiftDay=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return key(d)};
 $('#recDate').value=today;$('#recDate').onchange=()=>loadRec();
-$('#recToday').onclick=()=>{$('#recDate').value=today;loadRec()};
+$('#recToday').onclick=e=>{e.stopPropagation();$('#recDate').value=today;loadRec()};
+[['#recToday','#dSub'],['#bToday','#bSub']].forEach(([b,a])=>{const x=$(b);x.className='btd';x.textContent='Back to today';x.hidden=true;$(a).after(x)});
 $('#dPrev').onclick=()=>{$('#recDate').value=shiftDay($('#recDate').value||today,-1);loadRec()};
 const MAXD=()=>shiftDay(today,365);
 $('#dNext').onclick=()=>{const n=shiftDay($('#recDate').value||today,1);if(n>MAXD())return;$('#recDate').value=n;loadRec()};
@@ -617,19 +618,20 @@ function calPick(sel,onPick){sel=typeof sel==='string'?sel:($('#recDate').value|
   draw();}
 $('#calBtn').onclick=()=>calPick();$('.dlabel').onclick=()=>calPick();
 $$('[data-bt]').forEach(b=>b.onclick=()=>{bTab=b.dataset.bt;renderBoard();window.scrollTo(0,0)});
-$('#bPrev').onclick=()=>bLoad(shiftDay(bDate,-1));$('#bNext').onclick=()=>{const n=shiftDay(bDate,1);if(n<=MAXD())bLoad(n)};$('#bToday').onclick=()=>bLoad(today);
+$('#bPrev').onclick=()=>bLoad(shiftDay(bDate,-1));$('#bNext').onclick=()=>{const n=shiftDay(bDate,1);if(n<=MAXD())bLoad(n)};$('#bToday').onclick=e=>{e.stopPropagation();bLoad(today)};
+$('#bExp').onclick=()=>exportDlg(bDate,bDate===today?day:(bDay||{}),board);
 $('#bCal').onclick=$('#bDl').onclick=()=>calPick(bDate,k=>bLoad(k));
 function renderAdmin(){$('#ll').value=LUNCH();loadRec();renderKidAdmin();renderStaffAdmin();if(String(settings.pin||'1234')==='1234')banner('Tip: change the Admin PIN from 1234 in Settings.');}
 async function loadRec(){const k=$('#recDate').value||today;
   $('#dLbl').textContent=k===today?'Today':new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
-  $('#dSub').textContent=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});
+  $('#recToday').hidden=k===today;$('#dSub').textContent=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});
   $('#dNext').disabled=k>=MAXD();$('#dNext').style.opacity=k>=MAXD()?.35:1;
   if(k===today){recCache={k,d:day};return drawRec()}
   if(!db){recCache={k,d:{}};return drawRec()}
   $('#recBody').innerHTML='<p class="note">Loading…</p>';
   try{const s=await db.doc('days/'+k).get();recCache={k,d:s.exists?s.data():{}}}catch(e){recCache={k,d:{}};banner('Couldn\'t load that day. Check the Wi-Fi.')}drawRec();}
 function dayRows(d){const K=d.kids||{},S=d.staff||{};
-  const kr=ROOMS.map(r=>{const ids=new Set(Object.keys(K).filter(i=>K[i].room==r.id));if(recCache&&recCache.k>=today)kids.filter(x=>x.room==r.id).forEach(x=>ids.add(x.id));
+  const kr=ROOMS.filter(r=>!exRoom||r.id===exRoom).map(r=>{const ids=new Set(Object.keys(K).filter(i=>K[i].room==r.id));if(recCache&&recCache.k>=today)kids.filter(x=>x.room==r.id).forEach(x=>ids.add(x.id));
     const rows=[...ids].map(i=>{const a=K[i]||{},kk=kids.find(x=>x.id===i);return{id:i,name:a.name||(kk?kk.first+' '+kk.last:'(removed)'),in:a.in,out:a.out,ei:a.editedIn,eo:a.editedOut,pn:[((b)=>b&&recCache&&b.next===recCache.k?['Birthday today · turns '+b.turns,'']:null)(bdInfo(kk,recCache&&recCache.k)),a.note&&['Drop-off note',a.note],a.noteOut&&['Pick-up note',a.noteOut],...(a.staffNotes?Object.values(a.staffNotes).sort((p,q)=>p.at<q.at?-1:1).map(n=>['Staff note by '+(ADM(n.by)?'Admin':n.by),n.text+rng(n)]):[])].filter(Boolean),act:[a.inBy&&(ADM(a.inBy)?'Signed in by Admin':'Signed in by staff '+a.inBy),a.outBy&&(ADM(a.outBy)?'Signed out by Admin':'Signed out by staff '+a.outBy)].filter(Boolean)}}).map(x=>({...x,note:[...x.pn.map(p=>p[0]+': '+p[1]),...x.act].join(' · ')})).sort((a,b)=>(a.in||'~').localeCompare(b.in||'~')||a.name.localeCompare(b.name));return{r,rows}});
   const sr=Object.keys(S).map(i=>({id:i,room:+(S[i].room??staff.find(x=>x.id===i)?.room??0)||0,name:S[i].name,role:S[i].role,shift:(staff.find(x=>x.id===i)?shiftFor(staff.find(x=>x.id===i),(recCache&&recCache.k)||today):S[i].shift)||'',in:S[i].in,out:S[i].out,ei:S[i].editedIn,eo:S[i].editedOut})).sort((a,b)=>(a.in||'~').localeCompare(b.in||'~')||a.name.localeCompare(b.name));return{kr,sr};}
 function drawRec(){const {k,d}=recCache;const {kr,sr}=dayRows(d);const live=k===today,fut=k>today;
@@ -663,19 +665,22 @@ function editRow(kind,id){if(!need())return;const {k,d}=recCache;const a=(d[kind
 function csvRows(k,d){const {kr,sr}=dayRows(d);const out=[];const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   kr.forEach(({r,rows})=>{sr.filter(x=>x.room===r.id).forEach(x=>out.push([k,r.name+' '+r.label,'Educator',x.name,x.role,tm(x.in),tm(x.out),hours(x.in,x.out),(x.ei||x.eo)?'yes':'',''].map(c).join(',')));
     rows.forEach(x=>out.push([k,r.name+' '+r.label,'Child',x.name,'',tm(x.in),tm(x.out),'',(x.ei||x.eo)?'yes':'',x.note].map(c).join(',')))});
-  sr.filter(x=>!ROOMS.some(r=>r.id===x.room)).forEach(x=>out.push([k,'Flex','Educator',x.name,x.role,tm(x.in),tm(x.out),hours(x.in,x.out),(x.ei||x.eo)?'yes':'',''].map(c).join(',')));return out;}
+  if(!exRoom)sr.filter(x=>!ROOMS.some(r=>r.id===x.room)).forEach(x=>out.push([k,'Flex','Educator',x.name,x.role,tm(x.in),tm(x.out),hours(x.in,x.out),(x.ei||x.eo)?'yes':'',''].map(c).join(',')));return out;}
 const HEAD='Date,Room,Type,Name,Role,In,Out,Hours (lunch taken off),Edited,Parent notes';
 async function save(filename,data){if(!dl){banner('Downloads aren\'t available in this view. Open the app in claude.ai to download.');return}
   try{await dl.save({filename,data})}catch(e){if(e&&e.code!=='declined')banner('Couldn\'t download: '+(e.message||e.code))}}
-$('#exportBtn').onclick=()=>{const k=recCache.k,m=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
-  openDlg(`<h2>Export</h2><p style="margin-bottom:18px">${esc(longDate(k))}</p><div class="ex"><button id="x1">Printable sheet<span>Daily record for licensing, one page per room</span></button><button id="x2">Spreadsheet: this day<span>Opens in Excel or Numbers</span></button><button id="x3">Spreadsheet: all of ${esc(m)}<span>Every day this month in one file</span></button></div><div class="acts"><button class="big no" id="dn">Close</button></div>`);
-  $('#dn').onclick=closeDlg;$('#x1').onclick=()=>{closeDlg();sheet()};$('#x2').onclick=()=>{closeDlg();dayCsv()};$('#x3').onclick=()=>{closeDlg();monthCsv()};};
-function dayCsv(){const {k,d}=recCache;save(`Clarke attendance ${k}.csv`,HEAD+'\n'+csvRows(k,d).join('\n'))}
-async function monthCsv(){if(!need())return;const k=recCache.k,m=k.slice(0,7);
+let exRoom=null;
+function exportDlg(k,d,room){const m=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'}),rl=room?roomFull(room):'';
+  openDlg(`<button class="dlgx" id="dn" aria-label="Close">×</button><h2>Export</h2><p style="margin-bottom:18px">${esc(longDate(k))}${rl?'<br>'+esc(rl):''}</p><div class="ex"><button id="x1">Printable sheet<span>Daily record for licensing${room?'':', one page per room'}</span></button><button id="x2">Spreadsheet: this day<span>Opens in Excel or Numbers</span></button><button id="x3">Spreadsheet: all of ${esc(m)}<span>Every day this month in one file</span></button></div>`);
+  const run=fn=>async()=>{closeDlg();exRoom=room||null;try{await fn()}finally{exRoom=null}};
+  $('#dn').onclick=closeDlg;$('#x1').onclick=run(()=>sheet(k,d));$('#x2').onclick=run(()=>dayCsv(k,d));$('#x3').onclick=run(()=>monthCsv(k));}
+$('#exportBtn').onclick=()=>exportDlg(recCache.k,recCache.d,null);
+function dayCsv(k0,d0){const {k,d}=k0?{k:k0,d:d0}:recCache;save(`Clarke attendance ${exRoom?'Room '+exRoom+' ':''}${k}.csv`,HEAD+'\n'+csvRows(k,d).join('\n'))}
+async function monthCsv(k0){if(!need())return;const k=k0||recCache.k,m=k.slice(0,7);
   try{const s=await db.collection('days').where('date','>=',m+'-01').where('date','<=',m+'-31').get();
     const docs=s.docs.map(x=>x.data()).sort((a,b)=>a.date<b.date?-1:1);const lines=[];docs.forEach(x=>lines.push(...csvRows(x.date,x)));
-    save(`Clarke attendance ${m}.csv`,HEAD+'\n'+lines.join('\n'))}catch(e){banner('Couldn\'t load the month. Check the Wi-Fi.')}}
-async function sheet(){const {k,d}=recCache;const {kr,sr}=dayRows(d);let logo='';
+    save(`Clarke attendance ${exRoom?'Room '+exRoom+' ':''}${m}.csv`,HEAD+'\n'+lines.join('\n'))}catch(e){banner('Couldn\'t load the month. Check the Wi-Fi.')}}
+async function sheet(k0,d0){const {k,d}=k0?{k:k0,d:d0}:recCache;const {kr,sr}=dayRows(d);let logo='';
   try{const im=$('.top img');const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);logo=c.toDataURL('image/png')}catch(e){}
   const b64=async u=>{try{const b=await (await fetch(u)).blob();return await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch(e){return ''}};
   if(!logo)logo=await b64('logo.png');
@@ -688,7 +693,7 @@ async function sheet(){const {k,d}=recCache;const {kr,sr}=dayRows(d);let logo=''
   const ktb=rows0=>{const rows=[...rows0.filter(x=>x.in),...rows0.filter(x=>!x.in)];return rows.length?`<table><tr><th>Child</th><th class="t">Time in</th><th class="t">Time out</th><th>Parent notes</th></tr>${rows.map(x=>`<tr class="${x.in?'':'abs'}"><td class="n">${esc(x.name)}</td><td class="t">${x.in?esc(tm(x.in))+e(x.ei):'<span class="absent">Absent</span>'}</td><td class="t">${x.out?esc(tm(x.out))+e(x.eo):''}</td><td class="note">${x.note?x.note.split(' · ').map(z=>`<div class="nl">${esc(z).replace(/^(Educator|Admin|Educator note|Admin note):/,'<b>$1:</b>')}</div>`).join(''):''}</td></tr>`).join('')}</table>`:'<p class="none">No children recorded.</p>'};
   const pages=kr.map(({r,rows})=>{const st=sr.filter(x=>x.room===r.id);const att=rows.filter(x=>x.in).length;
     return `<section>${head(r)}<h2>Educators <span class="ct">${st.filter(x=>x.in).length} of ${r.edu}</span></h2>${stp(st)}<h2>Children <span class="ct">${att} of ${r.cap}</span></h2>${ktb(rows)}</section>`});
-  const other=sr.filter(x=>!ROOMS.some(r=>r.id===x.room));if(other.length)pages.push(`<section>${head(null)}<h2>Educators</h2>${stp(other)}</section>`);
+  const other=exRoom?[]:sr.filter(x=>!ROOMS.some(r=>r.id===x.room));if(other.length)pages.push(`<section>${head(null)}<h2>Educators</h2>${stp(other)}</section>`);
   const body=pages.join('');
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Clarke attendance ${esc(k)}</title><style>${ff}
 *{box-sizing:border-box}body{font:400 15px/1.3 Outfit,Arial,sans-serif;color:#102a5c;margin:0;padding:0}
@@ -848,6 +853,11 @@ html,body,button,a{touch-action:manipulation}html{-webkit-text-size-adjust:100%;
 body.inapp .view{padding-bottom:0!important;margin-bottom:0!important;flex:none!important;min-height:0!important}body.inapp .lobtn{margin:20px auto calc(12px + env(safe-area-inset-bottom))}body.inapp .view :is(#bBody,#kidAdmin,#famList,.tabp,.tab,section,.panel) > :last-child,body.inapp .view > :last-child{margin-bottom:0!important}
 .calacts{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px}.calacts .txtbtn{margin:0}
 #dlg{position:relative}.calx{margin-top:40px!important}.dlgx{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:#f3f4f7;color:var(--n);font:inherit;font-size:26px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0 0 3px}.dlgx:active{transform:scale(.94)}.dlg .smr{margin:0 0 2px!important;font-size:17px;color:var(--soft)}.dlg .sms{margin:0 0 20px!important;font-size:16px;color:var(--soft)}.sms.on{color:#4f7a2a;font-weight:600}.smacts{gap:10px!important}.smacts .txtbtn{margin:2px 0 -6px!important;padding:8px!important}
+</style>
+<style id="fix39">
+.dlabel .btd{display:block;margin:8px auto 0;padding:6px 16px;border-radius:999px;border:1.5px solid var(--n);background:#fff;color:var(--n);font:inherit;font-size:15px;font-weight:500;cursor:pointer;line-height:1.2}.dlabel .btd[hidden]{display:none}.dlabel .btd:active{transform:scale(.96)}
+.ghead.progh .bic{background-size:300% 100%!important}.datebar{align-items:flex-start!important}.kidh b,.absh b{flex-direction:column!important;align-items:flex-start!important;gap:6px!important;flex-wrap:nowrap!important}.kidh b small,.absh b small{margin:0!important}.ghead.progh{font-size:24px!important}.ghead.progh .cnt>span{font-size:17px!important;font-weight:600!important;color:var(--n)!important}.ghead.progh .cnt b,.ghead.progh .cnt b i{font-size:inherit!important;font-weight:inherit!important;color:inherit!important;font-style:normal!important;letter-spacing:0!important}@media(min-width:601px){.ghead.progh .cnt>span{font-size:19px!important}}.ghead.progh .bic{width:40px!important;height:40px!important}
+@media(min-width:601px){.ghead.progh{font-size:30px!important}.ghead.progh .bic{width:46px!important;height:46px!important}}
 </style>
 <style id="mobile">
 @media (max-width:600px){
