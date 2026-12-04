@@ -547,8 +547,11 @@ function boardFix(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)re
     $('#cn').onclick=()=>boardFix(id);
     $('#cy').onclick=async()=>{$('#cy').disabled=true;await dayWrite(today,{kids:{[id]:rec}});done(`${k.first} is signed ${mode==='in'?'in':'out'}`,tm(iso),`By ${who}`,back)};};}
 function newCode(s,then,hi){pinPad(hi,v=>codeUsed(v,s.id)?'That code is taken. Please choose a different code.':/^(\d)\1{3}$/.test(v)||v==='1234'?'That code is too easy to guess. Please choose another.':true,(_,v1)=>pinPad('Enter it again',v=>v===v1?true:'Those didn\'t match. Try again.',async()=>{await db.doc('staff/'+s.id).update({pin:v1,temp:false});then()},{sub:'Confirm your new code'}),{sub:'Create your own 4-digit code'});}
+function noteAlert(rid){const K=day.kids||{};let n=0;kids.filter(k=>k.room==rid).forEach(k=>{const a=K[k.id]||{};if(a.note)n++;if(a.noteOut)n++;n+=Object.keys(a.staffNotes||{}).length});if(!n)return;
+  openDlg(`<div class="nbadge">${n}</div><h2 style="margin:0 0 8px">${n} new ${n===1?'note':'notes'}</h2><p style="margin-bottom:20px">Parents and staff left ${n===1?'a note':'notes'} for today. Please check ${n===1?'it':'them'} before you start.</p><div class="acts"><button class="big yes" id="nsee">See notes</button><button class="txtbtn" id="dn">Later</button></div>`);
+  $('#dn').onclick=closeDlg;$('#nsee').onclick=()=>{closeDlg();const t=$('#bjN');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};}
 function clock(s){const id=s.id,first=s.name.split(' ')[0];const a=(day.staff||{})[id]||{};const rec={name:s.name,role:s.role||'',room:+s.room||0,shift:s.shift||''};
-  if(!a.in)askT(`Clock in, ${first}?`,[['Clocking in',tm(new Date().toISOString()),1]],'Yes, clock in',async()=>{const t=new Date().toISOString();await dayWrite(today,{staff:{[id]:{...rec,in:t}}});done(`${first}, you're clocked in`,tm(t))});
+  if(!a.in)askT(`Clock in, ${first}?`,[['Clocking in',tm(new Date().toISOString()),1]],'Yes, clock in',async()=>{const t=new Date().toISOString();await dayWrite(today,{staff:{[id]:{...rec,in:t}}});const r=ROOMS.find(x=>x.id==s.room);done(`${first}, you're clocked in`,tm(t),'',r?()=>{board=r.id;boardStaff=s;bDate=today;go('board');setTimeout(()=>noteAlert(r.id),700)}:null)});
   else if(!a.out)askT(`Clock out, ${first}?`,[['Clocked in',tm(a.in)],['Clocking out',tm(new Date().toISOString()),1]],'Yes, clock out',async()=>{const t=new Date().toISOString();await dayWrite(today,{staff:{[id]:{...rec,out:t}}});done(`${first}, you're clocked out`,tm(t))});
   else{openDlg(`<h2>Already clocked out</h2><p>${esc(tm(a.in))} – ${esc(tm(a.out))} today. Ask admin to fix any times.</p><div class="acts"><button class="big no" id="dn">OK</button></div>`);$('#dn').onclick=closeDlg}}
 function famCode(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(famCheck(c));return c}
@@ -746,6 +749,7 @@ html,body,button,a{touch-action:manipulation}html{-webkit-text-size-adjust:100%;
 <style>.nt.nsep{margin-top:6px;line-height:1.3}.nt.nsep+.nt.nsep{margin-top:8px}</style>
 <style>.pinf{-webkit-text-security:disc;letter-spacing:4px;padding:10px 12px!important;border-radius:10px}.pinf::placeholder{letter-spacing:0}.form .fr input:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--g);border-radius:10px}#pinForm .fr label{width:130px}</style>
 <style>.shbar{display:flex;align-items:center;gap:12px;margin:26px 0 4px;padding:12px;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--pe)}.shbar div{flex:1;text-align:center}.shbar b{display:block;font-size:19px;color:var(--n)}.shbar span{font-size:13.5px;color:var(--soft)}.shbar button{width:44px;height:44px;border-radius:50%;background:#f4f5f8;font-size:24px;color:var(--n);flex:none}</style>
+<style>.nbadge{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}</style>
 <style id="mobile">
 @media (max-width:600px){
   .top{padding:14px 0 12px;gap:10px}.top img{height:50px}
