@@ -394,9 +394,9 @@ let boardStaff=null,board=null,db=null,dl=null,kids=[],staff=[],day={},settings=
 
 /* ---------- clock ---------- */
 function tick(){const d=new Date();$('#clk').textContent=d.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});$('#dte').textContent=d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
-  const h=d.getHours();$('#greet').innerHTML='Good <span class="gw">'+(h<12?'morning!':h<17?'afternoon!':'evening!')+'</span>';
+  const h=d.getHours(),g='Good <span class="gw">'+(h<12?'morning!':h<17?'afternoon!':'evening!')+'</span>';if($('#greet').innerHTML!==g)$('#greet').innerHTML=g;
   const k=key(d);if(k!==today){today=k;subDay();}}
-tick();setInterval(tick,15000);
+tick();(function clk(){setTimeout(()=>{tick();clk()},1000-Date.now()%1000+5)})();document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
 
 /* ---------- views ---------- */
 function go(v){$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$('#adminBtn').hidden=v!=='home';document.body.classList.toggle('adm',v==='admin'||v==='board');closeDlg();window.scrollTo(0,0);resetIdle(v);
