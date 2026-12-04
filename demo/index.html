@@ -45,9 +45,9 @@ function q(path,flt){return{path,where(f,op,v){return q(path,[...(flt||[]),[f,op
    (flt||[]).forEach(([f,op,v])=>{docs=docs.filter(d=>{const x=d.data()[f];return op=='>='?x>=v:op=='<='?x<=v:x==v})});return{docs}},
  onSnapshot:n=>{const f=()=>{const docs=Object.keys(store).filter(k=>k.startsWith(path+'/')&&k.split('/').length==2).map(k=>({id:k.split('/')[1],data:()=>store[k]}));n({docs,metadata:{fromCache:false}})};subs.push(f);setTimeout(f,10);return()=>{}}}}
 const F=['Emma','Liam','Ava','Noah','Olivia','Lucas','Mia','Ethan','Sophia','Jack','Chloe','Leo','Zoe','Owen','Lily','Mason','Aria','Logan','Nora','Elijah','Ella','James','Ruby','Henry','Isla','Theo','Hazel','Ryan','Maya','Adam','Layla','Kai','Sara','Eli','Ivy','Sam','Anna','Ben'];
-const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee','Wilson','Garcia','Ahmed','Tran','Park','Wong','Lopez','Silva','Clark','Shah','Novak','Rossi','Ito','Hall','King','Moore','Young','Reid','Fox','Khan','Thompson','Gill','Lam','Ross','Bell','Cho','Hart','Bauer','Dunn'];
+const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee','Wilson','Garcia','Ahmed','Tran','Park','Wong','Lopez','Silva','Clark','Shah','Novak','Rossi','Ito','Hall','King','Moore','Young','Reid','Fox','Khan','Diaz','Gill','Lam','Ross','Bell','Cho','Hart','Bauer','Dunn'];
 for(let i=0;i<38;i++)store['children/k'+i]={first:F[i],last:L[i],room:i<12?1:i<24?2:3,fam:String(5100+i*7),active:true};
-store['children/k2'].fam=store['children/k29'].fam='1222';
+store['children/k2'].fam='1222';
 const S=[['Priya Sharma','ECE-IT',1,'7:30-16:30','1222'],['Maria Lopez','ECE',1,'8:00-17:00','3691'],['Emily Wong','ECE Assistant',1,'8:30-17:30','1470'],['Hannah Park','ECE-IT',2,'7:30-16:30','7531'],['Grace Liu','ECE Assistant',2,'8:00-17:00','8642'],['Sofia Rossi','ECE',2,'8:30-17:30','9513'],['Leila Hosseini','ECE',3,'7:30-16:30','3579'],['Julia Novak','ECE',3,'8:30-17:30','4400']];
 S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],shift:x[3],room:x[2],pin:x[4],temp:false,active:true});
 store['settings/main']={pin:'1222',lunch:60};
