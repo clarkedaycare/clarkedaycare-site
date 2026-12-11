@@ -213,16 +213,16 @@ const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee'
 const PF=['Sarah','David','Amy','Jason','Mei','Ravi','Laura','Tom','Nadia','Chris','Hana','Omar'];
 function seed(){const fam=[];for(let i=0;i<38;i++){let first=F[i],last=L[i],room=i<12?1:i<24?2:3;if(i===17){first='Lily';last='Smith';room=1}if(i===8)room=2;
     const parent=PF[i%12]+' '+last;fam.push({id:'f'+i,childId:'k'+i,child:first+' '+last,childFirst:first,room,parent,parent2:i%4===3?'':PF[(i+5)%12]+' '+last,email:(PF[i%12]+'.'+last).toLowerCase()+'@example.com',fee:room===3?125500:130000})}
-  const pay={};for(let m=-3;m<=0;m++){const mm=monAdd(ym,m);pay[mm]={};fam.forEach((f,i)=>{if(m===0&&[10,13,22,31].includes(i))return;const d=Math.min(+today.slice(8),1+(i%3));let dk=mm+'-'+String(m===0?d:1+(i%3)).padStart(2,'0');while(WK(dk))dk=addD(dk,1);if(m===0&&dk>today)dk=today;pay[mm][f.id]={at:dk,amt:f.fee}})}
+  const pay={};for(let m=-3;m<=0;m++){const mm=monAdd(ym,m);pay[mm]={};fam.forEach((f,i)=>{if(m===0&&[10,13,22,31].includes(i))return;pay[mm][f.id]={at:mm+'-01',amt:f.fee}})}
   const nxt=(n,wd)=>{let d=addD(today,n);if(wd!=null){while(new Date(d+'T12:00').getDay()!==wd)d=addD(d,1)}return d};
   const y=+today.slice(0,4),xmas=(today>y+'-12-23'?y+1:y)+'-12-24';
-  const events=[{id:'e1',date:nxt(3,5),title:'Pyjama Day',details:'Wear your cosiest PJs',to:'all'},{id:'e2',date:nxt(3,5),title:'Sing-along at pickup',details:'3:30 p.m. · families welcome',to:'all'},{id:'e3',date:nxt(12,2),title:'Splash play',details:'Pack a change of clothes',to:3},{id:'e4',date:nxt(30,2),title:'Photo day',details:'Morning, all rooms',to:'all'}];
-  if(addD(today,70)>=xmas)events.push({id:'e5',date:xmas,title:'Winter break begins',details:'Centre closed',to:'all'});
+  const Y=+today.slice(0,4)-(+today.slice(5,7)<7?1:0),D=Y+'-12-',J=(Y+1)+'-01-';
+  const events=[{id:'e1',date:D+'18',title:'Pyjama Day',details:'Wear your cosiest PJs',to:'all'},{id:'e2',date:D+'21',title:'Santa pictures',details:'Photos with Santa in the morning',to:'all'},{id:'e3',date:D+'24',title:'Winter break begins',details:'Centre closed',to:'all'},{id:'e4',date:J+'04',title:'Back to Clarke',details:'The centre reopens at 7:30 a.m.',to:'all'},{id:'e5',date:J+'12',title:'Picture day',details:'Class and individual photos',to:'all'},{id:'e6',date:J+'22',title:'Cookie day',details:'Decorating cookies together',to:'all'}];
   const mn=new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'}),pm=new Date(monAdd(ym,-1)+'-15T12:00').toLocaleDateString('en-CA',{month:'long'});
   const news=[{id:'n1',title:mn+' at Clarke',body:`Hello families!\n\nThis month we're exploring the seasons with leaf printing, sensory bins and lots of outdoor play in our covered play space. Please pack a warm hat, mittens and a labelled change of clothes.\n\nPyjama Day is coming up on ${fLong(events[0].date)}. Children are welcome to wear their cosiest PJs.\n\nThank you for being part of the Clarke family.\nFara`,file:null,to:'all',at:addD(today,-2)},
     {id:'n2',title:pm+' recap',body:'Thank you for a wonderful month! The toddlers loved painting with leaves, and the preschool room built an amazing cardboard castle.\n\nA reminder that the centre is nut-free. Please check snacks and lunches before you pack them.',file:null,to:'all',at:addD(today,-30)}];
-  return{v:3,fam,pay,news,events,abs:[]}}
-let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==3)S=seed();
+  return{v:4,fam,pay,news,events,abs:[]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}if(!S||S.v!==4)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn\'t save. The attachment may be too big.')}};save();
 let me=null;try{me=JSON.parse(sessionStorage.getItem('clarke-portal-me')||'null')}catch(e){}
 const setMe=m=>{me=m;try{m?sessionStorage.setItem('clarke-portal-me',JSON.stringify(m)):sessionStorage.removeItem('clarke-portal-me')}catch(e){}};
@@ -244,17 +244,48 @@ function weekdays(a,b){const o=[];let d=a;while(d<=b&&o.length<60){if(!WK(d))o.p
 const rng=(a,b)=>a===b?fLong(a):fShort(a)+' – '+fShort(b);
 
 /* ---------- receipts ---------- */
-function receipt(f,title,lines,total,no){const logo=location.origin+'/img/clarke-logo.png';
-  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.45 Arial,sans-serif;color:#102a5c;max-width:720px;margin:0 auto;padding:32px 24px}header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #f0c9a0;padding-bottom:14px;gap:20px}header img{height:54px}h1{font-size:24px;margin:0;text-align:right}.no{text-align:right;color:#43557d;font-size:14px}.demo{background:#fff1d6;color:#8a4f12;border-radius:10px;padding:10px 14px;margin:18px 0;font-weight:700}table{width:100%;border-collapse:collapse;margin-top:18px}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid #e3e6ec}th{background:#f4f5f8}td.r,th.r{text-align:right}.tot td{font-weight:700;font-size:18px;border-bottom:0}.k{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;margin-top:18px}.k b{color:#43557d;font-weight:600}.p{margin-top:28px}button{font:inherit;font-weight:700;background:#102a5c;color:#fff;border:0;border-radius:999px;padding:12px 22px;cursor:pointer}@media print{.p{display:none}}</style></head><body>
-  <header><img src="${logo}" alt="Clarke Daycare Centre"><div><h1>${esc(title)}</h1><div class="no">Receipt no. ${esc(no)}<br>Issued ${esc(fMed(today))}</div></div></header>
-  <div class="demo">DEMO RECEIPT · fictional family · not valid for tax purposes</div>
-  <div class="k"><b>Child care provider</b><span>Clarke Daycare Centre<br>101 – 511 Clarke Road, Coquitlam, BC</span><b>Paid by</b><span>${esc(parentsTxt(f))}</span><b>Child</b><span>${esc(f.child)}</span><b>Program</b><span>${esc(ROOM(f.room))}</span></div>
-  <table><tr><th>Period</th><th>Date paid</th><th class="r">Amount</th></tr>${lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="r">${esc(money(l[2]))}</td></tr>`).join('')}<tr class="tot"><td>Total paid</td><td></td><td class="r">${esc(money(total))}</td></tr></table>
-  <div class="p"><button onclick="print()">Print or save as PDF</button></div></body></html>`;
-  openBlob(new Blob([html],{type:'text/html'}),title+'.html')}
-function monthReceipt(f,m){const p=(S.pay[m]||{})[f.id];if(!p)return;receipt(f,'Receipt · '+fMon(m),[[fMon(m),fMed(p.at),p.amt]],p.amt,'CL-'+m.replace('-','')+'-'+f.id.slice(1).padStart(3,'0'))}
-function yearReceipt(f,y){const L=Object.keys(S.pay).filter(m=>m.startsWith(y)).sort().map(m=>[m,(S.pay[m]||{})[f.id]]).filter(x=>x[1]);if(!L.length)return toast('No payments recorded for '+y+' yet.');
-  receipt(f,y+' child care receipt',L.map(([m,p])=>[fMon(m),fMed(p.at),p.amt]),L.reduce((s,x)=>s+x[1].amt,0),'CL-'+y+'-'+f.id.slice(1).padStart(3,'0'))}
+function rcptPage(f,sel){const logo=location.origin+'/img/clarke-logo.png',pid=f.id.slice(1).padStart(3,'0');
+  const months=Object.keys(S.pay).sort().filter(m=>(S.pay[m]||{})[f.id]),years=[...new Set(months.map(m=>m.slice(0,4)))];
+  if(!months.length)return toast('No payments recorded yet.');
+  const sec=(key,title,sub,no,lines)=>{const tot=lines.reduce((s,l)=>s+l[2],0);return `<section class="rc" data-k="${key}" hidden>
+   <header><div class="lft"><img src="${logo}" alt="Clarke Daycare Centre"><div class="org"><b>Clarke Daycare Centre</b><span>101 – 511 Clarke Road</span><span>Coquitlam, BC</span></div></div>
+   <div class="rgt"><h1>Receipt</h1><div class="per">${esc(sub)}</div><dl><dt>Receipt no.</dt><dd>${esc(no)}</dd><dt>Issued</dt><dd>${esc(fMed(today))}</dd></dl></div></header>
+   <div class="det"><div><span>Paid by</span><b>${esc(parentsTxt(f))}</b></div><div><span>Child</span><b>${esc(f.child)}</b></div><div><span>Program</span><b>${esc(ROOMFULL(f.room))}</b></div></div>
+   <table><thead><tr><th>Period</th><th>Date paid</th><th class="r">Amount</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="r">${esc(money(l[2]))}</td></tr>`).join('')}</tbody></table>
+   <div class="tot"><span class="stamp">✓ Paid in full</span><div><span>Total paid</span><b>${esc(money(tot))}</b></div></div>
+   <p class="thx">Thank you for being part of the Clarke family.</p></section>`};
+  const secs=months.map(m=>{const p=S.pay[m][f.id];return sec('m'+m,fMon(m),fMon(m),'CL-'+m.replace('-','')+'-'+pid,[[fMon(m),fMed(p.at),p.amt]])}).concat(years.map(y=>{const L=months.filter(m=>m.startsWith(y));return sec('y'+y,y+' child care receipt','January – December '+y,'CL-'+y+'-'+pid,L.map(m=>[fMon(m),fMed(S.pay[m][f.id].at),S.pay[m][f.id].amt]))}));
+  const nav=`<nav class="sw"><div class="grp"><span>Monthly</span>${months.slice().reverse().map(m=>`<button data-go="m${m}">${esc(new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'}))}</button>`).join('')}</div><div class="grp"><span>Full year</span>${years.slice().reverse().map(y=>`<button data-go="y${y}">${y}</button>`).join('')}</div></nav>`;
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarke receipt</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}html,body{margin:0;background:#f4f5f8}body{font:500 16px/1.5 Outfit,Arial,sans-serif;color:#102a5c}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 48px}
+.sw{background:#fff;border-radius:20px;padding:14px 18px;margin-bottom:18px;display:grid;gap:10px;box-shadow:0 4px 14px rgba(16,42,92,.06)}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.grp span{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#43557d;min-width:84px}
+.sw button,.pbtn{font:inherit;font-weight:700;font-size:15px;color:#102a5c;background:#fff;border:0;box-shadow:inset 0 0 0 2px #102a5c;border-radius:999px;padding:7px 15px;cursor:pointer}
+.sw button[aria-pressed=true]{background:#102a5c;color:#fff}
+.pbtn{font-size:17px;padding:12px 26px;box-shadow:inset 0 0 0 2.5px #102a5c,0 5px 0 rgba(16,42,92,.15)}
+.bar{display:flex;justify-content:flex-end;margin:0 0 14px}
+.rc{background:#fff;border-radius:6px;padding:48px 54px 40px;box-shadow:0 10px 30px rgba(16,42,92,.12)}
+header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:24px;border-bottom:2px solid #f0a764}
+.lft{display:flex;flex-direction:column;gap:10px}.lft img{height:64px;width:auto;display:block}
+.org{display:flex;flex-direction:column;font-size:14.5px;color:#43557d;line-height:1.4}.org b{color:#102a5c;font-size:16px}
+.rgt{text-align:right}h1{margin:0;font-size:40px;line-height:1;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.per{color:#4f7a2a;font-weight:700;font-size:19px;margin:6px 0 10px}
+dl{display:grid;grid-template-columns:auto auto;justify-content:end;gap:2px 12px;margin:0;font-size:14px}dt{color:#43557d}dd{margin:0;font-weight:700}
+.det{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:26px 0 8px}.det div{background:#f7f8fb;border-radius:14px;padding:12px 16px}.det span{display:block;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#43557d}.det b{display:block;font-size:16px;margin-top:2px}
+table{width:100%;border-collapse:collapse;margin-top:22px}th{text-align:left;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#43557d;padding:0 4px 10px;border-bottom:2px solid #102a5c}td{padding:13px 4px;border-bottom:1px solid #e3e6ec;font-size:16px}.r{text-align:right}
+.tot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px}.tot>div{text-align:right}.tot>div span{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#43557d}.tot b{font-size:30px;font-weight:800}
+.stamp{display:inline-block;color:#4f7a2a;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;border:2.5px solid #66993a;border-radius:999px;padding:6px 16px}
+.thx{margin:34px 0 0;text-align:center;color:#43557d;font-size:14.5px}
+@media (max-width:640px){.rc{padding:28px 22px}header{flex-direction:column;align-items:flex-start}.rgt{text-align:left}dl{justify-content:start}.det{grid-template-columns:1fr}h1{font-size:32px}.lft img{height:52px}}
+@page{size:letter;margin:0}
+@media print{html,body{background:#fff}.sw,.bar{display:none}.wrap{max-width:none;padding:.6in .7in}.rc{box-shadow:none;padding:0;border-radius:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><div class="wrap">${nav}<div class="bar"><button class="pbtn" onclick="print()">Print or save as PDF</button></div>${secs.join('')}</div>
+<script>function show(k){document.querySelectorAll('.rc').forEach(function(x){x.hidden=x.getAttribute('data-k')!==k});document.querySelectorAll('[data-go]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-go')===k)});var s=document.querySelector('.rc:not([hidden]) h1');document.title='Clarke receipt · '+document.querySelector('.rc:not([hidden]) .per').textContent}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-go'))}});show(${JSON.stringify(sel)});<\/script></body></html>`;
+  openBlob(new Blob([html],{type:'text/html'}),'Clarke receipt.html')}
+function monthReceipt(f,m){rcptPage(f,'m'+m)}
+function yearReceipt(f,y){rcptPage(f,'y'+y)}
 
 /* ---------- render ---------- */
 const DCOL=['o','g','n','p'];
@@ -291,7 +322,7 @@ function renderParent(r){const f=famOf();if(!f){setMe(null);return render()}docu
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news);const b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
   if($('#ab'))$('#ab').onclick=()=>absDlg(f);
   $$('[data-xabs]').forEach(b=>b.onclick=()=>{const a=S.abs.find(x=>x.id===b.dataset.xabs);openDlg(`<button class="x" aria-label="Close">×</button><h2>Cancel this absence?</h2><p>${esc(f.childFirst)} · ${esc(rng(a.days[0],a.days[a.days.length-1]))}</p><button class="btn fill blk" id="cy">Yes, cancel it</button><button class="btn blk" style="margin-top:12px" id="cn">Keep it</button>`);$('#cn').onclick=closeDlg;$('#cy').onclick=()=>{S.abs=S.abs.filter(x=>x.id!==a.id);save();closeDlg();render();toast('Absence cancelled.')}});
-  $$('[data-rc]').forEach(b=>b.onclick=()=>monthReceipt(f,b.dataset.rc));if($('#yr'))$('#yr').onclick=()=>yearReceipt(f,$('#yr').dataset.y);
+  $$('[data-rc]').forEach(b=>b.onclick=()=>monthReceipt(f,b.dataset.rc));if($('#yr'))$('#yr').onclick=()=>yearReceipt(f,$('#ysel').value);
   $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});}
 const mnName=()=>new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
 function feeCard(f){const p=(S.pay[ym]||{})[f.id];
@@ -305,7 +336,7 @@ const myNews=f=>S.news.filter(n=>forFam(n,f)).sort((a,b)=>a.at<b.at?1:-1);
 const nlCard=(n,i)=>`<button class="paper nl ${i%2?'tr':'tl'}" data-news="${esc(n.id)}"><span class="tape" aria-hidden="true"></span><span class="tag sm">${esc(fMed(n.at))}</span><b>${esc(n.title)}</b><p>${esc(n.body)}</p><span class="pmore">Read it →</span></button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
 function pHome(f){const ev=upEv(f,4),nl=myNews(f)[0];
-  return `<section class="hero"><div class="in"><div><span class="tag">${esc(ROOM(f.room))}</span><h1 class="h1">Hi, <em>${esc(f.parent.split(' ')[0])}!</em></h1></div><div class="mbear"><span class="hi">Hope ${esc(f.childFirst)} has<br>a great day!</span><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div></div></section>
+  return `<section class="hello"><h1 class="h1">Hi, <em>${esc(f.parent.split(' ')[0])}!</em></h1><p class="kid"><b>${esc(f.child)}</b><span>${esc(ROOMFULL(f.room))}</span></p><div class="bearrow"><img src="/img/bear-waving.png" alt="Clarke the bear waving"><span class="bub">Hope ${esc(f.childFirst)} has a great day!</span></div></section>
   <div class="duo">${feeCard(f)}<button class="pc absb" id="ab"><span class="bigic">${CAL}</span><span><b>Report an absence</b><span>Let the team know ${esc(f.childFirst)} won't be in</span><span class="more">Tell us →</span></span></button></div>${absList(f)}
   <div class="g2"><div>${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(f).length>1?'<button class="pmore lnk2" data-go="news">See all newsletters →</button>':''}</div>
   <div>${secT('Coming','up.')}<div class="soft">${ev.length?ev.map(evRow).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar →</button></div></div>`}
@@ -314,7 +345,7 @@ function pCal(f){const L=S.events.filter(e=>e.date.startsWith(calM)&&forFam(e,f)
   return `<div class="pg nar">${secT('What\'s','coming up.')}<div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=monAdd(ym,-3)?'disabled':''}>‹</button><b>${esc(fMon(calM))}</b><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div><div class="soft">${L.length?L.map(evRow).join(''):'<div class="empty">Coming soon!</div>'}</div></div>`}
 function pPay(f){const ms=Object.keys(S.pay).sort().reverse(),y=today.slice(0,4);
   return `<div class="pg nar">${secT('Your','payments.')}${feeCard(f).replace('data-go="pay"','tabindex="-1"').replace('<span class="more">See payments →</span>','')}
-  <div class="pc tax"><span class="tag sm o">For your taxes</span><div class="taxi"><div><b>${y} child care receipt</b><span>Every fee you paid in ${y}, in one receipt.</span></div><button class="btn fill" id="yr" data-y="${y}">Download</button></div></div>
+  ${(()=>{const ys=[...new Set(Object.keys(S.pay).filter(m=>(S.pay[m]||{})[f.id]).map(m=>m.slice(0,4)))].sort().reverse();if(!ys.length)ys.push(y);return `<div class="pc tax"><span class="tag sm o">For your taxes</span><div class="taxi"><div><b>Yearly child care receipt</b><span>Every fee you paid from January to December, with one total.</span></div><div class="yp"><label class="sr" for="ysel">Year</label><select id="ysel" class="ysel">${ys.map(v=>`<option>${v}</option>`).join('')}</select><button class="btn fill" id="yr">Download</button></div></div></div>`})()}
   <div class="tit sm"><h2>Monthly <em>receipts.</em></h2></div><div class="soft">${ms.map(m=>{const p=(S.pay[m]||{})[f.id];return `<div class="pr"><div class="m"><b>${esc(fMon(m))}</b><span class="${p?'ok':'bad'}">${p?'✓ Received '+esc(fShort(p.at)):'Not received yet'}</span></div><div class="a">${esc(money(p?p.amt:f.fee))}</div>${p?`<button class="mini" data-rc="${m}">Receipt</button>`:''}</div>`}).join('')}</div>
   <p class="note">Receipts show Clarke Daycare Centre's name and address, ${esc(f.childFirst)}'s name and the amount paid.</p></div>`}
 function absDlg(f){let fr=today;while(WK(fr))fr=addD(fr,1);
@@ -334,7 +365,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{atab=b.dataset.at;render();window.scrollTo(0,0)});
   $('#rs').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Reset the demo?</h2><p>Payments, newsletters, events and absences go back to the sample data.</p><button class="btn fill blk" id="ry">Reset</button>`);$('#ry').onclick=()=>{S=seed();save();closeDlg();render();toast('Demo reset.')}};
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
-  $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});
+  $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});$$('[data-pr]').forEach(b=>b.onclick=()=>{payRoom=b.dataset.pr==='all'?'all':+b.dataset.pr;render()});
   $$('[data-mk]').forEach(b=>b.onclick=()=>markPaid(b.dataset.mk));
   $$('[data-un]').forEach(b=>b.onclick=()=>{const f=S.fam.find(x=>x.id===b.dataset.un);openDlg(`<button class="x" aria-label="Close">×</button><h2>Undo this payment?</h2><p>${esc(f.child)} · ${esc(fMon(payM))} will show as not paid.</p><button class="btn fill blk" id="uy">Yes, undo</button>`);$('#uy').onclick=()=>{delete S.pay[payM][f.id];save();closeDlg();render();toast('Payment removed.')}});
   if($('#nn'))$('#nn').onclick=()=>newsDlg();if($('#ne'))$('#ne').onclick=()=>eventDlg();
@@ -345,14 +376,19 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function confirmDel(what,fn){openDlg(`<button class="x" aria-label="Close">×</button><h2>Delete this ${what}?</h2><p>Families will no longer see it.</p><button class="btn fill red blk" id="dy">Delete</button>`);$('#dy').onclick=()=>{fn();save();closeDlg();render();toast(what[0].toUpperCase()+what.slice(1)+' deleted.')}}
-function aPay(){const P=S.pay[payM]||{},paid=S.fam.filter(f=>P[f.id]),un=S.fam.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
-  const byC=(a,b)=>a.child.localeCompare(b.child);paid.sort(byC);un.sort(byC);const L=(payFilter==='un'?un:payFilter==='paid'?paid:[...un,...paid]);
-  return `${admT('Who\'s','paid.')}<div class="mbar"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
-  <div class="stats"><div class="st g"><b>${paid.length}<small> / ${S.fam.length}</small></b><span>Children paid</span></div><div class="st r"><b>${un.length}</b><span>Not paid</span></div><div class="st n"><b class="mny">${esc(money(tot))}</b><span>Received</span></div></div>
+let payRoom='all';
+function aPay(){const P=S.pay[payM]||{},inR=f=>payRoom==='all'||f.room===payRoom,F=S.fam.filter(inR),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
+  const byC=(a,b)=>a.child.localeCompare(b.child);
+  const row=f=>{const p=P[f.id];return `<div class="fam"><div class="m"><b>${esc(f.child)}</b><span class="pn">Parent(s): ${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span></div><div class="ps">${p?`<span class="st2 ok">${CHKS}Paid ${esc(fShort(p.at))}</span><span class="amt">${esc(money(p.amt))}</span><button class="lnk" data-un="${f.id}" aria-label="Undo payment for ${esc(f.child)}">Undo</button>`:`<span class="st2 bad">Not paid</span><span class="amt">${esc(money(f.fee))} due</span><button class="btn fill sm" data-mk="${f.id}">Mark as paid</button>`}</div></div>`};
+  const list=L=>{const u=L.filter(f=>!P[f.id]).sort(byC),d=L.filter(f=>P[f.id]).sort(byC);const M=payFilter==='un'?u:payFilter==='paid'?d:[...u,...d];return M.length?M.map(row).join(''):'<div class="empty">No one here.</div>'};
+  const rooms=payRoom==='all'?[1,2,3]:[payRoom];
+  return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
+  <div class="stats"><div class="st g"><b>${paid.length}<small> / ${F.length}</small></b><span>Children paid</span></div><div class="st r"><b>${un.length}</b><span>Not paid</span></div><div class="st n"><b class="mny">${esc(money(tot))}</b><span>Received</span></div></div>
+  <div class="filt rooms">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<button data-pr="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div>
   <div class="filt">${[['all','All'],['un','Not paid'],['paid','Paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div>
-  <div class="soft">${L.map(f=>{const p=P[f.id];return `<div class="fam"><div class="m"><b>${esc(f.child)}</b><span class="pn">Parent(s): ${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span></div><div class="ps">${p?`<span class="st2 ok">${CHKS}Paid ${esc(fShort(p.at))}</span><span class="amt">${esc(money(p.amt))}</span><button class="lnk" data-un="${f.id}" aria-label="Undo payment for ${esc(f.child)}">Undo</button>`:`<span class="st2 bad">Not paid</span><span class="amt">${esc(money(f.fee))} due</span><button class="btn fill sm" data-mk="${f.id}">Mark as paid</button>`}</div></div>`}).join('')||'<div class="empty">No one here.</div>'}</div>
+  ${rooms.map(r=>{const L=S.fam.filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rhead"><h3>${esc(ROOMFULL(r))}</h3><span class="${n<L.length?'bad':'ok'}">${n} / ${L.length} paid</span></div><div class="soft">${list(L)}</div>`}).join('')}
   <p class="note">Parents see their payment as received and can download a receipt as soon as you mark it paid.</p>`}
-function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM===ym?today:payM+'-01';
+function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM+'-01';
   openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark as paid</h2><p><b class="dn">${esc(f.child)}</b><br>Parent(s): ${esc(parentsTxt(f))}<br>${esc(ROOMFULL(f.room))} · ${esc(fMon(payM))}</p><div class="row2"><div class="fld"><label for="pa">Amount</label><input class="inp" id="pa" inputmode="decimal" value="${(f.fee/100).toFixed(2)}"></div><div class="fld"><label for="pd">Date received</label><input class="inp" type="date" id="pd" value="${d}" max="${today}"></div></div><p class="err" id="pe" role="alert"></p><button class="btn fill blk" id="py">Mark as paid</button>`);
   $('#py').onclick=()=>{const a=Math.round(parseFloat($('#pa').value.replace(/[$,]/g,''))*100),dt=$('#pd').value;if(!(a>0)){$('#pe').textContent='Please enter the amount received.';return}if(!dt){$('#pe').textContent='Please choose the date.';return}
     S.pay[payM]=S.pay[payM]||{};S.pay[payM][f.id]={at:dt,amt:a};save();closeDlg();render();toast(f.child+' marked as paid.')}}
@@ -423,6 +459,40 @@ window.addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValu
 #sf .fld:last-of-type{margin-bottom:22px}
 .form .link{margin-top:14px}
 @media (max-width:760px){.sin{padding-top:14px!important}}
+</style>
+<style id="u11">
+/* 2: newsletters as clean white cards */
+.paper,.paper.tl,.paper.tr{background:#fff!important;border:2.5px solid var(--n);border-radius:30px!important;box-shadow:8px 8px 0 var(--n)!important;padding:26px 28px!important}
+.tape{display:none!important}
+.paper b{margin-top:12px}
+.art{padding:40px 40px 32px!important}
+@media (max-width:760px){.paper,.paper.tl,.paper.tr{box-shadow:6px 6px 0 var(--n)!important;padding:22px 20px!important;border-radius:24px!important}.art{padding:30px 22px 24px!important}}
+/* 3: crisper fee heading */
+.fee b{color:#3f6d1f!important;font-weight:800!important;letter-spacing:-.01em!important}.fee.due b{color:#b23b2f!important}
+/* 5+8: hello block */
+.hello{padding:26px 0 4px}
+.hello .h1{margin:0}
+.kid{margin:10px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.kid b{font-size:24px;font-weight:800;letter-spacing:-.02em}.kid span{font-size:18px;color:var(--soft);font-weight:600}
+.bearrow{display:flex;align-items:center;gap:14px;margin-top:10px}.bearrow img{width:96px;height:auto;display:block;animation:wave 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.bub{position:relative;background:#fff;border:2px solid var(--n);border-radius:16px;padding:8px 16px;font-weight:600;font-size:16px;box-shadow:0 8px 18px -10px rgba(16,42,92,.35)}
+.bub:before{content:"";position:absolute;left:-8px;top:50%;width:12px;height:12px;background:#fff;border-left:2px solid var(--n);border-bottom:2px solid var(--n);transform:translateY(-50%) rotate(45deg)}
+.hello+.duo{margin-top:22px}
+@media (max-width:760px){.hello{padding-top:16px}.kid b{font-size:20px}.kid span{font-size:16px}.bearrow img{width:80px}.bub{font-size:14.5px;padding:7px 12px}}
+/* 7: year picker */
+.yp{display:flex;align-items:center;gap:10px}.ysel{font:inherit;font-weight:700;font-size:17px;color:var(--n);border:2px solid var(--g);border-radius:999px;padding:9px 16px;background:#fff;min-height:48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:760px){.yp{width:100%}.yp .btn{flex:1}}
+/* 9: white stat boxes with coloured borders */
+.st,.st.g,.st.r,.st.n{background:#fff!important;color:var(--n)!important;border:2.5px solid}
+.st.g{border-color:var(--g)}.st.r{border-color:var(--red)}.st.n{border-color:var(--n)}
+.st.g b{color:#3f6d1f}.st.r b{color:var(--red)}.st.n b{color:var(--n)}.st b small{opacity:1;color:var(--soft)}
+.st span{color:var(--n)}
+/* 10: rooms */
+.filt.rooms{margin-bottom:10px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 4px 10px}.rhead h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}.rhead span{font-weight:800;font-size:16px}
+/* 11: bigger month */
+.mbar b{font-size:28px!important;letter-spacing:-.02em}
+@media (max-width:760px){.mbar b{font-size:22px!important}}
 </style>
 </body>
 </html>
