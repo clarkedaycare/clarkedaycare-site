@@ -373,7 +373,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   if($('#fadd'))$('#fadd').onclick=()=>famDlg();$$('[data-fe]').forEach(b=>b.onclick=()=>famDlg(S.fam.find(x=>x.id===b.dataset.fe)));
   $$('[data-fi]').forEach(b=>b.onclick=()=>invite(S.fam.find(x=>x.id===b.dataset.fi)));$$('[data-fp]').forEach(b=>b.onclick=()=>resetPw(S.fam.find(x=>x.id===b.dataset.fp)));
   $$('[data-cal]').forEach(b=>b.onclick=()=>calGrid(true));
-  $$('[data-mk]').forEach(b=>b.onclick=()=>markPaid(b.dataset.mk));
+  $$('[data-mk]').forEach(b=>b.onclick=()=>markPaid(b.dataset.mk));$$('[data-pe]').forEach(b=>b.onclick=()=>editPaid(b.dataset.pe));
   $$('[data-un]').forEach(b=>b.onclick=()=>{const f=S.fam.find(x=>x.id===b.dataset.un);openDlg(`<button class="x" aria-label="Close">×</button><h2>Undo this payment?</h2><p>${esc(f.child)} · ${esc(fMon(payM))} will show as not paid.</p><button class="btn fill blk" id="uy">Yes, undo</button>`);$('#uy').onclick=()=>{delete S.pay[payM][f.id];save();closeDlg();render();toast('Payment removed.')}});
   if($('#nn'))$('#nn').onclick=()=>newsDlg();if($('#ne'))$('#ne').onclick=()=>eventDlg();
   $$('[data-dn]').forEach(b=>b.onclick=()=>confirmDel('newsletter',()=>{S.news=S.news.filter(x=>x.id!==b.dataset.dn)}));
@@ -387,12 +387,12 @@ let payRoom='all';
 const roomSel=()=>`<div class="fbar"><div class="fgrp"><label for="rsel">Room</label><select id="rsel" class="roomsel">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<option value="${k}" ${String(payRoom)===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
 function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==='all'||f.room===payRoom,F=live().filter(inR),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
   const byC=(a,b)=>a.child.localeCompare(b.child);
-  const row=f=>{const p=P[f.id],r=R[f.id];return `<div class="fam"><div class="m"><b>${esc(f.child)}</b><span class="pn">Parent(s): ${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span>${!p&&r?`<span class="rsent">Reminder sent ${esc(fShort(r))}</span>`:''}</div><div class="ps">${p?`<span class="st2 ok">${CHKS}Paid ${esc(fShort(p.at))}</span><span class="amt">${esc(money(p.amt))}</span><button class="lnk" data-un="${f.id}" aria-label="Undo payment for ${esc(f.child)}">Undo</button>`:`<span class="st2 bad">Not paid</span><span class="amt">${esc(money(f.fee))} due</span><div class="pbtns"><button class="mini" data-rm="${f.id}">${r?'Remind again':'Send reminder'}</button><button class="btn fill sm" data-mk="${f.id}">Mark as paid</button></div>`}</div></div>`};
+  const row=f=>{const p=P[f.id],r=R[f.id];return `<div class="fam"><div class="m"><b>${esc(f.child)}</b><span class="pn">Parent(s): ${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span>${!p&&r?`<span class="rsent">Reminder sent ${esc(fShort(r))}</span>`:''}</div><div class="ps">${p?`<button class="st2 ok" data-pe="${f.id}" title="Change or remove this payment">${CHKS}Paid ${esc(fShort(p.at))}</button><span class="amt">${esc(money(p.amt))}</span>`:`<span class="st2 bad">Not paid</span><span class="amt">${esc(money(f.fee))} due</span><div class="pbtns"><button class="mini" data-rm="${f.id}">${r?'Remind again':'Send reminder'}</button><button class="btn fill sm" data-mk="${f.id}">Mark as paid</button></div>`}</div></div>`};
   const list=L=>{const M=L.filter(f=>payFilter==='un'?!P[f.id]:payFilter==='paid'?!!P[f.id]:true).sort(byC);return M.length?M.map(row).join(''):'<div class="empty">No one here.</div>'};
   const rooms=payRoom==='all'?[1,2,3]:[payRoom];
   return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
-  <div class="stats"><div class="st g"><b>${paid.length} / ${F.length}</b><span>Children paid</span></div><div class="st r"><b>${un.length}</b><span>Not paid</span></div><div class="st n"><b>${esc(money(tot))}</b><span>Received</span></div></div>
-  ${roomSel()}<div class="fgrp"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['un','Not paid'],['paid','Paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
+  <div class="stats"><div class="st g"><b>${paid.length} / ${F.length}</b><span>Paid</span></div><div class="st r"><b>${un.length}</b><span>Not paid</span></div><div class="st n"><b>${esc(money(tot))}</b><span>Received</span></div></div>
+  ${roomSel()}<div class="fgrp"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
   ${un.length?`<div class="rallw"><button class="btn sm" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}
   ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rhead"><h3>${esc(ROOMFULL(r))}</h3><span class="${n<L.length?'bad':'ok'}">${n} / ${L.length} paid</span></div><div class="soft">${list(L)}</div>`}).join('')}
   <p class="note">Parents see their payment as received and can download a receipt as soon as you mark it paid.</p>`}
@@ -428,6 +428,10 @@ function resetPw(f){const tmp='Bear'+String(Math.floor(1000+Math.random()*9000))
   openDlg(`<button class="x" aria-label="Close">×</button><h2>Reset password</h2><p>For ${esc(parentsTxt(f))}.</p><button class="btn fill blk" id="rpe">Email a reset link</button><button class="btn blk" id="rpt" style="margin-top:12px">Make a temporary password</button>`);
   $('#rpe').onclick=()=>{closeDlg();toast('Reset link emailed to '+f.email+' (demo).')};
   $('#rpt').onclick=()=>{f.pw=tmp;save();openDlg(`<button class="x" aria-label="Close">×</button><h2>Temporary password</h2><p>Give this to ${esc(f.parent.split(' ')[0])}. They can sign in with it now.</p><div class="tmpw">${tmp}</div><button class="btn fill blk" id="tok">Done</button>`);$('#tok').onclick=closeDlg}}
+function editPaid(id){const f=S.fam.find(x=>x.id===id),p=(S.pay[payM]||{})[id];if(!p)return;
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>Payment received</h2><p><b class="dn">${esc(f.child)}</b><br>Parent(s): ${esc(parentsTxt(f))}<br>${esc(ROOMFULL(f.room))} · ${esc(fMon(payM))}</p><div class="row2"><div class="fld"><label for="ea">Amount</label><input class="inp" id="ea" inputmode="decimal" value="${(p.amt/100).toFixed(2)}"></div><div class="fld"><label for="edd">Date received</label><input class="inp" type="date" id="edd" value="${p.at}" max="${today}"></div></div><p class="err" id="eer" role="alert"></p><button class="btn fill blk" id="esv">Save changes</button><button class="rmlink" id="enp">Mark as not paid</button>`);
+  $('#esv').onclick=()=>{const a=Math.round(parseFloat($('#ea').value.replace(/[$,]/g,''))*100),dt=$('#edd').value;if(!(a>0))return $('#eer').textContent='Please enter the amount received.';if(!dt)return $('#eer').textContent='Please choose the date.';S.pay[payM][id]={at:dt,amt:a};save();closeDlg();render();toast('Payment updated.')};
+  $('#enp').onclick=()=>{delete S.pay[payM][id];save();closeDlg();render();toast(f.child+' marked as not paid.')}}
 function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM+'-01';
   openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark as paid</h2><p><b class="dn">${esc(f.child)}</b><br>Parent(s): ${esc(parentsTxt(f))}<br>${esc(ROOMFULL(f.room))} · ${esc(fMon(payM))}</p><div class="row2"><div class="fld"><label for="pa">Amount</label><input class="inp" id="pa" inputmode="decimal" value="${(f.fee/100).toFixed(2)}"></div><div class="fld"><label for="pd">Date received</label><input class="inp" type="date" id="pd" value="${d}" max="${today}"></div></div><p class="err" id="pe" role="alert"></p><button class="btn fill blk" id="py">Mark as paid</button>`);
   $('#py').onclick=()=>{const a=Math.round(parseFloat($('#pa').value.replace(/[$,]/g,''))*100),dt=$('#pd').value;if(!(a>0)){$('#pe').textContent='Please enter the amount received.';return}if(!dt){$('#pe').textContent='Please choose the date.';return}
@@ -592,5 +596,21 @@ window.addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValu
 .cgd{margin-top:16px}.cgt{display:block;font-size:18px;margin-bottom:4px}.cgd .btn{margin-top:12px}
 </style>
 <style>.toast{font-family:Outfit,system-ui,sans-serif}</style>
+<style id="u13">
+/* 1: navy outer borders */
+.soft,.fbar{border-color:var(--n)!important;box-shadow:none!important}
+.att{box-shadow:inset 0 0 0 1.5px var(--n)!important}.cd.has{box-shadow:inset 0 0 0 1.5px var(--n)}
+/* 2: no orange on menu hover */
+@media(hover:hover){.hdr nav button:hover{color:var(--n)!important}.hdr nav button:not(.on):hover{border-bottom-color:rgba(102,153,58,.45)}}
+/* 3: tappable paid tag */
+button.st2{cursor:pointer;border:0;font-family:inherit}button.st2:hover{box-shadow:inset 0 0 0 2px var(--g)}
+/* 6: crisper date tiles */
+.dt{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.dt small{font-size:13px!important;font-weight:700!important;letter-spacing:.06em!important}.dt b{font-size:27px!important;font-weight:800!important;letter-spacing:0!important}.dt.p{color:var(--n)!important}
+@media (max-width:760px){.dt b{font-size:23px!important}}
+/* 7: no underlines on links */
+.pmore{border-bottom:0!important;padding-bottom:0!important}
+/* 8: no button shadows */
+.btn,.btn.fill,.btn.fill.sm,.btn.sm,.tax .btn.fill{box-shadow:inset 0 0 0 2.5px var(--n)!important}.btn.red{box-shadow:inset 0 0 0 2.5px var(--red)!important}
+</style>
 </body>
 </html>
