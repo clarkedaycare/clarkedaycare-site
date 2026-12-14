@@ -379,8 +379,8 @@ function absDlg(f){let fr=today;while(WK(fr))fr=addD(fr,1);
 
 /* ---------- admin ---------- */
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';
-  if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='cal')body=aCal();else body=aAbs();
-  r.innerHTML=`<div class="k">${hdr([['pay','Payments'],['fam','Families'],['staff','Staff'],['news','Newsletters'],['cal','Calendar'],['abs','Absences']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
+  if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else body=aAbs();
+  r.innerHTML=`<div class="k">${hdr([['pay','Payments'],['fam','Families'],['staff','Staff'],['fin','Finances'],['news','Newsletters'],['cal','Calendar'],['abs','Absences']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
   wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{atab=b.dataset.at;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});
@@ -398,46 +398,88 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
   $$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));
   $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=S.news.find(x=>x.id===b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button><div class="art"><span class="tag sm">${esc(fMed(n.at))} · ${esc(toLab(n.to))}</span><h2>${esc(n.title)}</h2><div class="body">${esc(n.body)}</div>${phGrid(n)}${n.file?`<button class="att" id="vf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}</div>`);if($('#vf'))$('#vf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff')stWire();}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function confirmDel(what,fn){openDlg(`<button class="x" aria-label="Close">×</button><h2>Delete this ${what}?</h2><p>Families will no longer see it.</p><button class="btn fill red blk" id="dy">Delete</button>`);$('#dy').onclick=()=>{fn();save();closeDlg();render();toast(what[0].toUpperCase()+what.slice(1)+' deleted.')}}
-let payRoom='all',stM=ym;
-/* ---------- staff pay (hours come from the sign-in app's clock-ins) ---------- */
-const STAFF=[['s0','Priya Sharma','ECE-IT',1,26,1],['s1','Maria Lopez','ECE',1,24,1],['s2','Emily Wong','ECE Assistant',1,20,1],['s3','Hannah Park','ECE-IT',2,26,1],['s4','Grace Liu','ECE Assistant',2,20,1],['s5','Sofia Rossi','ECE',2,24,1],['s6','Leila Hosseini','ECE',3,24,1],['s7','Julia Novak','ECE',3,24,0]].map(([id,name,role,room,rate,ok])=>({id,name,role,room,rate,ok}));
-const WEK='clarke-we-demo';
-function weGet(){let W=null;try{W=JSON.parse(localStorage.getItem(WEK)||'null')}catch(e){}if(!W){const lm=monAdd(ym,-1);W={rate:6,gov:[{id:'g1',date:lm+'-15',amt:6840,note:'Monthly payment'}],paid:{}}}W.gov=W.gov||[];W.paid=W.paid||{};if(W.rate==null)W.rate=6;return W}
-function wePut(W){try{localStorage.setItem(WEK,JSON.stringify(W))}catch(e){}}
+let payRoom='all',stM=ym,stV='pp',ppK=null,finM=monAdd(ym,-1);
+/* ---------- payroll (hours come from the sign-in app's clock-ins; demo: 8 h a weekday) ---------- */
+const STAFF=[['s0','Priya Sharma','ECE-IT',1,26,1],['s1','Maria Lopez','ECE',1,24,1],['s2','Emily Wong','ECE',1,24,1],['s3','Hannah Park','ECE-IT',2,26,1],['s4','Grace Liu','ECE-SN',2,25,1],['s5','Sofia Rossi','ECE',2,24,1],['s6','Leila Hosseini','ECE',3,24,1],['s7','Julia Novak','ECE',3,24,0]].map(([id,name,role,room,rate,ok])=>({id,name,role,room,rate,ok}));
+const OTW={s0:1,s3:1};
 const c$=d=>money(Math.round(d*100));
-function stHours(m){const end=m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0');let h=0;for(let d=m+'-01';d<=end&&d<today;d=addD(d,1)){const w=new Date(d+'T12:00').getDay();if(w&&w<6)h+=8}return h}
-function weTotals(W){const g=W.gov.reduce((s,x)=>s+(+x.amt||0),0),p=Object.values(W.paid).reduce((s,o)=>s+Object.values(o||{}).reduce((t,x)=>t+(+x.amt||0),0),0);return{g,p,bal:Math.round((g-p)*100)/100}}
-function stRows(m,W){const h=stHours(m);return STAFF.map(p=>{const pay=h*p.rate,we=p.ok?Math.round(h*W.rate*100)/100:0;const mine=(W.paid[m]||{})[p.id];let got=mine?+mine.amt:0;Object.keys(W.paid).forEach(k=>{if(k.length===10&&k.startsWith(m)&&W.paid[k][p.id])got+=+W.paid[k][p.id].amt});return{p,h,pay,we,got,mine}})}
-function aStaff(){const W=weGet(),R=stRows(stM,W),reg=R.reduce((s,r)=>s+r.pay,0),we=R.reduce((s,r)=>s+r.we,0),T=weTotals(W);
-  const fees=Object.values(S.pay[stM]||{}).reduce((s,x)=>s+x.amt,0)/100,left=fees-reg-we;
-  const due=R.filter(r=>r.p.ok&&r.we>0&&r.got<r.we-.005);
-  const tag=r=>!r.p.ok?'<span class="st2 sm wna">Not eligible · no ECE certificate</span>':r.we<=0?'<span class="st2 sm wna">No hours yet</span>':r.got>=r.we-.005?`<button class="st2 ok" data-sw="${r.p.id}" ${r.mine?'':'disabled'} title="Change">${CHKS}Paid</button>`:`<span class="st2 bad">${r.got>0?'Part paid '+esc(c$(r.got)):'Not paid'}</span><button class="btn fill sm" data-sp="${r.p.id}">Mark as paid</button>`;
-  const row=r=>`<div class="fam srow"><div class="m"><b>${esc(r.p.name)}</b><span class="pn">${esc(r.p.role)} · ${r.h} h · ${esc(c$(r.p.rate))}/h</span></div><div class="sn"><div><span>Regular pay</span><b>${esc(c$(r.pay))}</b></div><div><span>Wage enh.</span><b class="g">${r.p.ok?esc(c$(r.we)):'—'}</b></div></div><div class="ps">${tag(r)}</div></div>`;
-  return `${admT('Staff','pay.','Hours come from educators clocking in and out on the sign-in iPad.')}
-  <div class="mbar big"><button data-sm="-1" aria-label="Previous month" ${stM<=monAdd(ym,-3)?'disabled':''}>‹</button><b>${esc(fMon(stM))}</b><button data-sm="1" aria-label="Next month" ${stM>=ym?'disabled':''}>›</button></div>
-  <div class="stats"><div class="st n"><b>${esc(c$(reg))}</b><span>Regular pay</span></div><div class="st g"><b>${esc(c$(we))}</b><span>ECE wage enhancement</span></div><div class="st n"><b>${esc(c$(reg+we))}</b><span>Total to educators</span></div></div>
-  <div class="fvp"><div><span>Fees received</span><b>${esc(c$(fees))}</b></div><div><span>Paid to educators</span><b>${esc(c$(reg+we))}</b></div><div><span>${left<0?'Short':'Left over'}</span><b class="${left<0?'neg':'pos'}">${esc(c$(Math.abs(left)))}</b></div></div>
-  ${stM===ym?'<p class="note sm2">This month so far, up to yesterday.</p>':''}
-  ${[1,2,3].map(rm=>`<div class="rhead"><h3>${esc(ROOMFULL(rm))}</h3><span class="ok">${R.filter(r=>r.p.room===rm).length} educators</span></div><div class="soft">${R.filter(r=>r.p.room===rm).map(row).join('')}</div>`).join('')}
-  ${due.length?`<div class="rallw"><button class="btn sm" id="spall">Mark all wage enhancement paid (${due.length})</button></div>`:''}
-  <div class="tit sm"><h2>ECE wage <em>enhancement.</em></h2><p class="es">${esc(c$(W.rate))} per eligible hour, on top of regular pay. <button class="lnkb" id="swr">Change rate</button></p></div>
-  <div class="stats"><div class="st n"><b>${esc(c$(T.g))}</b><span>From government</span></div><div class="st n"><b>${esc(c$(T.p))}</b><span>Paid to educators</span></div><div class="st ${T.bal<0?'r':'g'}"><b>${esc(c$(T.bal))}</b><span>${T.bal<0?'Short':'Balance'}</span></div></div>
-  <button class="btn fill addb" id="sgov">+ Record a government payment</button>
-  <div class="soft">${W.gov.length?[...W.gov].sort((x,y)=>x.date<y.date?1:-1).map(g=>`<div class="li"><div class="m"><b>${esc(c$(+g.amt||0))}</b><span>${esc(fMed(g.date))}${g.note?' · '+esc(g.note):''}</span></div><button class="mini r" data-sgd="${esc(g.id)}">Delete</button></div>`).join(''):'<div class="empty">No payments recorded yet.</div>'}</div>
+const r2=x=>Math.round(x*100)/100;
+function dayH(p,d){if(d>=today)return[0,0];const w=new Date(d+'T12:00').getDay();if(!w||w>5)return[0,0];return[8,OTW[p.id]&&w===3?1:0]}
+function hrs(p,a,b){let r=0,o=0;for(let d=a;d<=b;d=addD(d,1)){const[x,y]=dayH(p,d);r+=x;o+=y}return{r,o}}
+const mEnd=m=>m+'-'+String(new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()).padStart(2,'0');
+const PB0='2026-12-11';
+const ppEnd=k=>addD(PB0,14*k),ppStart=k=>addD(ppEnd(k),-11);
+const ppNow=()=>Math.floor(Math.round((new Date(today+'T12:00')-new Date(addD(PB0,-11)+'T12:00'))/864e5)/14);
+function finInit(){if(S.finV)return;S.weSet={rate:6,cap:195,stat:15,contrib:12};S.pr={};const kn=ppNow();let last=null;for(let k=kn-8;k<=kn;k++)if(ppEnd(k)<today)last=k;for(let k=kn-8;k<=kn;k++)if(ppEnd(k)<today&&k!==last)S.pr[ppEnd(k)]={at:addD(ppEnd(k),5)};
+  S.wec={};[3,2,1].forEach(n=>{const m=monAdd(ym,-n),amt=weMonth(m).claim;S.wec[m]={claimAt:addD(mEnd(m),6),claimAmt:amt};if(n>1)S.wec[m].recvAt=addD(mEnd(m),24),S.wec[m].recvAmt=amt});
+  S.fin={opfDef:15000,opf:{},exp:[{id:'x1',name:'Rent',amt:9500},{id:'x2',name:'Utilities and internet',amt:650},{id:'x3',name:'Food and snacks',amt:1800},{id:'x4',name:'Supplies and toys',amt:600},{id:'x5',name:'Insurance',amt:450}]};S.finV=1;save()}
+function ppRows(k){const a=ppStart(k),b=ppEnd(k),W=S.weSet;return STAFF.map(p=>{const{r,o}=hrs(p,a,b),base=r*p.rate+o*p.rate*1.5,we=p.ok?(r+o)*W.rate:0;return{p,r,o,base,we,gross:base+we}})}
+function weMonth(m){const W=S.weSet||{rate:6,cap:195,stat:15},a=m+'-01',b=mEnd(m);const R=STAFF.map(p=>{const{r,o}=hrs(p,a,b),h=r+o,el=p.ok?Math.min(h,W.cap):0,we=el*W.rate;return{p,h,el,we,base:r*p.rate+o*p.rate*1.5}});const we=R.reduce((x,y)=>x+y.we,0),stat=r2(we*W.stat/100);return{R,we,stat,claim:r2(we+stat),base:R.reduce((x,y)=>x+y.base,0)}}
+const pRange=k=>{const o={month:'short',day:'numeric'};return new Date(ppStart(k)+'T12:00').toLocaleDateString('en-CA',o)+' – '+new Date(ppEnd(k)+'T12:00').toLocaleDateString('en-CA',{...o,year:'numeric'})};
+function outstanding(){return Object.values(S.wec||{}).reduce((s,c)=>s+(c.claimAt?(c.claimAmt||0)-(c.recvAmt||0):0),0)}
+function aStaff(){finInit();const W=S.weSet;
+  const seg=`<div class="segw vseg" role="group" aria-label="View">${[['pp','Pay periods'],['we','Wage enhancement']].map(([k,t])=>`<button data-sv="${k}" aria-pressed="${stV===k}">${t}</button>`).join('')}</div>`;
+  if(stV==='we'){const M=weMonth(stM),c=(S.wec||{})[stM]||{},done=mEnd(stM)<today;
+    const row=r=>`<div class="prow"><div class="pn2"><b>${esc(r.p.name)}</b><span>${esc(r.p.role)}${r.p.ok?'':' · not eligible, no valid ECE certificate'}</span></div><div class="pc2"><span>Hours</span><b>${r.h}</b></div><div class="pc2"><span>Eligible</span><b>${r.p.ok?r.el:'—'}</b></div><div class="pc2"><span>Wage enh.</span><b class="g">${r.p.ok?esc(c$(r.we)):'—'}</b></div></div>`;
+    const status=!done?`<span class="st2 sm wna">Claim after ${esc(fShort(mEnd(stM)))}</span>`:!c.claimAt?`<button class="btn fill sm" id="wcl">Mark as claimed</button>`:c.recvAt?`<span class="st2 ok">${CHKS}Received ${esc(fShort(c.recvAt))}</span>`:`<span class="st2 bad">Claimed ${esc(fShort(c.claimAt))} · not received</span><button class="btn fill sm" id="wrc">Record payment</button>`;
+    return `${admT('Staff','pay.','Wage enhancement is reported by calendar month, after the month ends.')}${seg}
+    <div class="mbar big"><button data-sm="-1" aria-label="Previous month" ${stM<=monAdd(ym,-5)?'disabled':''}>‹</button><b>${esc(fMon(stM))}</b><button data-sm="1" aria-label="Next month" ${stM>=ym?'disabled':''}>›</button></div>
+    <div class="stats"><div class="st g"><b>${esc(c$(M.we))}</b><span>Wage enhancement</span></div><div class="st n"><b>${esc(c$(M.stat))}</b><span>Statutory benefits</span></div><div class="st n"><b>${esc(c$(M.claim))}</b><span>Total to claim</span></div></div>
+    <div class="clm"><div><span>Government claim for ${esc(fMon(stM))}</span>${status}</div>${c.claimAt?`<div class="clr"><span>Claimed ${esc(c$(c.claimAmt||0))}</span><span>Received ${esc(c$(c.recvAmt||0))}</span><span>Outstanding <b class="${(c.claimAmt||0)-(c.recvAmt||0)>0?'neg':''}">${esc(c$((c.claimAmt||0)-(c.recvAmt||0)))}</b></span></div>`:''}</div>
+    ${stM===ym?'<p class="note sm2">This month so far, up to yesterday.</p>':''}
+    <div class="soft">${M.R.map(row).join('')}</div>
+    <p class="note">${esc(c$(W.rate))} per eligible hour, up to ${W.cap} hours per educator each month. Statutory benefits are set at ${W.stat}% of the wage enhancement. <button class="lnkb" id="wset">Change</button></p>
+    <div class="tit sm"><h2>All <em>claims.</em></h2></div><div class="soft">${Object.keys(S.wec).sort().reverse().map(m=>{const x=S.wec[m],o=(x.claimAmt||0)-(x.recvAmt||0);return `<div class="li"><div class="m"><b>${esc(fMon(m))}</b><span>Claimed ${esc(c$(x.claimAmt||0))} on ${esc(fShort(x.claimAt))}${x.recvAt?' · received '+esc(fShort(x.recvAt)):''}</span></div>${o>0?`<span class="st2 sm bad">${esc(c$(o))} owed</span>`:`<span class="st2 sm ok">Paid</span>`}</div>`}).join('')||'<div class="empty">No claims yet.</div>'}<div class="li tot"><div class="m"><b>Outstanding from government</b></div><b class="${outstanding()>0?'neg':''}">${esc(c$(outstanding()))}</b></div></div>
+    <p class="note"><a class="lnk2" href="/demo/">See hours and clock-ins in the sign-in app →</a></p>`}
+  const kn=ppNow();if(ppK==null)ppK=kn;const R=ppRows(ppK),P=(S.pr||{})[ppEnd(ppK)],ended=ppEnd(ppK)<today,T=k=>R.reduce((s,r)=>s+r[k],0);
+  const row=r=>`<div class="prow"><div class="pn2"><b>${esc(r.p.name)}</b><span>${esc(r.p.role)} · ${esc(c$(r.p.rate))}/h</span></div><div class="pc2"><span>Regular</span><b>${r.r} h</b></div><div class="pc2"><span>Overtime</span><b>${r.o?r.o+' h':'—'}</b></div><div class="pc2"><span>Base pay</span><b>${esc(c$(r.base))}</b></div><div class="pc2"><span>Wage enh.</span><b class="g">${r.p.ok?esc(c$(r.we)):'—'}</b></div><div class="pc2 gr2"><span>Gross</span><b>${esc(c$(r.gross))}</b></div></div>`;
+  const hist=[];for(let k=kn;k>=kn-8;k--){const e=ppEnd(k),G=ppRows(k).reduce((s,r)=>s+r.gross,0),pd=(S.pr||{})[e];hist.push(`<button class="li hb2" data-pk="${k}"><div class="m"><b>${esc(pRange(k))}</b><span>${esc(c$(G))} gross</span></div>${pd?`<span class="st2 sm ok">Paid ${esc(fShort(pd.at))}</span>`:e<today?'<span class="st2 sm bad">Not paid</span>':'<span class="st2 sm wna">In progress</span>'}</button>`)}
+  return `${admT('Staff','pay.','Paid every two weeks, from educators\' clock-ins.')}${seg}
+  <div class="mbar big"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>‹</button><b class="ppl">${esc(pRange(ppK))}</b><button data-pp="1" aria-label="Later pay period" ${ppK>=kn?'disabled':''}>›</button></div>
+  <div class="stats"><div class="st n"><b>${esc(c$(T('base')))}</b><span>Base pay</span></div><div class="st g"><b>${esc(c$(T('we')))}</b><span>Wage enhancement</span></div><div class="st n"><b>${esc(c$(T('gross')))}</b><span>Total gross pay</span></div></div>
+  <div class="clm"><div><span>${T('r')} regular hours · ${T('o')} overtime hours</span>${P?`<button class="st2 ok" id="ppu">${CHKS}Paid ${esc(fShort(P.at))}</button>`:ended?`<button class="btn fill sm" id="ppm">Mark pay period as paid</button>`:'<span class="st2 sm wna">In progress</span>'}</div></div>
+  <div class="soft">${R.map(row).join('')}</div>
+  <p class="note">Overtime is paid at 1.5× after 8 hours in a day. Hours count up to yesterday.</p>
+  <div class="tit sm"><h2>Payroll <em>history.</em></h2></div><div class="soft">${hist.join('')}</div>
   <p class="note"><a class="lnk2" href="/demo/">See hours and clock-ins in the sign-in app →</a></p>`}
 function stWire(){
+  $$('[data-sv]').forEach(b=>b.onclick=()=>{stV=b.dataset.sv;render()});
   $$('[data-sm]').forEach(b=>b.onclick=()=>{stM=monAdd(stM,+b.dataset.sm);render()});
-  const pay=ids=>{const W=weGet(),R=stRows(stM,W);W.paid[stM]=W.paid[stM]||{};R.filter(r=>ids.includes(r.p.id)).forEach(r=>{W.paid[stM][r.p.id]={amt:Math.round((r.we-(r.got-(r.mine?+r.mine.amt:0)))*100)/100,at:today}});wePut(W);render();toast(ids.length===1?'Wage enhancement marked paid.':ids.length+' educators marked paid.')};
-  $$('[data-sp]').forEach(b=>b.onclick=()=>pay([b.dataset.sp]));
-  if($('#spall'))$('#spall').onclick=()=>{const W=weGet();pay(stRows(stM,W).filter(r=>r.p.ok&&r.we>0&&r.got<r.we-.005).map(r=>r.p.id))};
-  $$('[data-sw]').forEach(b=>b.onclick=()=>{const p=STAFF.find(x=>x.id===b.dataset.sw);openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark ${esc(p.name.split(' ')[0])} as not paid?</h2><p>${esc(fMon(stM))} wage enhancement will show as not paid.</p><button class="btn fill blk" id="swy">Yes, not paid</button>`);$('#swy').onclick=()=>{const W=weGet();if(W.paid[stM])delete W.paid[stM][p.id];wePut(W);closeDlg();render();toast('Marked as not paid.')}});
-  if($('#swr'))$('#swr').onclick=()=>{const W=weGet();openDlg(`<button class="x" aria-label="Close">×</button><h2>Wage enhancement rate</h2><p>Dollars per eligible hour. Update it if the government changes the rate.</p><div class="fld"><label for="wrv">Rate per hour</label><input class="inp" id="wrv" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(String(W.rate))}"></div><button class="btn fill blk" id="wrs">Save</button>`);$('#wrs').onclick=()=>{W.rate=Math.max(0,+$('#wrv').value||0);wePut(W);closeDlg();render();toast('Rate saved.')}};
-  if($('#sgov'))$('#sgov').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Record a government payment</h2><p>Monthly or a lump sum. Add it when it reaches your account.</p><div class="row2"><div class="fld"><label for="gd">Date</label><input class="inp" id="gd" type="date" value="${today}"></div><div class="fld"><label for="ga">Amount</label><input class="inp" id="ga" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$"></div></div><div class="fld"><label for="gn">Note <span class="opt">(optional)</span></label><input class="inp" id="gn" placeholder="e.g. Monthly payment"></div><p class="err" id="ger" role="alert"></p><button class="btn fill blk" id="gs">Save</button>`);
-    $('#gs').onclick=()=>{const v=+$('#ga').value,d=$('#gd').value;if(!d||!(v>0))return $('#ger').textContent='Please add the date and amount.';const W=weGet();W.gov.push({id:'g'+Date.now(),date:d,amt:Math.round(v*100)/100,note:$('#gn').value.trim()});wePut(W);closeDlg();render();toast('Government payment recorded.')}};
-  $$('[data-sgd]').forEach(b=>b.onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Delete this payment?</h2><p>It comes off the wage enhancement balance.</p><button class="btn fill red blk" id="dy">Delete</button>`);$('#dy').onclick=()=>{const W=weGet();W.gov=W.gov.filter(g=>g.id!==b.dataset.sgd);wePut(W);closeDlg();render();toast('Payment deleted.')}})}
+  $$('[data-pp]').forEach(b=>b.onclick=()=>{ppK+=+b.dataset.pp;render()});
+  $$('[data-pk]').forEach(b=>b.onclick=()=>{ppK=+b.dataset.pk;render();window.scrollTo(0,0)});
+  if($('#ppm'))$('#ppm').onclick=()=>{S.pr[ppEnd(ppK)]={at:today};save();render();toast('Pay period marked as paid.')};
+  if($('#ppu'))$('#ppu').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark as not paid?</h2><p>${esc(pRange(ppK))} will show as not paid.</p><button class="btn fill blk" id="ppy">Yes, not paid</button>`);$('#ppy').onclick=()=>{delete S.pr[ppEnd(ppK)];save();closeDlg();render()}};
+  if($('#wcl'))$('#wcl').onclick=()=>{const M=weMonth(stM);openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark ${esc(fMon(stM))} as claimed?</h2><p>Wage enhancement ${esc(c$(M.we))} + statutory benefits ${esc(c$(M.stat))} = <b>${esc(c$(M.claim))}</b>.</p><button class="btn fill blk" id="wcy">Yes, claimed</button>`);$('#wcy').onclick=()=>{S.wec[stM]={claimAt:today,claimAmt:M.claim};save();closeDlg();render();toast('Claim recorded.')}};
+  if($('#wrc'))$('#wrc').onclick=()=>{const c=S.wec[stM];openDlg(`<button class="x" aria-label="Close">×</button><h2>Record government payment</h2><p>For ${esc(fMon(stM))}. Claimed ${esc(c$(c.claimAmt))}.</p><div class="row2"><div class="fld"><label for="rd">Date received</label><input class="inp" id="rd" type="date" value="${today}"></div><div class="fld"><label for="ra">Amount</label><input class="inp" id="ra" type="number" step="0.01" min="0" value="${c.claimAmt}"></div></div><button class="btn fill blk" id="rs">Save</button>`);$('#rs').onclick=()=>{c.recvAt=$('#rd').value||today;c.recvAmt=r2(+$('#ra').value||0);save();closeDlg();render();toast('Payment recorded.')}};
+  if($('#wset'))$('#wset').onclick=()=>{const W=S.weSet;openDlg(`<button class="x" aria-label="Close">×</button><h2>Wage enhancement settings</h2><p>Change these if the government updates the program.</p><div class="row2"><div class="fld"><label for="w1">Rate per hour ($)</label><input class="inp" id="w1" type="number" step="0.01" min="0" value="${W.rate}"></div><div class="fld"><label for="w2">Monthly hour limit</label><input class="inp" id="w2" type="number" step="1" min="0" value="${W.cap}"></div></div><div class="fld"><label for="w3">Statutory benefits (% of wage enhancement)</label><input class="inp" id="w3" type="number" step="0.1" min="0" value="${W.stat}"></div><button class="btn fill blk" id="ws">Save</button>`);$('#ws').onclick=()=>{W.rate=Math.max(0,+$('#w1').value||0);W.cap=Math.max(0,Math.round(+$('#w2').value||0));W.stat=Math.max(0,+$('#w3').value||0);save();closeDlg();render();toast('Settings saved.')}};
+  finWire()}
+/* ---------- finances ---------- */
+function finMonth(m){finInit();const W=S.weSet,M=weMonth(m),fees=Object.values(S.pay[m]||{}).reduce((s,x)=>s+x.amt,0)/100,opf=S.fin.opf[m]!=null?S.fin.opf[m]:S.fin.opfDef,rev=fees+opf,gross=M.base+M.we,contrib=r2(gross*W.contrib/100),reimb=M.claim,netPay=gross+contrib-reimb,ex=S.fin.exp.filter(x=>!x.m||x.m===m),exT=ex.reduce((s,x)=>s+(+x.amt||0),0);return{M,fees,opf,rev,gross,contrib,reimb,netPay,ex,exT,profit:rev-netPay-exT}}
+function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub)=>`<div class="fl ${cls||''}"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b></div>`;
+  return `${admT('Our','finances.','A monthly picture of how Clarke is doing. Only your admin login can see this.')}
+  <div class="mbar big"><button data-fm="-1" aria-label="Previous month" ${finM<=monAdd(ym,-3)?'disabled':''}>‹</button><b>${esc(fMon(finM))}</b><button data-fm="1" aria-label="Next month" ${finM>=ym?'disabled':''}>›</button></div>
+  ${finM===ym?'<p class="note sm2 ctr">This month is still in progress, so payroll and profit are partial.</p>':''}
+  <div class="stats s4"><div class="st n"><b>${esc(c$(F.rev))}</b><span>Childcare revenue</span></div><div class="st n"><b>${esc(c$(F.netPay))}</b><span>Net payroll cost</span></div><div class="st n"><b>${esc(c$(F.exT))}</b><span>Operating expenses</span></div><div class="st ${F.profit<0?'r':'g'}"><b>${esc(c$(F.profit))}</b><span>Net operating profit</span></div></div>
+  <div class="soft fin">
+  <h3>Revenue</h3>${ln('Parent fees received',esc(c$(F.fees)))}${ln('Government operating funding',esc(c$(F.opf))+` <button class="lnkb" id="opfe">Edit</button>`,'','Fee reduction and other operating grants')}${ln('Total childcare revenue',esc(c$(F.rev)),'t')}
+  <h3>Payroll</h3>${ln('Base payroll',esc(c$(F.M.base)))}${ln('ECE wage enhancement paid',esc(c$(F.M.we)))}${ln('Total gross payroll',esc(c$(F.gross)),'t')}${ln('Employer payroll contributions',esc(c$(F.contrib)),'',`${W.contrib}% of gross payroll · <button class="lnkb" id="ctre">Change</button>`)}${ln('Government wage enhancement reimbursement','− '+esc(c$(F.reimb)),'cr','Wage enhancement plus statutory benefits for this month')}${ln('Net employer payroll cost',esc(c$(F.netPay)),'t')}
+  <h3>Operating expenses</h3>${F.ex.map(x=>ln(esc(x.name),esc(c$(+x.amt||0))+` <button class="lnkb" data-xe="${esc(x.id)}">Edit</button>`,'',x.m?'This month only':'Every month')).join('')}<button class="lnkb addx" id="xadd">+ Add an expense</button>${ln('Total operating expenses',esc(c$(F.exT)),'t')}
+  ${ln('Net operating profit',esc(c$(F.profit)),'big '+(F.profit<0?'neg':'pos'),'Revenue − net payroll cost − operating expenses')}
+  </div>
+  <div class="fvp"><div><span>Outstanding government funding</span><b class="${outstanding()>0?'neg':''}">${esc(c$(outstanding()))}</b></div><div><span>Reimbursement for ${esc(fMon(finM))}</span><b>${esc(c$(F.reimb))}</b></div><div><span>Wage enhancement</span><b class="pos">Not counted as profit</b></div></div>
+  <p class="note">The wage enhancement is paid to educators and then paid back by the government, so it cancels out and never shows up as profit. Please have your bookkeeper confirm the payroll contribution rate and the overtime rules.</p>`}
+function finWire(){
+  $$('[data-fm]').forEach(b=>b.onclick=()=>{finM=monAdd(finM,+b.dataset.fm);render()});
+  if($('#opfe'))$('#opfe').onclick=()=>{const F=finMonth(finM);openDlg(`<button class="x" aria-label="Close">×</button><h2>Government operating funding</h2><p>${esc(fMon(finM))}. Fee reduction payments and other operating grants.</p><div class="fld"><label for="ov">Amount</label><input class="inp" id="ov" type="number" step="0.01" min="0" value="${F.opf}"></div><label class="ck"><input type="checkbox" id="od"> Use this amount for every month</label><button class="btn fill blk" id="os">Save</button>`);$('#os').onclick=()=>{const v=r2(+$('#ov').value||0);if($('#od').checked){S.fin.opfDef=v;S.fin.opf={}}else S.fin.opf[finM]=v;save();closeDlg();render();toast('Funding saved.')}};
+  if($('#ctre'))$('#ctre').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Employer payroll contributions</h2><p>Your share of CPP, EI, WorkSafeBC, vacation pay and similar, as a percent of gross payroll. Ask your bookkeeper for the right figure.</p><div class="fld"><label for="cv">Percent of gross payroll</label><input class="inp" id="cv" type="number" step="0.1" min="0" value="${S.weSet.contrib}"></div><button class="btn fill blk" id="cs">Save</button>`);$('#cs').onclick=()=>{S.weSet.contrib=Math.max(0,+$('#cv').value||0);save();closeDlg();render();toast('Saved.')}};
+  const xDlg=x=>{const e=x||{};openDlg(`<button class="x" aria-label="Close">×</button><h2>${x?'Edit expense':'Add an expense'}</h2><div class="row2"><div class="fld"><label for="xn">Name</label><input class="inp" id="xn" value="${esc(e.name||'')}" placeholder="e.g. Cleaning"></div><div class="fld"><label for="xa">Amount per month</label><input class="inp" id="xa" type="number" step="0.01" min="0" value="${e.amt!=null?e.amt:''}"></div></div><div class="fld"><label>How often</label><div class="who" role="group"><button type="button" data-xo="all" aria-pressed="${!e.m}">Every month</button><button type="button" data-xo="one" aria-pressed="${!!e.m}">${esc(fMon(finM))} only</button></div></div><p class="err" id="xer" role="alert"></p><button class="btn fill blk" id="xs">Save</button>${x?'<button class="rmlink" id="xr">Delete this expense</button>':''}`);
+    let one=!!e.m;$$('[data-xo]').forEach(b=>b.onclick=()=>{one=b.dataset.xo==='one';$$('[data-xo]').forEach(y=>y.setAttribute('aria-pressed',y===b))});
+    $('#xs').onclick=()=>{const n=$('#xn').value.trim(),v=+$('#xa').value;if(!n||!(v>=0)||$('#xa').value==='')return $('#xer').textContent='Please add a name and amount.';const d={name:n,amt:r2(v),m:one?finM:null};if(x)Object.assign(x,d);else S.fin.exp.push(Object.assign({id:'x'+Date.now()},d));save();closeDlg();render();toast('Expense saved.')};
+    if($('#xr'))$('#xr').onclick=()=>{S.fin.exp=S.fin.exp.filter(y=>y.id!==x.id);save();closeDlg();render();toast('Expense deleted.')}};
+  if($('#xadd'))$('#xadd').onclick=()=>xDlg();$$('[data-xe]').forEach(b=>b.onclick=()=>xDlg(S.fin.exp.find(x=>x.id===b.dataset.xe)))}
 const roomSel=()=>`<div class="fbar"><div class="fgrp"><label for="rsel">Room</label><select id="rsel" class="roomsel">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<option value="${k}" ${String(payRoom)===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
 function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==='all'||f.room===payRoom,F=live().filter(inR),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
   const byC=(a,b)=>a.child.localeCompare(b.child);
@@ -746,6 +788,31 @@ button.st2[disabled]{cursor:default;opacity:1}
 .lnkb{font:inherit;font-weight:700;color:var(--n);background:none;border:0;padding:0;cursor:pointer}
 @media (hover:hover){.lnkb:hover{color:var(--g)}}
 @media (max-width:760px){.fvp{grid-template-columns:1fr}.fvp div{border-left:0;border-top:1.5px dashed var(--line)}.fvp div:first-child{border-top:0}.srow .sn{justify-content:flex-start;text-align:left;margin:8px 0}}
+</style>
+<style id="u17">
+.vseg{margin:0 0 18px}
+.ppl{font-size:inherit}
+.clm{border:2px solid var(--n);border-radius:22px;padding:14px 20px;margin:0 0 18px;background:#fff}
+.clm>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:17px;color:var(--n);font-weight:600}
+.clm>div:first-child>span:first-child{flex:1;min-width:200px}
+.clr{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--line);font-size:16px;color:var(--soft)}.clr b{color:var(--n)}.clr b.neg{color:var(--red)}
+.prow{display:flex;align-items:center;gap:18px;padding:14px 0;border-top:1.5px dashed var(--line)}.prow:first-child{border-top:0}
+.pn2{flex:1;min-width:150px}.pn2 b{display:block;font-size:19px;color:var(--n)}.pn2 span{font-size:15px;color:var(--soft)}
+.pc2{text-align:right;min-width:78px}.pc2 span{display:block;font-size:13px;color:var(--soft)}.pc2 b{font-size:17px;color:var(--n);white-space:nowrap}.pc2 b.g{color:#3f6d1f}.pc2.gr2 b{font-size:18px}
+.li.tot{border-top:2px solid var(--n)}.li.tot b.neg,.neg{color:var(--red)}
+button.li.hb2{width:100%;background:none;border:0;border-top:1.5px dashed var(--line);font:inherit;text-align:left;cursor:pointer}button.li.hb2:first-child{border-top:0}
+.stats.s4{grid-template-columns:repeat(4,1fr)}
+.soft.fin{padding:8px 24px 18px}.fin h3{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--g);margin:18px 0 4px}
+.fl{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-top:1.5px dashed var(--line);font-size:17px;color:var(--n)}.fin h3+.fl{border-top:0}
+.fl small{display:block;font-size:14px;color:var(--soft)}.fl b{white-space:nowrap}.fl.t{border-top:2px solid var(--n);font-weight:700}.fl.cr b{color:#3f6d1f}
+.fl.big{margin-top:16px;border-top:2.5px solid var(--n);padding-top:14px;font-size:21px;font-weight:800}.fl.big.pos b{color:#3f6d1f}.fl.big.neg b{color:var(--red)}
+.addx{display:block;padding:8px 0;color:var(--g)!important}
+.ctr{text-align:center}
+.ck{display:flex;gap:10px;align-items:center;margin:0 0 16px;font-size:16px;color:var(--n)}.ck input{width:20px;height:20px;accent-color:var(--g)}
+.fvp b.pos{color:#3f6d1f}
+@media (max-width:900px){.stats.s4{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.stats.s4 .st{grid-column:auto!important}.fl>span{flex:1;min-width:0}.fl b{flex:none;text-align:right}.fl b .lnkb{display:block;font-size:14px;margin-top:2px}.fl.big{font-size:19px}.vseg button{padding:8px 14px}
+.prow{flex-wrap:wrap;gap:10px 16px}.pn2{flex:1 1 100%}.pc2{text-align:left;min-width:0}.soft.fin{padding:6px 16px 14px}.fl{font-size:16px}}
 </style>
 </body>
 </html>

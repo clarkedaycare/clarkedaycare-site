@@ -48,8 +48,8 @@ const F=['Emma','Liam','Ava','Noah','Olivia','Lucas','Mia','Ethan','Sophia','Jac
 const L=['Nguyen','Patel','Thompson','Kim','Singh','Martin','Chen','Brown','Lee','Wilson','Garcia','Ahmed','Tran','Park','Wong','Lopez','Silva','Clark','Shah','Novak','Rossi','Ito','Hall','King','Moore','Young','Reid','Fox','Khan','Diaz','Gill','Lam','Ross','Bell','Cho','Hart','Bauer','Dunn'];
 for(let i=0;i<38;i++)store['children/k'+i]={first:F[i],last:L[i],room:i<12?1:i<24?2:3,fam:String(5100+i*7),active:true};
 store['children/k2'].fam='1222';
-const S=[['Priya Sharma','ECE-IT',1,'7:30-16:30','1222'],['Maria Lopez','ECE',1,'8:00-17:00','3691'],['Emily Wong','ECE Assistant',1,'8:30-17:30','1470'],['Hannah Park','ECE-IT',2,'7:30-16:30','7531'],['Grace Liu','ECE Assistant',2,'8:00-17:00','8642'],['Sofia Rossi','ECE',2,'8:30-17:30','9513'],['Leila Hosseini','ECE',3,'7:30-16:30','3579'],['Julia Novak','ECE',3,'8:30-17:30','4400']];
-S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],shift:x[3],room:x[2],pin:x[4],temp:false,active:true,rate:[26,24,20,26,20,24,24,24][i]});
+const S=[['Priya Sharma','ECE-IT',1,'7:30-16:30','1222'],['Maria Lopez','ECE',1,'8:00-17:00','3691'],['Emily Wong','ECE',1,'8:30-17:30','1470'],['Hannah Park','ECE-IT',2,'7:30-16:30','7531'],['Grace Liu','ECE-SN',2,'8:00-17:00','8642'],['Sofia Rossi','ECE',2,'8:30-17:30','9513'],['Leila Hosseini','ECE',3,'7:30-16:30','3579'],['Julia Novak','ECE',3,'8:30-17:30','4400']];
+S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],shift:x[3],room:x[2],pin:x[4],temp:false,active:true,rate:[26,24,24,26,25,24,24,24][i]});
 store['settings/main']={pin:'1222',lunch:60};
 {const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const lm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');store['we/main']={rate:6,gov:[{id:'g1',date:lm+'-15',amt:6840,note:'Monthly payment'}],paid:{}}}
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -311,11 +311,11 @@ button.gr:active{background:#f7f8fa}
     </form>
     <div id="kidAdmin"></div>
   </div>
-  <div id="t-team" hidden><div class="hexr"><button class="pill" id="hrsBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></svg>Export hours</button><button class="pill" id="weBtn" type="button">Wage enhancement</button></div>
+  <div id="t-team" hidden><div class="hexr"><button class="pill" id="hrsBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></svg>Export hours</button><button class="pill" id="weBtn" type="button">Payroll</button></div>
     <div class="ghead">Add an educator</div>
     <form class="form" id="stForm">
       <div class="fr"><label for="sn">Full name</label><input id="sn" required autocomplete="off"></div>
-      <div class="fr"><label for="sr">Role</label><select id="sr"><option value="ECE-IT">ECE-IT</option><option value="ECE">ECE</option><option value="ECE Assistant">ECE Assistant</option></select></div>
+      <div class="fr"><label for="sr">Role</label><select id="sr"><option value="ECE">ECE</option><option value="ECE-IT">ECE-IT</option><option value="ECE-SN">ECE-SN</option></select></div>
       <div class="fr"><label for="ssh">Shift</label><select id="ssh"></select></div>
       <div class="fr"><label for="srr">Room</label><select id="srr"><option value="1">Infant &amp; Toddler · Room 1</option><option value="2">Infant &amp; Toddler · Room 2</option><option value="3">Preschool Program · Room 3</option><option value="0">Flex</option></select></div>
       <div class="act"><button class="addbtn">Add educator</button></div>
@@ -824,7 +824,7 @@ async function weLoad(){try{const d=await db.doc('we/main').get();if(d.exists)WE
 const weSave=()=>{try{localStorage.setItem('clarke-we-demo',JSON.stringify(WE))}catch(e){}return db.doc('we/main').set(JSON.parse(JSON.stringify(WE)))};
 function weTot(){const g=WE.gov.reduce((s,x)=>s+(+x.amt||0),0),p=Object.values(WE.paid).reduce((s,o)=>s+Object.values(o||{}).reduce((t,x)=>t+(+x.amt||0),0),0);return{g,p,bal:Math.round((g-p)*100)/100}}
 function weCard(){const t=weTot(),m=today.slice(0,7),got=WE.gov.filter(x=>x.date.startsWith(m)),ml=new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
-  return `<div class="mu wec"><div class="lb">ECE Wage Enhancement</div><div class="musub">${got.length?`${ml} payment received: ${money(got.reduce((s,x)=>s+(+x.amt||0),0))}`:`New month: record the ${ml} government payment when it arrives.`}</div><div class="wecr"><span>Balance <b class="${t.bal<0?'neg':''}">${money(t.bal)}</b></span><button class="smb" id="weo">Open</button></div></div>`}
+  return `<div class="mu wec"><div class="lb">Payroll and wage enhancement</div><div class="musub">Pay periods, ECE wage enhancement claims and finances are in the Family Portal admin, under Staff and Finances. Hours come from clock-ins here.</div><div class="wecr"><span></span><button class="smb" id="weo">Open the portal</button></div></div>`}
 async function weDlg(){if(!need())return;await weLoad();const {a,b}=hrRange('biweek',weStep),rate=+WE.rate||0,t=weTot();
   openDlg(`<button class="dlgx" id="dn" aria-label="Close">×</button><h2 style="margin-bottom:4px">ECE Wage Enhancement</h2><p style="margin-bottom:14px">${money(rate)} per hour on top of regular pay · <button class="lnkb" id="wer">Change rate</button></p>
   <div class="wes"><div><b>${money(t.g)}</b><span>From government</span></div><div><b>${money(t.p)}</b><span>Paid to staff</span></div><div><b class="${t.bal<0?'neg':'pos'}">${money(t.bal)}</b><span>${t.bal<0?'Short':'Balance'}</span></div></div>
@@ -844,7 +844,7 @@ async function weDlg(){if(!need())return;await weLoad();const {a,b}=hrRange('biw
   const mark=async L=>{WE.paid[b]=WE.paid[b]||{};L.forEach(x=>WE.paid[b][x.p.id]={amt:x.owe,at:today,min:x.r.min});await weSave();weDlg()};
   $$('[data-wm]').forEach(x=>x.onclick=()=>mark(rows.filter(y=>y.p&&y.p.id===x.dataset.wm)));if($('#wall'))$('#wall').onclick=()=>mark(due);
   $$('[data-wu]').forEach(x=>x.onclick=()=>{const y=rows.find(z=>z.p&&z.p.id===x.dataset.wu);ask(`Mark ${y.p.name.split(' ')[0]} as not paid?`,`This removes the ${money(+y.pd.amt)} wage enhancement payment for this pay period.`,'Yes, not paid',async()=>{delete WE.paid[b][y.p.id];await weSave();weDlg()})})}
-window.openWE=()=>{weStep=hrRange('biweek',0).a>today?-1:0;weDlg()};
+window.openWE=()=>{location.href='/demo/portal/'};
 
 function dayCsv(k0,d0){const {k,d}=k0?{k:k0,d:d0}:recCache;save(`Clarke attendance ${exRoom?'Room '+exRoom+' ':''}${k}.csv`,HEAD+'\n'+csvRows(k,d).join('\n'))}
 async function monthCsv(k0){if(!need())return;const k=k0||recCache.k,m=k.slice(0,7);
@@ -933,7 +933,7 @@ function renderStaffAdmin(){const mL=new Date(shMonth+'-15T12:00').toLocaleDateS
   $$('[data-ssh]').forEach(x=>x.onchange=()=>{if(!need())return;const id=x.dataset.ssh;if(x.value==='__new')newShift(v=>{if(v)setSh(id,v).then(renderStaffAdmin);else renderStaffAdmin()});else setSh(id,x.value)});
   const mv=n=>{const[y,m]=shMonth.split('-').map(Number),d=new Date(y,m-1+n,1);shMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderStaffAdmin()};$('#shp').onclick=()=>mv(-1);$('#shn').onclick=()=>mv(1);
   $$('[data-es]').forEach(b=>b.onclick=()=>editStaff(b.dataset.es));if($('#weo'))$('#weo').onclick=()=>window.openWE();}
-function editStaff(id){if(!need())return;const p=staff.find(x=>x.id===id);if(!p)return;const first=p.name.split(' ')[0];const roles=[...new Set(['ECE-IT','ECE','ECE Assistant',p.role].filter(Boolean))];
+function editStaff(id){if(!need())return;const p=staff.find(x=>x.id===id);if(!p)return;const first=p.name.split(' ')[0];const roles=[...new Set(['ECE','ECE-IT','ECE-SN',p.role].filter(r=>r&&r!=='ECE Assistant'))];
   openDlg(`<h2 style="margin-bottom:4px">${esc(p.name)}</h2><p style="margin-bottom:6px">${p.temp?`Starter code ${esc(p.pin)}`:'Own code set'}</p><div class="ngrp efld"><div class="nrow"><label for="esn">Full name</label><input id="esn" value="${esc(p.name)}" autocomplete="off"></div><div class="nrow"><label for="esr">Role</label><select id="esr">${roles.map(r=>`<option ${r===p.role?'selected':''}>${esc(r)}</option>`).join('')}</select></div><div class="nrow stk"><label for="esm">Room</label><select id="esm">${SLOTS.map(o=>`<option value="${o.id}" ${o.id===(+p.room||0)?'selected':''}>${esc(roomOpt(o.id))}</option>`).join('')}</select></div><div class="nrow"><label for="esw">Hourly rate</label><input id="esw" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$ per hour" value="${p.rate?esc(String(p.rate)):''}"></div><div class="nrow stk"><label for="esv">Wage enhancement</label><select id="esv"><option value="1" ${p.we!==false?'selected':''}>Eligible (needs a valid ECE certificate)</option><option value="0" ${p.we===false?'selected':''}>Not eligible</option></select></div><div class="nrow"><label>Code</label><button class="rstb" id="esc">Reset code</button></div></div><div class="esec">Documents</div><div class="ngrp efld dcg" style="margin-top:0" id="esd"></div><p class="nhint2" style="margin-top:8px">A warning shows 6 months before a document expires.</p><p class="kmsg" id="esmm"></p><div class="acts" style="margin-top:18px"><button class="big yes" id="ess">Save</button><button class="big no" id="dn">Cancel</button></div><button class="rmx" id="esx">Remove ${esc(first)}</button>`);
   $('#dn').onclick=closeDlg;const cz=JSON.parse(JSON.stringify(p.creds||{}));let cch=false;
   const drawC=()=>{$('#esd').innerHTML=SDOCS.map(([d,l])=>{const x=cz[d],st=hasFile(x)?expState(x.exp):'';return docRow(d,l,x,{exp:st==='exp'?`<span class="crt exp">Expired ${esc(fYr(x.exp))}</span>`:st==='soon'?`<span class="crt soon">Expires ${esc(fYr(x.exp))}</span>`:'',extra:`<div class="dce"><label for="cx_${d}">Expires</label><input type="date" id="cx_${d}" data-cx="${d}" value="${esc((x&&x.exp)||'')}"></div>`})}).join('');
