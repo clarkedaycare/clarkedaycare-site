@@ -281,6 +281,7 @@ button.gr:active{background:#f7f8fa}
   <div class="segc" role="tablist">
     <button role="tab" data-tab="rec" aria-selected="true">Records</button>
     <button role="tab" data-tab="kids">Children</button>
+    <button role="tab" data-tab="move">Moving up</button>
     <button role="tab" data-tab="team">Educators</button>
     <button role="tab" data-tab="set">Settings</button>
   </div>
@@ -311,6 +312,7 @@ button.gr:active{background:#f7f8fa}
     </form>
     <div id="kidAdmin"></div>
   </div>
+  <div id="t-move" hidden><p class="foot2 mvintro">Who is moving to Preschool, Preschool spots, and who is off to Kindergarten. Tap a child to confirm their spot.</p><div id="moveAdmin"></div></div>
   <div id="t-team" hidden><div class="hexr"><button class="pill" id="hrsBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></svg>Export hours</button><button class="pill" id="weBtn" type="button">Payroll</button></div>
     <div class="ghead">Add an educator</div>
     <form class="form" id="stForm">
@@ -335,7 +337,7 @@ button.gr:active{background:#f7f8fa}
     <p class="foot2">Opens this Admin screen. It keeps parents and educators out of the records.</p>
     <div class="ghead">Pay period</div><div class="form" style="padding:6px 20px 14px"><div class="fr"><label for="payEnd">Last pay day</label><input type="date" id="payEnd"></div></div><p class="foot2">Pay periods are every other Friday. Pick the most recent one and Export hours lines up every period from it.</p><div class="ghead">Moving up reminders</div>
     <div class="form" style="padding:16px 20px"><div class="mvseg" id="mvSeg"><button type="button" data-mm="1">1 month</button><button type="button" data-mm="2">2 months</button><button type="button" data-mm="3">3 months</button></div></div>
-    <p class="foot2">How far ahead "Moving up soon" looks, in Admin → Children. Educators only see a small tag on the child in the week they move.</p>
+    <p class="foot2">How far ahead "Moving up soon" looks, in Admin → Moving up. Educators only see a small tag on the child in the week they move.</p>
     <div hidden>
     <div class="ghead">Lunch</div>
     <form class="form" id="lunchForm">
@@ -702,7 +704,7 @@ function mvSegDraw(){$$('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',+b
 $$('[data-mm]').forEach(b=>b.onclick=async()=>{if(!need())return;settings={...settings,moveMonths:+b.dataset.mm};mvSegDraw();await db.doc('settings/main').set(settings);banner(`Educators will see moving up reminders ${b.dataset.mm} ${b.dataset.mm==='1'?'month':'months'} ahead.`)});mvSegDraw();$('#hrsBtn').onclick=()=>window.openHours();$('#weBtn').onclick=()=>window.openWE();payDraw();$('#payEnd').onchange=async()=>{if(!need())return;const v=$('#payEnd').value;if(!v)return;if(new Date(v+'T12:00').getDay()!==5){banner('Please pick a Friday.');payDraw();return}settings={...settings,payEnd:v};await db.doc('settings/main').set(settings);banner('Pay period saved.')};
 $('#outBtn').onclick=$('#outBot').onclick=$('#logoHome').onclick=()=>{closeDlg();go('home')};
 $('#adminBtn').onclick=()=>pinPad('Admin',p=>p===String(settings.pin||'1234'),()=>go('admin'),{sub:'Enter the Admin PIN'});
-$$('.segc button').forEach(t=>t.onclick=()=>{$$('.segc button').forEach(x=>x.setAttribute('aria-selected',x===t));['rec','kids','team','set'].forEach(n=>$('#t-'+n).hidden=n!==t.dataset.tab);renderAdmin()});
+$$('.segc button').forEach(t=>t.onclick=()=>{$$('.segc button').forEach(x=>x.setAttribute('aria-selected',x===t));['rec','kids','move','team','set'].forEach(n=>$('#t-'+n).hidden=n!==t.dataset.tab);renderAdmin()});
 const shiftDay=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return key(d)};
 $('#recDate').value=today;$('#recDate').onchange=()=>loadRec();
 $('#recToday').onclick=e=>{e.stopPropagation();$('#recDate').value=today;loadRec()};
@@ -897,7 +899,7 @@ function editKid(id){if(!need())return;const k=kids.find(x=>x.id===id);if(!k)ret
     const alOn=$('#eka').getAttribute('aria-checked')==='true',alL=$('#ekal').value.trim();if(alOn&&!alL){$('#ekm').textContent='Please name the allergies, or switch Has allergies off.';$('#ekal').focus();return}const pk=readPk();if(!pk){$('#ekm').textContent='Please add a name and a phone number for each pickup person.';return}$('#eks').disabled=true;const bd=$('#ekb').value||'';if(f!==k.first||l!==k.last||bd!==(k.bday||''))await db.doc('children/'+k.id).update({first:f,last:l,bday:bd});if(alOn!==!!k.allergy||(alOn?alL:'')!==(k.allergy?(k.allergyList||''):''))await db.doc('children/'+k.id).update({allergy:alOn,allergyList:alOn?alL:''});if(JSON.stringify(pk)!==JSON.stringify((k.pickups||[]).filter(p=>p&&(p.name||p.phone)).map(p=>({name:p.name,phone:p.phone}))))await db.doc('children/'+k.id).update({pickups:pk,pickupsBy:'Admin',pickupsAt:new Date().toISOString()});if(dch)await db.doc('children/'+k.id).update({docs:dz});
     if(document.querySelector('[data-sp]')){const md=mvOk?(($('#mvd')||{}).value||''):'';if(mvOk!==!!k.moveOk||md!==(k.moveDate||''))await db.doc('children/'+k.id).update({moveOk:mvOk,moveDate:md})}
     if(to!=k.room)ask(`Move ${f} ${l}?`,`Are you sure you want to move ${f} to ${roomFull(to)}?`,'Yes, move',async()=>{await db.doc('children/'+k.id).update(to===3?{room:to,moveOk:false,moveDate:''}:{room:to});closeDlg();banner(`${f} moved to ${roomFull(to)}.`)});else{closeDlg();banner(`${f} ${l} saved.`)}};}
-function renderKidAdmin(){famOptions();$('#kidAdmin').innerHTML=t3Box()+monBar()+ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id).sort(kidSort);
+function renderKidAdmin(){famOptions();if($('#moveAdmin'))$('#moveAdmin').innerHTML=t3Box()||'<p class="foot2">No one is moving up in the next few months.</p>';$('#kidAdmin').innerHTML=monBar()+ROOMS.map(r=>{const l=kids.filter(k=>k.room==r.id).sort(kidSort);
   return `<div class="ghead cnth"><span class="bic" aria-hidden="true"></span>${r.id===3?'Preschool':'Infant &amp; Toddler'} · ${esc(r.label)}<span class="meta">${l.length} / ${r.cap}</span></div><div class="grp">`+
   (l.length?l.map(k=>`<div class="gr mrow kadm">${(t=>`<button class="nm kn" data-kc="${esc(k.id)}">${esc(k.first)} ${esc(k.last)}${kidSpot(k,t)}${algChip(k)}${kidMissTag(k)}</button><span class="tags">${t}</span>`)(kidTags(k))}<button class="edb" data-ek="${esc(k.id)}">Edit</button></div>`).join(''):'<div class="empty2">No children yet.</div>')+'</div>'}).join('');
   $$('[data-ek]').forEach(b=>b.onclick=()=>editKid(b.dataset.ek));$$('#kidAdmin [data-kc]').forEach(b=>b.onclick=()=>kidCard(b.dataset.kc));monWire(renderKidAdmin);if(Date.now()-upcAt>15000)loadUpc().then(()=>{if(!$('#kidAdmin').closest('[hidden]'))renderKidAdmin()});}
@@ -1168,6 +1170,19 @@ body.inapp .view{padding-bottom:0!important;margin-bottom:0!important;flex:none!
 #staffAdmin .gr .rl.rlb{font-size:16px!important;padding:5px 14px;margin:8px 0 6px}
 #staffAdmin .mrow select[data-ssh]{font-size:19px!important;font-weight:700!important;color:var(--n)!important;min-height:52px;padding-top:10px;padding-bottom:10px}
 #staffAdmin .crt{font-size:15px!important}
+</style>
+<style id="u18">
+/* 17: fewer pills on Educators */
+#staffAdmin .gr .rl.rlb{display:block!important;background:none!important;box-shadow:none!important;padding:0!important;margin:3px 0 2px!important;font-size:16px!important;font-weight:600!important;color:var(--soft)!important;border-radius:0}
+#staffAdmin .crt,.crbox .crt{display:block!important;background:none!important;padding:0!important;margin-top:3px!important;font-size:15px!important;border-radius:0}
+/* 18: Moving up tab without pills */
+#moveAdmin .mu .when{background:none;padding:0;font-size:14px;color:var(--soft)}
+#moveAdmin .mu .st{background:none!important;padding:0;border-radius:0;font-size:15px}
+#moveAdmin .spopen{background:none;box-shadow:none;padding:0;color:#4f7a2a;margin:4px 0 10px}
+.mvintro{margin:0 0 16px}
+#v-admin .segc{display:grid!important;grid-template-columns:repeat(5,1fr)!important}#v-admin .segc button{white-space:nowrap;padding-left:4px;padding-right:4px}
+@media (max-width:600px){#v-admin .segc button{font-size:13px;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.2px}}
+@media (max-width:420px){#v-admin .segc{padding:3px!important}#v-admin .segc button{font-size:12px}}
 </style>
 </body>
 </html>
