@@ -51,6 +51,7 @@ store['children/k2'].fam='1222';
 const S=[['Priya Sharma','ECE-IT',1,'7:30-16:30','1222'],['Maria Lopez','ECE',1,'8:00-17:00','3691'],['Emily Wong','ECE Assistant',1,'8:30-17:30','1470'],['Hannah Park','ECE-IT',2,'7:30-16:30','7531'],['Grace Liu','ECE Assistant',2,'8:00-17:00','8642'],['Sofia Rossi','ECE',2,'8:30-17:30','9513'],['Leila Hosseini','ECE',3,'7:30-16:30','3579'],['Julia Novak','ECE',3,'8:30-17:30','4400']];
 S.forEach((x,i)=>store['staff/s'+i]={name:x[0],role:x[1],shift:x[3],room:x[2],pin:x[4],temp:false,active:true,rate:[26,24,20,26,20,24,24,24][i]});
 store['settings/main']={pin:'1222',lunch:60};
+{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);const lm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');store['we/main']={rate:6,gov:[{id:'g1',date:lm+'-15',amt:6840,note:'Monthly payment'}],paid:{}}}
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const TI=[[7,32],[7,45],[7,52],[8,5],[8,12],[8,20],[8,31],[8,40],[8,47],[9,3],[7,38],[8,15],[8,26],[7,58],[9,10],[8,2]],TO=[[17,30],[17,25],[17,15],[17,1],[16,30],[17,22],[16,45],[17,28],[16,10],[17,18],[17,5],[16,55],[17,12],[17,29],[16,38],[17,8]];
 const SH=[[7,24,16,34],[7,53,17,6],[8,26,17,37],[7,22,16,38],[7,56,17,3],[8,24,17,35],[7,25,16,33],[8,27,17,39]];const absent=[3,8,15,21,28,34];
@@ -310,7 +311,7 @@ button.gr:active{background:#f7f8fa}
     </form>
     <div id="kidAdmin"></div>
   </div>
-  <div id="t-team" hidden><div class="hexr"><button class="pill" id="hrsBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></svg>Export hours</button></div>
+  <div id="t-team" hidden><div class="hexr"><button class="pill" id="hrsBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20h14"/></svg>Export hours</button><button class="pill" id="weBtn" type="button">Wage enhancement</button></div>
     <div class="ghead">Add an educator</div>
     <form class="form" id="stForm">
       <div class="fr"><label for="sn">Full name</label><input id="sn" required autocomplete="off"></div>
@@ -697,7 +698,7 @@ const nbLab=b=>b==='Parent'?'Absence reported by parent':'Staff note by '+(ADM(b
 /* ---------- admin ---------- */
 function ADM(x){return x==='Admin'||x==='Dir'+'ector'}
 function mvSegDraw(){$$('[data-mm]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mm===+(settings.moveMonths||3)))}
-$$('[data-mm]').forEach(b=>b.onclick=async()=>{if(!need())return;settings={...settings,moveMonths:+b.dataset.mm};mvSegDraw();await db.doc('settings/main').set(settings);banner(`Educators will see moving up reminders ${b.dataset.mm} ${b.dataset.mm==='1'?'month':'months'} ahead.`)});mvSegDraw();$('#hrsBtn').onclick=()=>window.openHours();payDraw();$('#payEnd').onchange=async()=>{if(!need())return;const v=$('#payEnd').value;if(!v)return;if(new Date(v+'T12:00').getDay()!==5){banner('Please pick a Friday.');payDraw();return}settings={...settings,payEnd:v};await db.doc('settings/main').set(settings);banner('Pay period saved.')};
+$$('[data-mm]').forEach(b=>b.onclick=async()=>{if(!need())return;settings={...settings,moveMonths:+b.dataset.mm};mvSegDraw();await db.doc('settings/main').set(settings);banner(`Educators will see moving up reminders ${b.dataset.mm} ${b.dataset.mm==='1'?'month':'months'} ahead.`)});mvSegDraw();$('#hrsBtn').onclick=()=>window.openHours();$('#weBtn').onclick=()=>window.openWE();payDraw();$('#payEnd').onchange=async()=>{if(!need())return;const v=$('#payEnd').value;if(!v)return;if(new Date(v+'T12:00').getDay()!==5){banner('Please pick a Friday.');payDraw();return}settings={...settings,payEnd:v};await db.doc('settings/main').set(settings);banner('Pay period saved.')};
 $('#outBtn').onclick=$('#outBot').onclick=$('#logoHome').onclick=()=>{closeDlg();go('home')};
 $('#adminBtn').onclick=()=>pinPad('Admin',p=>p===String(settings.pin||'1234'),()=>go('admin'),{sub:'Enter the Admin PIN'});
 $$('.segc button').forEach(t=>t.onclick=()=>{$$('.segc button').forEach(x=>x.setAttribute('aria-selected',x===t));['rec','kids','team','set'].forEach(n=>$('#t-'+n).hidden=n!==t.dataset.tab);renderAdmin()});
@@ -724,7 +725,7 @@ function muAll(rid){const L=movers(366).filter(([k])=>rid===3||+k.room===rid);op
 $('#bPrev').onclick=()=>bLoad(shiftDay(bDate,-1));$('#bNext').onclick=()=>{const n=shiftDay(bDate,1);if(n<=MAXD())bLoad(n)};$('#bToday').onclick=e=>{e.stopPropagation();bLoad(today)};
 $('#bExp').onclick=()=>exportDlg(bDate,bDate===today?day:(bDay||{}),board);
 $('#bCal').onclick=$('#bDl').onclick=()=>calPick(bDate,k=>bLoad(k));
-function renderAdmin(){$('#ll').value=LUNCH();loadRec();renderKidAdmin();renderStaffAdmin();if(String(settings.pin||'1234')==='1234')banner('Tip: change the Admin PIN from 1234 in Settings.');}
+function renderAdmin(){$('#ll').value=LUNCH();loadRec();renderKidAdmin();renderStaffAdmin();weLoad().then(()=>{try{renderStaffAdmin()}catch(e){}});if(String(settings.pin||'1234')==='1234')banner('Tip: change the Admin PIN from 1234 in Settings.');}
 async function loadRec(){const k=$('#recDate').value||today;
   $('#dLbl').textContent=k===today?'Today':new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
   $('#recToday').hidden=k===today;$('#dSub').textContent=new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'});
@@ -802,18 +803,47 @@ async function hoursDlg(){if(!need())return;const {a,b}=hrRange(hrMode,hrStep);c
   const seg=[['day','Day'],['week','Week'],['biweek','2 weeks'],['month','Month']].map(([v,t])=>`<button data-hm="${v}" aria-pressed="${v===hrMode}">${t}</button>`).join('');
   openDlg(`<button class="dlgx" id="dn" aria-label="Close">×</button><h2 style="margin-bottom:4px">Export hours</h2><p style="margin-bottom:16px">All educators</p><div class="mvseg hseg">${seg}</div><div class="hnav"><button id="hp" aria-label="Earlier">‹</button><div><b>${esc(lab)}</b>${sub?`<span>${sub}</span>`:''}</div><button id="hn" aria-label="Later" ${b>=today?'disabled':''}>›</button></div><div class="hsum" id="hsum"><p>Loading…</p></div><button class="big yes" id="hdl">Download spreadsheet</button>`);
   $('#dn').onclick=closeDlg;$$('[data-hm]').forEach(x=>x.onclick=()=>{hrMode=x.dataset.hm;hrStep=0;hoursDlg()});$('#hp').onclick=()=>{hrStep--;hoursDlg()};$('#hn').onclick=()=>{if(b<today){hrStep++;hoursDlg()}};
-  let D;try{D=await hrData(a,b)}catch(e){$('#hsum').innerHTML='<p>Couldn\'t load hours. Check the Wi-Fi.</p>';return}
-  const tm2=D.L.reduce((s,r)=>s+r.min,0),tp=D.L.reduce((s,r)=>s+r.min/60*r.rate,0),miss=D.L.some(r=>!r.rate&&r.min);
-  $('#hsum').innerHTML=D.L.map(r=>`<div class="hr"><span>${esc(r.name)}</span><b>${h2(r.min)} h</b><em>${r.rate?money(r.min/60*r.rate):'—'}</em></div>`).join('')+`<div class="hr ht"><span>Total · ${D.L.length} educators</span><b>${h2(tm2)} h</b><em>${money(tp)}</em></div>${miss?'<p class="hmiss">— means no hourly rate yet. Add it under Edit.</p>':''}`;
+  let D;try{D=await hrData(a,b);await weLoad()}catch(e){$('#hsum').innerHTML='<p>Couldn\'t load hours. Check the Wi-Fi.</p>';return}
+  const tm2=D.L.reduce((s,r)=>s+r.min,0),tp=D.L.reduce((s,r)=>s+r.min/60*r.rate,0),miss=D.L.some(r=>!r.rate&&r.min);D.L.forEach(r=>r.we=weOwed(r));const twe=D.L.reduce((s,r)=>s+r.we,0);
+  $('#hsum').innerHTML=`<div class="hr hh"><span>Educator</span><b>Hours</b><em>Pay</em><i>Wage enh.</i></div>`+D.L.map(r=>`<div class="hr"><span>${esc(r.name)}</span><b>${h2(r.min)} h</b><em>${r.rate?money(r.min/60*r.rate):'—'}</em><i>${weOk(staff.find(x=>x.name===r.name)).ok?money(r.we):'—'}</i></div>`).join('')+`<div class="hr ht"><span>Total · ${D.L.length} educators</span><b>${h2(tm2)} h</b><em>${money(tp)}</em><i>${money(twe)}</i></div>${miss?'<p class="hmiss">Pay — means no hourly rate yet. Add it under Edit.</p>':''}<p class="hmiss">Wage enh. — means not eligible. Rate ${money(+WE.rate||0)} per hour.</p>`;
   $('#hdl').onclick=()=>{const days=[];for(let k=a;k<=b;k=shiftDay(k,1))if(new Date(k+'T12:00').getDay()%6||D.L.some(r=>r.days[k]!=null))days.push(k);const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',dl=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
-    const head=['Educator','Role','Room',...days.map(dl),'Paid hours','Hourly rate','Pay'].map(q).join(',');
-    const body=D.L.map(r=>[r.name,r.role,r.room?'Room '+r.room:'Flex',...days.map(k=>r.days[k]!=null?h2(r.days[k]):''),h2(r.min),r.rate?r.rate.toFixed(2):'',r.rate?(r.min/60*r.rate).toFixed(2):''].map(q).join(','));
-    const tot=['Total','','',...days.map(k=>{const v=D.L.reduce((s,r)=>s+(r.days[k]||0),0);return v?h2(v):''}),h2(tm2),'',tp.toFixed(2)].map(q).join(',');
+    const head=['Educator','Role','Room',...days.map(dl),'Paid hours','Hourly rate','Pay','Wage enhancement'].map(q).join(',');
+    const body=D.L.map(r=>[r.name,r.role,r.room?'Room '+r.room:'Flex',...days.map(k=>r.days[k]!=null?h2(r.days[k]):''),h2(r.min),r.rate?r.rate.toFixed(2):'',r.rate?(r.min/60*r.rate).toFixed(2):'',r.we.toFixed(2)].map(q).join(','));
+    const tot=['Total','','',...days.map(k=>{const v=D.L.reduce((s,r)=>s+(r.days[k]||0),0);return v?h2(v):''}),h2(tm2),'',tp.toFixed(2),twe.toFixed(2)].map(q).join(',');
     const sh=['Date','Educator','Scheduled shift','Clock in','Clock out','Paid hours'].map(q).join(',')+'\n'+D.shifts.map(x=>{const p=staff.find(y=>y.name===x.r.name)||{};return [x.date,x.r.name,shf(x.r.shift||shiftFor(p,x.date)),x.r.in?tm(x.r.in):'',x.r.out?tm(x.r.out):'Still clocked in',h2(x.m)].map(q).join(',')}).join('\n');
     save(`Clarke hours ${a}${a===b?'':' to '+b}.csv`,`${q('Clarke Daycare hours · '+lab)}\n${head}\n${body.join('\n')}\n${tot}\n\n${q('Every shift')}\n${sh}`)}}
 function fRange(a,b){const o={month:'short',day:'numeric'},A=new Date(a+'T12:00'),B=new Date(b+'T12:00');return A.toLocaleDateString('en-CA',o)+' – '+B.toLocaleDateString('en-CA',o)+', '+B.getFullYear()}
 function payDraw(){const e=$('#payEnd');if(e)e.value=payAnchor()}
 window.openHours=()=>{hrMode='biweek';hrStep=0;hoursDlg()};
+/* ---------- ECE wage enhancement ---------- */
+let WE={rate:6,gov:[],paid:{}},weStep=0;
+function weOk(p){if(!p)return{ok:false,why:'Not on staff'};if(p.we===false)return{ok:false,why:'Not eligible'};const c=(p.creds||{}).cert;if(!hasFile(c))return{ok:false,why:'No ECE certificate'};if(expState(c.exp)==='exp')return{ok:false,why:'Certificate expired'};return{ok:true}}
+const weOwed=r=>weOk(staff.find(x=>x.name===r.name)).ok?Math.round(r.min/60*(+WE.rate||0)*100)/100:0;
+async function weLoad(){try{const d=await db.doc('we/main').get();if(d.exists)WE=d.data()}catch(e){}WE.gov=WE.gov||[];WE.paid=WE.paid||{};if(WE.rate==null)WE.rate=6;return WE}
+const weSave=()=>db.doc('we/main').set(JSON.parse(JSON.stringify(WE)));
+function weTot(){const g=WE.gov.reduce((s,x)=>s+(+x.amt||0),0),p=Object.values(WE.paid).reduce((s,o)=>s+Object.values(o||{}).reduce((t,x)=>t+(+x.amt||0),0),0);return{g,p,bal:Math.round((g-p)*100)/100}}
+function weCard(){const t=weTot(),m=today.slice(0,7),got=WE.gov.filter(x=>x.date.startsWith(m)),ml=new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
+  return `<div class="mu wec"><div class="lb">ECE Wage Enhancement</div><div class="musub">${got.length?`${ml} payment received: ${money(got.reduce((s,x)=>s+(+x.amt||0),0))}`:`New month: record the ${ml} government payment when it arrives.`}</div><div class="wecr"><span>Balance <b class="${t.bal<0?'neg':''}">${money(t.bal)}</b></span><button class="smb" id="weo">Open</button></div></div>`}
+async function weDlg(){if(!need())return;await weLoad();const {a,b}=hrRange('biweek',weStep),rate=+WE.rate||0,t=weTot();
+  openDlg(`<button class="dlgx" id="dn" aria-label="Close">×</button><h2 style="margin-bottom:4px">ECE Wage Enhancement</h2><p style="margin-bottom:14px">${money(rate)} per hour on top of regular pay · <button class="lnkb" id="wer">Change rate</button></p>
+  <div class="wes"><div><b>${money(t.g)}</b><span>From government</span></div><div><b>${money(t.p)}</b><span>Paid to staff</span></div><div><b class="${t.bal<0?'neg':'pos'}">${money(t.bal)}</b><span>${t.bal<0?'Short':'Balance'}</span></div></div>
+  <div class="hnav"><button id="wp" aria-label="Earlier">‹</button><div><b>${esc(fRange(a,b))}</b><span>Pay period · hours from clock-ins</span></div><button id="wn" aria-label="Later" ${b>=today?'disabled':''}>›</button></div>
+  <div class="hsum" id="wel"><p>Loading…</p></div>
+  <div class="wegh"><b>From the government</b><button class="smb" id="wga">+ Record a payment</button></div>
+  <div class="hsum">${WE.gov.length?[...WE.gov].sort((x,y)=>x.date<y.date?1:-1).map(g=>`<div class="wgr"><span>${esc(fYr(g.date))}${g.note?`<small>${esc(g.note)}</small>`:''}</span><b>${money(+g.amt||0)}</b><button class="wx" data-wgd="${esc(g.id)}" aria-label="Delete payment">×</button></div>`).join(''):'<p>No payments recorded yet.</p>'}</div>`);
+  $('#dn').onclick=closeDlg;$('#wp').onclick=()=>{weStep--;weDlg()};$('#wn').onclick=()=>{if(b<today){weStep++;weDlg()}};
+  $('#wer').onclick=()=>{openDlg(`<h2>Wage enhancement rate</h2><p>Dollars per eligible hour, on top of regular pay. Update it if the government changes the rate.</p><div class="ngrp efld"><div class="nrow"><label for="wrv">Rate</label><input id="wrv" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(String(rate))}"></div></div><div class="acts" style="margin-top:18px"><button class="big yes" id="wrs">Save</button><button class="big no" id="wrc">Cancel</button></div>`);$('#wrc').onclick=weDlg;$('#wrs').onclick=async()=>{WE.rate=Math.max(0,+$('#wrv').value||0);await weSave();weDlg()}};
+  $('#wga').onclick=()=>{openDlg(`<h2>Record a government payment</h2><p>Monthly or a lump sum. Add it when it reaches your account.</p><div class="ngrp efld"><div class="nrow"><label for="wgd">Date</label><input id="wgd" type="date" value="${today}"></div><div class="nrow"><label for="wga2">Amount</label><input id="wga2" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$"></div><div class="nrow stk"><label for="wgn">Note</label><input id="wgn" placeholder="e.g. Monthly payment" autocomplete="off"></div></div><p class="kmsg" id="wgm"></p><div class="acts" style="margin-top:18px"><button class="big yes" id="wgs">Save</button><button class="big no" id="wgc">Cancel</button></div>`);
+    $('#wgc').onclick=weDlg;$('#wgs').onclick=async()=>{const v=+$('#wga2').value,d=$('#wgd').value;if(!d||!(v>0)){$('#wgm').textContent='Please add the date and amount.';return}WE.gov.push({id:'g'+Date.now(),date:d,amt:Math.round(v*100)/100,note:$('#wgn').value.trim()});await weSave();weDlg();banner('Government payment recorded.')}};
+  $$('[data-wgd]').forEach(x=>x.onclick=()=>ask('Delete this payment?','It comes off the balance.','Yes, delete',async()=>{WE.gov=WE.gov.filter(g=>g.id!==x.dataset.wgd);await weSave();weDlg()}));
+  let D;try{D=await hrData(a,b)}catch(e){$('#wel').innerHTML='<p>Couldn\'t load hours. Check the Wi-Fi.</p>';return}
+  const P=WE.paid[b]||{},rows=D.L.map(r=>{const p=staff.find(x=>x.name===r.name),e=weOk(p);return{r,p,e,owe:weOwed(r),pd:p&&P[p.id]}});
+  const due=rows.filter(x=>x.e.ok&&x.owe>0&&!x.pd),tot=rows.reduce((s,x)=>s+(x.pd?+x.pd.amt:x.owe),0),paidT=rows.reduce((s,x)=>s+(x.pd?+x.pd.amt:0),0);
+  $('#wel').innerHTML=rows.map(x=>`<div class="wr"><span><b>${esc(x.r.name)}</b><small>${h2(x.r.min)} h</small></span>${!x.e.ok?`<em class="wna">${esc(x.e.why)}</em>`:x.pd?`<button class="wtag ok" data-wu="${esc(x.p.id)}">✓ Paid ${money(+x.pd.amt)}</button>`:`<em>${money(x.owe)}</em>${x.owe>0?`<button class="wtag bad" data-wm="${esc(x.p.id)}">Not paid</button>`:''}`}</div>`).join('')+`<div class="wr wt"><span><b>Total this pay period</b><small>${money(paidT)} paid</small></span><em>${money(tot)}</em></div>${due.length?`<button class="smb wall" id="wall">Mark all paid (${due.length})</button>`:''}`;
+  const mark=async L=>{WE.paid[b]=WE.paid[b]||{};L.forEach(x=>WE.paid[b][x.p.id]={amt:x.owe,at:today,min:x.r.min});await weSave();weDlg()};
+  $$('[data-wm]').forEach(x=>x.onclick=()=>mark(rows.filter(y=>y.p&&y.p.id===x.dataset.wm)));if($('#wall'))$('#wall').onclick=()=>mark(due);
+  $$('[data-wu]').forEach(x=>x.onclick=()=>{const y=rows.find(z=>z.p&&z.p.id===x.dataset.wu);ask(`Mark ${y.p.name.split(' ')[0]} as not paid?`,`This removes the ${money(+y.pd.amt)} wage enhancement payment for this pay period.`,'Yes, not paid',async()=>{delete WE.paid[b][y.p.id];await weSave();weDlg()})})}
+window.openWE=()=>{weStep=hrRange('biweek',0).a>today?-1:0;weDlg()};
 
 function dayCsv(k0,d0){const {k,d}=k0?{k:k0,d:d0}:recCache;save(`Clarke attendance ${exRoom?'Room '+exRoom+' ':''}${k}.csv`,HEAD+'\n'+csvRows(k,d).join('\n'))}
 async function monthCsv(k0){if(!need())return;const k=k0||recCache.k,m=k.slice(0,7);
@@ -895,15 +925,15 @@ function newShift(done){const T=[];for(let m=360;m<=1140;m+=15)T.push(Math.floor
   $('#dn').onclick=()=>{closeDlg();done(null)};
   $('#nss').onclick=async()=>{const a=$('#ns0').value,b=$('#ns1').value,mm=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};if(mm(b)<=mm(a)){$('#nsm').textContent='End time must be after start time.';return}
     const v=a+'-'+b,list=[...new Set([...(settings.shifts||[]),v])];settings={...settings,shifts:list};if(!SHIFTS.includes(v))await db.doc('settings/main').set(settings);closeDlg();done(v)};}
-function renderStaffAdmin(){const mL=new Date(shMonth+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});$('#staffAdmin').innerHTML=credBox()+`<div class="shbar"><button id="shp" aria-label="Previous month">‹</button><div><b>Shifts for ${mL}</b></div><button id="shn" aria-label="Next month">›</button></div>`+SLOTS.map(sl=>{const l=staff.filter(x=>(+x.room||0)===sl.id).sort((x,y)=>shS(shiftFor(x,shMonth+'-01'))-shS(shiftFor(y,shMonth+'-01'))||x.name.localeCompare(y.name));if(!l.length&&sl.id===0)return '';
+function renderStaffAdmin(){const mL=new Date(shMonth+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});$('#staffAdmin').innerHTML=weCard()+credBox()+`<div class="shbar"><button id="shp" aria-label="Previous month">‹</button><div><b>Shifts for ${mL}</b></div><button id="shn" aria-label="Next month">›</button></div>`+SLOTS.map(sl=>{const l=staff.filter(x=>(+x.room||0)===sl.id).sort((x,y)=>shS(shiftFor(x,shMonth+'-01'))-shS(shiftFor(y,shMonth+'-01'))||x.name.localeCompare(y.name));if(!l.length&&sl.id===0)return '';
   const rm=ROOMS.find(x=>x.id===sl.id);return `<div class="ghead cnth"><span class="bic" aria-hidden="true"></span>${sl.id===0?'Flex':(sl.id===3?'Preschool':'Infant &amp; Toddler')+' · Room '+sl.id}<span class="meta">${l.length}${rm?' / '+rm.edu:''}</span></div><div class="grp">`+
   (l.length?l.map(s=>`<div class="gr mrow mwrap"><span class="nm">${esc(s.name)}${s.role?`<span class="rl rlb">${esc(s.role)}</span>`:''}${credTags(s)}</span><button class="edb" data-es="${esc(s.id)}">Edit</button><select data-ssh="${esc(s.id)}" aria-label="Shift">${shOpts(shiftFor(s,shMonth+'-01'))}</select></div>`).join(''):'<div class="empty2">No educators yet.</div>')+'</div>'}).join('');
   const setSh=(id,v)=>{const p=staff.find(y=>y.id===id);return db.doc('staff/'+id).update({shifts:{...(p.shifts||{}),[shMonth]:v}})};
   $$('[data-ssh]').forEach(x=>x.onchange=()=>{if(!need())return;const id=x.dataset.ssh;if(x.value==='__new')newShift(v=>{if(v)setSh(id,v).then(renderStaffAdmin);else renderStaffAdmin()});else setSh(id,x.value)});
   const mv=n=>{const[y,m]=shMonth.split('-').map(Number),d=new Date(y,m-1+n,1);shMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderStaffAdmin()};$('#shp').onclick=()=>mv(-1);$('#shn').onclick=()=>mv(1);
-  $$('[data-es]').forEach(b=>b.onclick=()=>editStaff(b.dataset.es));}
+  $$('[data-es]').forEach(b=>b.onclick=()=>editStaff(b.dataset.es));if($('#weo'))$('#weo').onclick=()=>window.openWE();}
 function editStaff(id){if(!need())return;const p=staff.find(x=>x.id===id);if(!p)return;const first=p.name.split(' ')[0];const roles=[...new Set(['ECE-IT','ECE','ECE Assistant',p.role].filter(Boolean))];
-  openDlg(`<h2 style="margin-bottom:4px">${esc(p.name)}</h2><p style="margin-bottom:6px">${p.temp?`Starter code ${esc(p.pin)}`:'Own code set'}</p><div class="ngrp efld"><div class="nrow"><label for="esn">Full name</label><input id="esn" value="${esc(p.name)}" autocomplete="off"></div><div class="nrow"><label for="esr">Role</label><select id="esr">${roles.map(r=>`<option ${r===p.role?'selected':''}>${esc(r)}</option>`).join('')}</select></div><div class="nrow stk"><label for="esm">Room</label><select id="esm">${SLOTS.map(o=>`<option value="${o.id}" ${o.id===(+p.room||0)?'selected':''}>${esc(roomOpt(o.id))}</option>`).join('')}</select></div><div class="nrow"><label for="esw">Hourly rate</label><input id="esw" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$ per hour" value="${p.rate?esc(String(p.rate)):''}"></div><div class="nrow"><label>Code</label><button class="rstb" id="esc">Reset code</button></div></div><div class="esec">Documents</div><div class="ngrp efld dcg" style="margin-top:0" id="esd"></div><p class="nhint2" style="margin-top:8px">A warning shows 6 months before a document expires.</p><p class="kmsg" id="esmm"></p><div class="acts" style="margin-top:18px"><button class="big yes" id="ess">Save</button><button class="big no" id="dn">Cancel</button></div><button class="rmx" id="esx">Remove ${esc(first)}</button>`);
+  openDlg(`<h2 style="margin-bottom:4px">${esc(p.name)}</h2><p style="margin-bottom:6px">${p.temp?`Starter code ${esc(p.pin)}`:'Own code set'}</p><div class="ngrp efld"><div class="nrow"><label for="esn">Full name</label><input id="esn" value="${esc(p.name)}" autocomplete="off"></div><div class="nrow"><label for="esr">Role</label><select id="esr">${roles.map(r=>`<option ${r===p.role?'selected':''}>${esc(r)}</option>`).join('')}</select></div><div class="nrow stk"><label for="esm">Room</label><select id="esm">${SLOTS.map(o=>`<option value="${o.id}" ${o.id===(+p.room||0)?'selected':''}>${esc(roomOpt(o.id))}</option>`).join('')}</select></div><div class="nrow"><label for="esw">Hourly rate</label><input id="esw" type="number" inputmode="decimal" step="0.01" min="0" placeholder="$ per hour" value="${p.rate?esc(String(p.rate)):''}"></div><div class="nrow stk"><label for="esv">Wage enhancement</label><select id="esv"><option value="1" ${p.we!==false?'selected':''}>Eligible (needs a valid ECE certificate)</option><option value="0" ${p.we===false?'selected':''}>Not eligible</option></select></div><div class="nrow"><label>Code</label><button class="rstb" id="esc">Reset code</button></div></div><div class="esec">Documents</div><div class="ngrp efld dcg" style="margin-top:0" id="esd"></div><p class="nhint2" style="margin-top:8px">A warning shows 6 months before a document expires.</p><p class="kmsg" id="esmm"></p><div class="acts" style="margin-top:18px"><button class="big yes" id="ess">Save</button><button class="big no" id="dn">Cancel</button></div><button class="rmx" id="esx">Remove ${esc(first)}</button>`);
   $('#dn').onclick=closeDlg;const cz=JSON.parse(JSON.stringify(p.creds||{}));let cch=false;
   const drawC=()=>{$('#esd').innerHTML=SDOCS.map(([d,l])=>{const x=cz[d],st=hasFile(x)?expState(x.exp):'';return docRow(d,l,x,{exp:st==='exp'?`<span class="crt exp">Expired ${esc(fYr(x.exp))}</span>`:st==='soon'?`<span class="crt soon">Expires ${esc(fYr(x.exp))}</span>`:'',extra:`<div class="dce"><label for="cx_${d}">Expires</label><input type="date" id="cx_${d}" data-cx="${d}" value="${esc((x&&x.exp)||'')}"></div>`})}).join('');
     $$('#esd [data-dv]').forEach(b=>b.onclick=()=>openFile(cz[b.dataset.dv]));$$('#esd [data-da]').forEach(b=>b.onclick=()=>pickFile(f=>{const d=b.dataset.da;cz[d]={...f,exp:(cz[d]&&cz[d].exp)||''};cch=true;drawC()}));
@@ -911,7 +941,7 @@ function editStaff(id){if(!need())return;const p=staff.find(x=>x.id===id);if(!p)
   $('#esc').onclick=()=>ask(`Reset ${p.name}'s code?`,'They get a new starter code and create their own code next time they clock in.','Yes, reset',async()=>{const c=starter();await db.doc('staff/'+p.id).update({pin:c,temp:true});closeDlg();banner(`New starter code for ${first}: ${c}`)});
   $('#esx').onclick=()=>askRed(`Remove ${p.name}?`,'They will no longer be able to clock in. Their past hours are kept.','Yes, remove',async()=>{await db.doc('staff/'+p.id).update({active:false,pin:'',temp:false});closeDlg()});
   $('#ess').onclick=async()=>{const n=$('#esn').value.trim(),r=$('#esr').value,to=+$('#esm').value;if(!n){$('#esmm').textContent='Please enter a name.';return}
-    const w=Math.max(0,+$('#esw').value||0);$('#ess').disabled=true;if(n!==p.name||r!==p.role||w!==(+p.rate||0))await db.doc('staff/'+p.id).update({name:n,role:r,rate:w});if(cch)await db.doc('staff/'+p.id).update({creds:cz});
+    const w=Math.max(0,+$('#esw').value||0);$('#ess').disabled=true;if(n!==p.name||r!==p.role||w!==(+p.rate||0))await db.doc('staff/'+p.id).update({name:n,role:r,rate:w});if(cch)await db.doc('staff/'+p.id).update({creds:cz});const wv=$('#esv').value==='1';if(wv!==(p.we!==false))await db.doc('staff/'+p.id).update({we:wv});
     if(to!==(+p.room||0))ask(`Move ${n}?`,`Are you sure you want to move ${n.split(' ')[0]} to ${roomFull(to)}?`,'Yes, move',async()=>{await db.doc('staff/'+p.id).update({room:to});closeDlg();banner(`${n.split(' ')[0]} moved to ${roomFull(to)}.`)});else{closeDlg();banner(`${n} saved.`)}};}
 const fillSsh=v=>{$('#ssh').innerHTML=shOpts(v||$('#ssh').value||SHIFTS[0])};fillSsh(SHIFTS[0]);
 $('#ssh').onchange=()=>{if($('#ssh').value==='__new')newShift(v=>fillSsh(v||SHIFTS[0]))};
@@ -1109,6 +1139,27 @@ body.inapp .view{padding-bottom:0!important;margin-bottom:0!important;flex:none!
 .dlg .nhint2{font-size:17px!important}
 .crbox .musub{font-size:16px}.crbox .mr b{font-size:20px}.crbox .mufoot{font-size:16px}
 .efld .nrow label{font-size:19px!important}.efld .nrow input,.efld .nrow select,.spseg button{font-size:18px!important}.dlg .bdl{font-size:18px}
+</style>
+<style id="we14">
+.hexr{gap:10px;flex-wrap:wrap}
+#hsum .hr{grid-template-columns:1fr auto 84px 84px}#hsum .hr i{font-style:normal;text-align:right;color:#4f7a2a;font-weight:600}
+#hsum .hr.hh{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft)}#hsum .hr.hh b,#hsum .hr.hh em,#hsum .hr.hh i{color:var(--soft);font-weight:700}
+.wec .wecr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0 10px;font-size:18px;color:var(--n)}.wec .wecr b{font-size:22px;color:#4f7a2a}.wec .wecr b.neg{color:#c0392b}
+.lnkb{font:inherit;font-weight:700;color:var(--n);background:none;border:0;padding:0;cursor:pointer}
+.wes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wes div{border:2px solid var(--n);border-radius:16px;padding:10px 8px;text-align:center}.wes b{display:block;font-size:19px;color:var(--n)}.wes b.pos{color:#4f7a2a}.wes b.neg{color:#c0392b}.wes span{font-size:13px;color:var(--soft)}
+.wr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #dfe3ea;font-size:16px;color:var(--n)}.wr:first-child{border-top:0}
+.wr span{flex:1;min-width:0}.wr span b{display:block}.wr small,.wgr small{display:block;font-size:13px;color:var(--soft)}
+.wr em{font-style:normal;font-weight:700}.wr .wna{color:var(--soft);font-weight:500;font-size:14px}
+.wtag{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:6px 12px;border:2px solid var(--n);background:#fff;cursor:pointer;white-space:nowrap}.wtag.ok{color:#4f7a2a}.wtag.bad{color:#c0392b}
+.wr.wt{border-top:2px solid #cfd5e1;margin-top:4px}
+.wall{width:100%;margin:8px 0 6px}
+.wegh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}.wegh b{font-size:17px;color:var(--n)}
+.wgr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #dfe3ea;color:var(--n)}.wgr:first-child{border-top:0}.wgr span{flex:1}.wgr b{font-size:16px}
+.wx{width:32px;height:32px;border-radius:50%;border:0;background:#eef0f5;color:var(--n);font-size:18px;cursor:pointer}
+.wec .wecr .smb{width:auto;flex:none;padding:10px 28px}.wegh b{white-space:nowrap}
+.dlg h2+p .lnkb{white-space:nowrap}
+@media (max-width:520px){.wes span{font-size:11px}.wes div{padding:8px 4px}.wes b{font-size:15px!important}#dlg h2{padding:0 34px;font-size:24px}
+#hsum .hr{grid-template-columns:1fr auto 70px 70px;font-size:14px}.wes b{font-size:16px}}
 </style>
 </body>
 </html>
