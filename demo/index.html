@@ -819,8 +819,8 @@ window.openHours=()=>{hrMode='biweek';hrStep=0;hoursDlg()};
 let WE={rate:6,gov:[],paid:{}},weStep=0;
 function weOk(p){if(!p)return{ok:false,why:'Not on staff'};if(p.we===false)return{ok:false,why:'Not eligible'};const c=(p.creds||{}).cert;if(!hasFile(c))return{ok:false,why:'No ECE certificate'};if(expState(c.exp)==='exp')return{ok:false,why:'Certificate expired'};return{ok:true}}
 const weOwed=r=>weOk(staff.find(x=>x.name===r.name)).ok?Math.round(r.min/60*(+WE.rate||0)*100)/100:0;
-async function weLoad(){try{const d=await db.doc('we/main').get();if(d.exists)WE=d.data()}catch(e){}WE.gov=WE.gov||[];WE.paid=WE.paid||{};if(WE.rate==null)WE.rate=6;return WE}
-const weSave=()=>db.doc('we/main').set(JSON.parse(JSON.stringify(WE)));
+async function weLoad(){try{const d=await db.doc('we/main').get();if(d.exists)WE=d.data()}catch(e){}try{const L=JSON.parse(localStorage.getItem('clarke-we-demo')||'null');if(L)WE=L}catch(e){}WE.gov=WE.gov||[];WE.paid=WE.paid||{};if(WE.rate==null)WE.rate=6;return WE}
+const weSave=()=>{try{localStorage.setItem('clarke-we-demo',JSON.stringify(WE))}catch(e){}return db.doc('we/main').set(JSON.parse(JSON.stringify(WE)))};
 function weTot(){const g=WE.gov.reduce((s,x)=>s+(+x.amt||0),0),p=Object.values(WE.paid).reduce((s,o)=>s+Object.values(o||{}).reduce((t,x)=>t+(+x.amt||0),0),0);return{g,p,bal:Math.round((g-p)*100)/100}}
 function weCard(){const t=weTot(),m=today.slice(0,7),got=WE.gov.filter(x=>x.date.startsWith(m)),ml=new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
   return `<div class="mu wec"><div class="lb">ECE Wage Enhancement</div><div class="musub">${got.length?`${ml} payment received: ${money(got.reduce((s,x)=>s+(+x.amt||0),0))}`:`New month: record the ${ml} government payment when it arrives.`}</div><div class="wecr"><span>Balance <b class="${t.bal<0?'neg':''}">${money(t.bal)}</b></span><button class="smb" id="weo">Open</button></div></div>`}
