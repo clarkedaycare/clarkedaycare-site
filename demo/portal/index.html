@@ -228,7 +228,7 @@ S.done=S.done||{};if(S.feeV!==2){S.fam.forEach((f,i)=>{f.band=f.room===3?'pk':(f
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn\'t save. The attachment may be too big.')}};save();
 let me=null;try{me=JSON.parse(sessionStorage.getItem('clarke-portal-me')||'null')}catch(e){}
 const setMe=m=>{me=m;try{m?sessionStorage.setItem('clarke-portal-me',JSON.stringify(m)):sessionStorage.removeItem('clarke-portal-me')}catch(e){}};
-let tab='home',atab='pay',view=null,payM=ym,calM=ym,payFilter='all';
+let tab='home',atab='fam',view=null,payM=ym,calM=ym,payFilter='all';
 
 /* ---------- helpers ---------- */
 function openDlg(h){$('#dlg').innerHTML=h;$('#ov').hidden=false;const x=$('#dlg .x');if(x)x.onclick=closeDlg}
@@ -306,7 +306,7 @@ const dTile=(d,i)=>`<div class="dt ${DCOL[i%4]}"><small>${esc(new Date(d+'T12:00
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m. · <a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
 function render(){const r=$('#root');if(!me)return renderSignIn(r);if(me.role==='admin')return renderAdmin(r);renderParent(r)}
-function hdr(items,cur,attr){return `<header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a><nav aria-label="Portal">${items.map(([k,t])=>`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="btn sm" id="so">Sign out</button></header>`}
+function hdr(items,cur,attr){return `<header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a><nav aria-label="Portal">${items.map(([k,t])=>k==='|'?'<span class="ngap" aria-hidden="true"></span>':`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="btn sm" id="so">Sign out</button></header>`}
 function wireTop(){$('#so').onclick=()=>{setMe(null);closeDlg();render();window.scrollTo(0,0)}}
 function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   r.innerHTML=`<div class="k"><header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a></header>
@@ -318,7 +318,7 @@ function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   $('#sf').onsubmit=e=>{e.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;
     if(!em||!pw){$('#er').textContent='Please enter your email and password.';return}
     const bad=()=>{$('#er').textContent='That email and password don\'t match.'};
-    if(em===ADMIN){if(pw!==PW)return bad();setMe({role:'admin'});atab='pay';window.scrollTo(0,0);return render()}
+    if(em===ADMIN){if(pw!==PW)return bad();setMe({role:'admin'});atab='fam';window.scrollTo(0,0);return render()}
     const f=live().find(x=>x.email===em||x.email2===em);if(!f||pw!==(f.pw||PW))return bad();
     f.signedIn=true;save();setMe({role:'parent',fam:f.id,who:em===f.email2?f.parent2:f.parent});tab='home';view=null;window.scrollTo(0,0);render()}}
 
@@ -386,7 +386,7 @@ function absDlg(f){let fr=today;while(WK(fr))fr=addD(fr,1);
 /* ---------- admin ---------- */
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';
   if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else body=aAbs();
-  r.innerHTML=`<div class="k">${hdr([['pay','Payments'],['fam','Families'],['staff','Staff'],['fin','Finances'],['news','Newsletters'],['cal','Calendar'],['abs','Absences']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
+  r.innerHTML=`<div class="k">${hdr([['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
   wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{atab=b.dataset.at;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});
@@ -465,7 +465,7 @@ function aStaff(){finInit();const W=S.weSet;
     <div class="mbar big"><button data-sm="-1" aria-label="Previous month" ${stM<=monAdd(ym,-5)?'disabled':''}>‹</button><b>${esc(fMon(stM))}</b><button data-sm="1" aria-label="Next month" ${stM>=ym?'disabled':''}>›</button></div>
     <div class="stats sb"><div class="st n"><b>${esc(c0(M.we))}</b><span>Paid to educators ($6/hr)</span></div><div class="st n"><b>${esc(c0(M.stat))}</b><span>Your employer costs on it</span></div><div class="st n"><b>${esc(c0(M.claim))}</b><span>Total to claim</span></div></div>
     <p class="note sm2">Educators get $6 an hour. The rest covers your CPP, EI, WorkSafeBC and vacation pay on that $6.${stM===ym?(()=>{let d=0;for(let x=today;x<=mEnd(stM);x=addD(x,1))if(wkday(x)&&!holName(x))d++;const add=STAFF.filter(p=>p.ok).length*d*8*W.rate;return ` <b>So far: ${esc(c0(M.we))} · Full month estimate: about ${esc(c0(M.we+add))}</b>`})():''}</p>
-    <div class="clm"><div><span>Government claim for ${esc(fMon(stM))}</span>${status}</div>${c.claimAt?`<div class="clr"><span>Claimed ${esc(c$(c.claimAmt||0))}</span><span>Received ${esc(c$(c.recvAmt||0))}</span><span>Outstanding <b class="${(c.claimAmt||0)-(c.recvAmt||0)>0?'neg':''}">${esc(c$((c.claimAmt||0)-(c.recvAmt||0)))}</b></span></div>`:''}</div>
+    <div class="clm"><div><span class="ct">Government claim for ${esc(fMon(stM))}</span>${status}</div>${c.claimAt?`<div class="clr"><span>Claimed ${esc(c$(c.claimAmt||0))}</span><span>Received ${esc(c$(c.recvAmt||0))}</span><span>Outstanding <b class="${(c.claimAmt||0)-(c.recvAmt||0)>0?'neg':''}">${esc(c$((c.claimAmt||0)-(c.recvAmt||0)))}</b></span></div>`:''}</div>
     ${stM===ym?'<p class="note sm2">This month so far, up to yesterday.</p>':''}
     <div class="soft tbl t4"><div class="th"><span>Educator</span><span>Hours</span><span>Eligible</span><span>Wage enh.</span></div>${M.R.map(row).join('')}</div>
     <p class="note">${esc(c$(W.rate))} per eligible hour, up to ${W.cap} hours per educator each month. Eligible hours include overtime and paid sick days${W.payStat?' and stat holidays':''}. Statutory benefits are set at ${W.stat}% of the wage enhancement. <button class="lnkb" id="wset">Change</button></p>
@@ -534,7 +534,7 @@ function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub,act)=>`<div cla
   <div class="soft fin">
   <h3>Revenue</h3>${ln('Parent fees received',esc(c$(F.fees)))}${ln('CCFRI fee reduction',esc(c$(F.red)),'',`From the province · ${F.nIT} infant/toddler × $900, ${F.nPK} preschool × $545`)}${ln('CCOF base funding',esc(c$(F.ccof)),'',`${F.nIT} × $12/day + ${F.nPK} × $6/day, 20-day month`)}${ln('CCFRI provider payment',esc(c$(F.prov)),'',`${F.nIT} × $96 + ${F.nPK} × $52.60`)}${ln('Other government funding',esc(c$(F.oth)),'','Grants or one-time funding','<button class="lnkb" id="opfe">Edit</button>')}${ln('Total childcare revenue',esc(c$(F.rev)),'t')}
   <h3>Payroll</h3>${ln(W.payStat?'Base, stat and sick pay':'Base and sick pay',esc(c$(F.M.base)))}${ln('ECE wage enhancement paid',esc(c$(F.M.we)))}${ln('Vacation pay',esc(c$(F.M.vac)),'','Paid on cheques or saved up')}${ln('Total gross payroll',esc(c$(F.gross)),'t')}${ln('Employer payroll contributions',esc(c$(F.contrib)),'',`${W.contrib}% of gross payroll`,'<button class="lnkb" id="ctre">Change</button>')}${ln('Government wage enhancement reimbursement','− '+esc(c$(F.reimb)),'cr','Wage enhancement plus statutory benefits for this month')}${ln('Net employer payroll cost',esc(c$(F.netPay)),'t')}
-  <h3>Operating expenses</h3>${F.ex.map(x=>ln(esc(x.name),esc(c$(+x.amt||0)),'',x.m?'This month only':'Every month',`<button class="lnkb" data-xe="${esc(x.id)}">Edit</button>`)).join('')}<button class="lnkb addx" id="xadd">+ Add an expense</button>${ln('Total operating expenses',esc(c$(F.exT)),'t')}
+  <h3>Operating expenses</h3>${F.ex.map(x=>ln(esc(x.name),esc(c$(+x.amt||0)),'',x.m?'This month only':'',`<button class="lnkb" data-xe="${esc(x.id)}">Edit</button>`)).join('')}<button class="lnkb addx" id="xadd">+ Add an expense</button>${ln('Total operating expenses',esc(c$(F.exT)),'t')}
   ${ln('Left over (net operating profit)',esc(c$(F.profit)),'big '+(F.profit<0?'neg':'pos'),'Revenue − net payroll cost − operating expenses')}
   </div>
   <div class="fvp"><div><span>Outstanding government funding</span><b class="${outstanding()>0?'neg':''}">${esc(c$(outstanding()))}</b></div><div><span>Reimbursement for ${esc(fMon(finM))}</span><b>${esc(c$(F.reimb))}</b></div><div><span>Wage enhancement</span><b>Not counted as profit</b></div></div>
@@ -656,6 +656,15 @@ function aAbs(){const L=S.abs.filter(a=>a.days[a.days.length-1]>=today).sort((a,
 render();
 window.addEventListener('storage',e=>{if(e.key===KEY){try{S=JSON.parse(e.newValue)||S}catch(x){}render()}});
 })();
+
+/* 48: title case for tabs and section titles */
+const TCS=new Set(['a','an','and','the','for','to','of','in','on','at','by','or','with','per','vs']);
+function tcStr(t){let first=true;return t.replace(/[A-Za-z][A-Za-z']*/g,(w,i)=>{const lo=w.toLowerCase();const r=(!first&&TCS.has(lo))?w:(w[0].toUpperCase()+w.slice(1));first=false;return r})}
+function tcEl(el){const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n,first=true;while((n=tw.nextNode())){const v=n.nodeValue;if(!v.trim())continue;let out=tcStr(v);if(!first){out=out.replace(/^(\s*)([A-Za-z]+)/,(m,sp,w)=>TCS.has(w.toLowerCase())?sp+w.toLowerCase():m)}else first=false;if(out!==v)n.nodeValue=out}}
+const TC_SEL='.hdr nav button,.segw button,.tit h2,.pc>h3,.cstrip h3,.fin h3,.rhead h3,.clm .ct';
+function tcAll(){document.querySelectorAll(TC_SEL).forEach(e=>{if(!e.closest('dialog,.dlg'))tcEl(e)})}
+new MutationObserver(()=>tcAll()).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',tcAll);
 </script>
 <style id="straight">
 /* 2: everything straight */
@@ -1011,6 +1020,35 @@ button.tr{cursor:default}
 .toe{font-size:16px!important;color:var(--n)!important;padding:2px 0!important}
 .edm{display:grid;gap:10px}.edm button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;background:#fff;border:1.5px solid var(--n);border-radius:16px;padding:14px 18px;cursor:pointer;color:var(--n)}
 .edm b{font-size:17px}.edm span{font-size:15px;color:var(--soft)}
+</style>
+<style id="u27">
+/* 45: white rows, thin lines */
+.tbl .tr:nth-child(odd),.tbl .tr{background:#fff}
+.tbl .tr+.tr{border-top:1px solid #e3e7ef}
+.tbl .tr.tot{border-top:2px solid var(--n)!important}
+/* 46: totals bold navy like gross; gross highlighter */
+.tbl .tr.tot>span:not(.tn){font-size:18px;font-weight:700;color:var(--n)}
+.tbl .tr.tot .tg{font-size:20px}
+@media (min-width:761px){
+.tbl.t6 .th>span:last-child,.tbl.t6 .tr>.tg{background:#eef5e6;margin:-13px -7px;padding:13px 7px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-end}
+.tbl.t6 .th>span:last-child{margin:-14px -7px -12px;padding:14px 7px 12px}
+}
+@media (max-width:760px){.tbl.t6 .tr>.tg{background:linear-gradient(transparent 45%,#dcebc9 45%,#dcebc9 92%,transparent 92%);padding:0 4px}}
+/* 47: readable small lines */
+.tbl .tr small,.tbl .tn small,.tbl .tr.tot .tn small{font-size:15px!important;color:#55607a}
+.tbl .tn small{font-size:15px!important}
+/* 50: tab groups */
+.hdr nav .ngap{display:block;width:1.5px;align-self:stretch;margin:4px 6px;background:transparent}
+/* 51: sign out pill top right */
+.hdr{position:relative;padding-top:44px}
+#so{position:absolute;top:12px;right:32px;border:1.5px solid var(--n)!important;border-radius:999px!important;padding:5px 16px!important;font-size:15px!important;color:var(--n)!important;background:#fff!important}
+@media (max-width:760px){.hdr{padding-top:12px}#so{position:static;margin-left:auto}.hdr nav .ngap{width:10px;margin:0}}
+/* 52: visible dropdowns */
+.roomsel,.ysel,.ppsel{border:2px solid var(--n)!important;border-radius:12px!important;background-color:#fff!important;padding:9px 42px 9px 14px!important;width:auto!important;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102a5c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important}
+.roomsel,.ysel{font-size:17px!important;min-height:46px}
+.ppsel{font-size:20px!important;text-align:left;text-align-last:left}
+.fgrp{align-items:flex-start}
+@media (max-width:760px){.roomsel{width:100%!important}.ppsel{font-size:16px!important}}
 </style>
 </body>
 </html>
