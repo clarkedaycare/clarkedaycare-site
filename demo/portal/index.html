@@ -261,6 +261,16 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 .spm{display:flex;flex-direction:column;gap:10px}.smr b{display:block;font-size:17px;color:var(--n)}.smr span{display:block;font-size:15px;color:var(--soft);line-height:1.4}
 .tours .t span{display:block}
 .efil .segw button{font-size:17px!important}
+.sph{border-bottom:1.5px solid var(--line);padding-bottom:10px;margin-bottom:4px}.sph h4{margin:0;font-size:22px;font-weight:800;color:var(--n)}
+.smr{padding:6px 0;border-bottom:1.5px dashed var(--line)}.smr:last-child{border-bottom:0}.smt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.smt b{font-size:17.5px;color:var(--n)}
+.scn em{font-style:normal;font-weight:800;font-size:17px;margin-left:8px}.sred{color:var(--red)}.sgry{color:#8a93a6!important;font-size:15px!important}
+.smr .why{display:block;font-size:15px;color:var(--soft);line-height:1.4;margin-top:2px}
+.ec{display:flex;flex-direction:column;gap:1px;padding:6px 0}.ec span{font-weight:700!important;color:#8a93a6!important;font-size:13px!important;margin:0!important}
+.ecms .cslot{border-top:1.5px dashed var(--line);margin-top:4px;padding-top:6px}
+.wadd{width:34px;height:34px;border-radius:50%;border:2px solid var(--gd);background:#fff;color:var(--gd);font-size:22px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:10px}.wadd:hover{background:#f1f6ea}
+.rhead h3+.wadd{margin-right:auto}
+.eck{display:flex;flex-wrap:wrap;gap:8px 22px;background:#f7f9fc;border-radius:16px;padding:12px 16px;margin:4px 0 16px}.eck label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--n);cursor:pointer}.eck input{width:20px;height:20px;accent-color:#5b8f2a}
+.ehd{color:var(--soft);font-weight:600;margin-top:-4px!important}
 </style>
 </head>
 <body>
@@ -793,29 +803,32 @@ const fmtDay=d=>d.slice(8)==='01'?'':' ('+new Date(d+'T12:00').toLocaleDateStrin
 const nameList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function byMonth(list){const M={};list.forEach(x=>{const k=x.date.slice(0,7);(M[k]=M[k]||[]).push(x)});return Object.keys(M).sort().map(k=>({k,items:M[k]}))}
 function spotCard(g){const P=spotPlan(),rooms=g==='pk'?[3]:[1,2],n=rooms.reduce((x,r)=>x+roomN(r),0),cap=rooms.reduce((x,r)=>x+CAP[r],0),of=S.enr.filter(e=>e.stage==='offer'&&rooms.includes(e.offer.room)).length,open=Math.max(0,cap-n-of),nx=waitL(g)[0];let rows,first;
-  if(g==='it'){const G=byMonth(P.it);first=P.it[0];rows=G.map(({k,items})=>{const up=items.filter(x=>x.kind==='up'),lf=items.filter(x=>x.kind==='left'),why=[];
+  const pl=(c,w)=>c+' '+w+(c>1?'s':'');
+  if(g==='it'){first=P.it[0];rows=byMonth(P.it).map(({k,items})=>{const up=items.filter(x=>x.kind==='up'),lf=items.filter(x=>x.kind==='left'),why=[];
       if(up.length)why.push(up.length===1?`${up[0].who} moves up to Preschool${fmtDay(up[0].date)}`:`${nameList(up.map(x=>x.who))} move up to Preschool`);
       if(lf.length)why.push(lf.length===1?`${lf[0].who} leaves${fmtDay(lf[0].date)}`:`${nameList(lf.map(x=>x.who))} leave`);
-      return {k,c:items.length,why:why.join('. ')}})}
-  else{const free=P.pk.filter(r=>!r.used&&r.kind!=='now'),G=byMonth(free);first=free[0];rows=G.map(({k,items})=>{const why=[];const kk=P.pk.filter(r=>r.kind==='k'&&r.date.slice(0,7)===k),ku=kk.filter(r=>r.used).length;
-      if(kk.length)why.push(`${kk.length} leave for kindergarten${ku?`. ${ku} of those spots go to children moving up`:''}`);
-      items.filter(x=>x.kind==='left').forEach(x=>why.push(`${x.who} leaves${fmtDay(x.date)}`));return {k,c:items.length,why:why.join('. ')}})}
+      return {k,free:items.length,taken:0,why:why.join('. ')}})}
+  else{const R=P.pk.filter(r=>r.kind!=='now');first=R.find(r=>!r.used);rows=byMonth(R).map(({k,items})=>{const why=[],kk=items.filter(r=>r.kind==='k'),lf=items.filter(r=>r.kind==='left'),used=items.filter(r=>r.used);
+      if(kk.length)why.push(`${kk.length} leave${kk.length>1?'':'s'} for kindergarten`);lf.forEach(x=>why.push(`${x.who} leaves${fmtDay(x.date)}`));
+      let w=why.join('. ');if(used.length)w+=` · ${used.length===items.length?(items.length>1?'all go':'goes'):used.length+' go'} to ${used.length>1?'children':nameList(used.map(x=>x.used))} moving up${used.length>1?' ('+nameList(used.map(x=>x.used))+')':''}`;
+      return {k,free:items.length-used.length,taken:used.length,why:w}})}
   const room=first&&first.room?first.room:rooms[0],st=first?(first.date.slice(8)==='01'?first.date:nextM(first.date.slice(0,7)+'-01')):'';
-  return `<div class="spc"><div class="sph"><b>${g==='pk'?'Preschool':'Infant & Toddler'}</b><span class="tx ${open?'ok':'mut'}">${open?`${open} open now (${n}/${cap})`:`Full (${n}/${cap})`}</span></div>
-  <div class="spm">${rows.map(r=>`<div class="smr"><b>${esc(mLab(r.k+'-01'))} · ${r.c} spot${r.c>1?'s':''}</b><span>${esc(r.why)}</span></div>`).join('')||`<div class="smr"><b>${g==='pk'?'No spots for new families in the next 12 months':'No spots opening in the next 12 months'}</b></div>`}${(()=>{if(g!=='pk')return '';const u=P.pk.filter(r=>r.used&&r.kind!=='now').length;return u&&!rows.length?`<div class="smr"><span>${u} Preschool spot${u>1?'s':''} open up this year, but ${u>1?'all go':'it goes'} to children moving up from Infant & Toddler.</span></div>`:''})()}</div>
-  <div class="spn">${nx?`<span>Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''}</span><button class="btn sm fill" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${st}">Offer</button>`:'<span class="mut">No one on the waitlist</span>'}</div></div>`}
+  return `<div class="spc"><div class="sph"><h4>${g==='pk'?'Preschool':'Infant & Toddler'}</h4><span class="tx ${open?'ok':'mut'}">${open?`${open} open now (${n}/${cap})`:`Full (${n}/${cap})`}</span></div>
+  <div class="spm">${rows.map(r=>`<div class="smr"><div class="smt"><b>${esc(mLab(r.k+'-01'))}</b><span class="scn">${r.free?`<em class="sred">${pl(r.free,'spot')}</em>`:''}${r.taken?`<em class="sgry">${r.free?'+ ':''}${pl(r.taken,'spot')} taken</em>`:''}</span></div><span class="why">${esc(r.why)}</span></div>`).join('')||`<div class="smr"><span class="why">No spots opening in the next 12 months</span></div>`}</div>
+  <div class="spn">${nx?`<span>Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''} · Preferred start: ${esc(nx.start?sLab(nx.start):'not sure')}</span><button class="btn sm fill" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${st}">Offer</button>`:'<span class="mut">No one on the waitlist</span>'}</div></div>`}
 function eRight(e){const s=e.stage;
   if(s==='wait')return `<span class="tx">Preferred start: ${e.start?esc(sLab(e.start)):'not sure'}</span>`;
   if(s==='inq'){if(e.toured)return `<span class="tx ok">Toured${e.tour&&e.tour.date?' '+esc(sLab(e.tour.date)):''}</span>`;if(e.tour&&e.tour.date)return `<span class="tx ${e.tour.date<today?'bad':''}">Tour ${esc(sLab(e.tour.date))}, ${esc(tm12(e.tour.time))}</span>`;return '<span class="tx mut">No tour yet</span>'}
   if(s==='offer'){const d=e.offer.deadline;return d<today?`<span class="tx bad">No answer · was due ${esc(sLab(d))}</span>`:`<span class="tx ${addD(today,2)>=d?'bad':''}">Answer by ${esc(sLab(d))}</span>`}
   return `<span class="tx ok">${esc(ROOMFULL(e.enrRoom))}</span>`}
-const eSub=e=>`${esc(GRPL[grpOf(e)])} · ${esc(ageTxt(ageM(e.bday)))}${e.start&&!['wait','enr'].includes(e.stage)?' · prefers '+esc(sLab(e.start)):''}${e.sib?' · sibling':''}`;
-const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}${e.prio?' <i class="ptag">Priority</i>':''}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small></span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
-  <div class="ecms">${cm.slice(0,2).map(c=>`<p class="ec"><span>${esc(sLabS(c.d))}</span>${esc(c.t)}</p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}<span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
+const mShort=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'});const ageAt=e=>e.bday?(e.start&&e.start>today&&!['enr'].includes(e.stage)?ageTxt(ageM(e.bday,e.start))+' in '+mShort(e.start):ageTxt(ageM(e.bday))):'';
+const eSub=e=>`${esc(GRPL[grpOf(e)])}${e.bday?' · '+esc(ageAt(e)):''}${e.start&&!['wait','enr'].includes(e.stage)?' · prefers '+esc(sLab(e.start)):''}${e.sib?' · sibling':''}`;
+const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small></span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
+  <div class="ecms">${cm.slice(0,2).map(c=>`<p class="ec"><span>${esc(sLab(c.d))}</span>${esc(c.t)}</p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}<span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
 function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.date>=today).sort((a,b)=>(a.tour.date+a.tour.time)<(b.tour.date+b.tour.time)?-1:1);
   const cnt=k=>E.filter(e=>e.stage===k).length,F=[['wait','Waitlist'],['inq','Inquiries'],['offer','Offered'],['enr','Enrolled']];
   let list;
-  if(enrF==='wait')list=[['it','Infant & Toddler Waitlist'],['pk','Preschool Waitlist']].map(([g,t])=>{const L=waitL(g);return `<div class="rhead"><h3>${t} (${L.length})</h3></div><div class="soft famL">${L.map(eRow).join('')||'<div class="empty">No one waiting.</div>'}</div>`}).join('')+'<p class="note">Priority children (★) come first, then everyone by preferred start date.</p>';
+  if(enrF==='wait')list=[['it','Infant & Toddler Waitlist'],['pk','Preschool Waitlist']].map(([g,t])=>{const L=waitL(g);return `<div class="rhead"><h3>${t} (${L.length})</h3><button class="wadd" data-wa="${g}" aria-label="Add a child to the ${t}" title="Add to this waitlist">+</button></div><div class="soft famL">${L.map(eRow).join('')||'<div class="empty">No one waiting.</div>'}</div>`}).join('')+'<p class="note">Priority children (★) come first, then everyone by preferred start date.</p>';
   else{const L=E.filter(e=>e.stage===enrF).sort(enrF==='inq'?wSort:enrF==='offer'?(a,b)=>a.offer.deadline<b.offer.deadline?-1:1:(a,b)=>a.child.localeCompare(b.child));
     list=`<div class="soft famL enl">${L.map(eRow).join('')||'<div class="empty">No one here yet.</div>'}</div>`}
   return `${admT('Our','enrollment.','')}<button class="btn fill addb" id="eadd">+ Add a child</button>
@@ -880,26 +893,26 @@ function enrInfo(e){const s=e.stage,B=(id,t,f)=>`<button class="btn ${f?'fill ':
   const fi=[['Birthday',e.bday?fMed(e.bday)+' · '+ageTxt(ageM(e.bday)):'Not added'],['Wants to start',(e.start?mLab(e.start):'Not sure yet')+' · '+GRPL[grpOf(e)]+' program'],['Days needed',e.days||'Mon–Fri'],
     e.tour&&e.tour.date?['Tour',fLong(e.tour.date)+', '+tm12(e.tour.time)+(e.toured?' · toured':e.tour.rem?' · reminder sent':'')]:null,s==='wait'?['On the waitlist since',fMed(e.waitAt)]:null,s==='offer'?['Offer',ROOMFULL(e.offer.room)+' · answer by '+fMed(e.offer.deadline)]:null,s==='enr'?['Enrolled',ROOMFULL(e.enrRoom)]:null,s==='dec'&&e.closed?['Closed',e.closed]:null,e.sib?['Sibling','Has a sibling at Clarke']:null].filter(Boolean);
   const act=!['enr','dec'].includes(s);
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(e.child)}</h2><p class="ehd"><span class="stg s-${s}">${esc(ENRST[s])}</span>${act?`<button type="button" class="tog" id="a_p" aria-pressed="${!!e.prio}">${e.prio?'★ Priority':'☆ Mark as priority'}</button><button type="button" class="tog" id="a_tg" aria-pressed="${!!e.toured}">${e.toured?'✓ Toured':'Not toured yet'}</button>`:''}</p>
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(e.child)}</h2><p class="ehd">${esc({inq:'Inquiry',wait:'On the '+(itpk(e)==='pk'?'Preschool':'Infant & Toddler')+' waitlist',offer:'Spot offered',enr:'Enrolled',dec:'Closed'}[s])}</p>${act?`<div class="eck"><label><input type="checkbox" id="a_tg" ${e.toured?'checked':''}><span>Toured</span></label><label><input type="checkbox" id="a_p" ${e.prio?'checked':''}><span>Priority</span></label><label><input type="checkbox" id="a_sb" ${e.sib?'checked':''}><span>Sibling at Clarke</span></label></div>`:''}
   ${acts?`<div class="fib eacts">${acts}</div>`:''}${act?`<div class="fld"><label>Program</label><div class="who w3" role="group">${['inf','tod','pk'].map(k=>`<button type="button" data-pg="${k}" aria-pressed="${grpOf(e)===k}">${GRPL[k]}</button>`).join('')}</div><p class="hint">${e.prog?'Set by you.':'Worked out from age at the preferred start date.'}</p></div>`:''}
   <div class="fi">${fi.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}${eParents(e).map(([n,em,ph])=>`<div><b>${esc(n)}</b>${em?`<a href="mailto:${esc(em)}">${esc(em)}</a>`:'<span>No email</span>'}${ph?`<span class="ph"><a href="tel:${esc(ph.replace(/[^0-9+]/g,''))}">${esc(ph)}</a></span>`:''}</div>`).join('')}</div>
   <div class="fib">${B('a_e','Email parents')}${B('a_x','Edit details')}</div>
-  <h3 class="hlog">Comments</h3><div class="cmbox"><textarea class="inp" id="cmt" rows="2" maxlength="500" placeholder="e.g. Called mom, flexible on start date"></textarea><button class="btn sm fill" id="cma">Add comment</button></div>
+  <h3 class="hlog">Comments</h3><div class="cmbox"><textarea class="inp" id="cmt" rows="2" maxlength="500" placeholder="Add a comment…"></textarea><button class="btn sm fill" id="cma">Add</button></div>
   ${(e.cm||[]).length?`<ul class="elog cml">${e.cm.map((c,i)=>`<li><b>${esc(sLab(c.d))}</b><span class="pre">${esc(c.t)}</span><button class="lnkb" data-cx="${i}" aria-label="Delete comment">Delete</button></li>`).join('')}</ul>`:''}
   ${(e.log||[]).length?`<h3 class="hlog">History</h3><ul class="elog">${e.log.map(l=>`<li><b>${esc(sLab(l.d))}</b><span>${esc(l.t)}</span></li>`).join('')}</ul>`:''}
   ${act?'<button class="rmlink" id="a_c">Family declined or withdrew</button>':''}`);
   const on=(id,f)=>{if($('#'+id))$('#'+id).onclick=f},re=()=>{save();render();enrInfo(e)};
   on('a_t',()=>tourDlg(e));on('a_w',()=>waitIt(e));on('a_o',()=>offerDlg(e));on('a_m',()=>moveDlg(e));on('a_r',()=>eMail(e,'trem'));on('a_f',()=>eMail(e,'orem'));on('a_e',()=>eMail(e,s==='offer'?'orem':ut?'trem':'fup'));on('a_x',()=>enrDlg(e));on('a_c',()=>closeEDlg(e));
   on('a_d',()=>{e.toured=true;eLog(e,'Toured the centre');re();toast('Marked as toured.')});
-  on('a_p',()=>{e.prio=!e.prio;re()});on('a_tg',()=>{e.toured=!e.toured;if(e.toured)eLog(e,'Toured the centre');re()});
+  const chg=(id,f)=>{if($('#'+id))$('#'+id).onchange=f};chg('a_p',()=>{e.prio=$('#a_p').checked;re()});chg('a_tg',()=>{e.toured=$('#a_tg').checked;if(e.toured)eLog(e,'Toured the centre');re()});chg('a_sb',()=>{e.sib=$('#a_sb').checked;if(e.sib)e.prio=true;re()});
   on('a_b',()=>{eAct(e.id,'back');enrInfo(e)});
   on('a_re',()=>{e.stage=e.prev&&e.prev!=='dec'?e.prev:'inq';e.closed='';eLog(e,'Reopened');re()});
   on('cma',()=>{const t=$('#cmt').value.trim();if(!t)return $('#cmt').focus();e.cm=e.cm||[];e.cm.unshift({d:today,t});re();toast('Comment added.')});
   $$('[data-cx]').forEach(b=>b.onclick=()=>{e.cm.splice(+b.dataset.cx,1);re()});
-  $$('[data-pg]').forEach(b=>b.onclick=()=>{const k=b.dataset.pg;const auto=(()=>{const p=e.prog;e.prog=null;const a=grpOf(e);e.prog=p;return a})();e.prog=k===auto?null:k;eLog(e,'Program set to '+GRPL[k]);re()})}
-function enrDlg(e,withTour){const x=e||{},D=['Mon','Tue','Wed','Thu','Fri'];let days=!x.days||x.days==='Mon–Fri'?D.slice():x.days==='Tue–Thu'?['Tue','Wed','Thu']:D.filter(d=>x.days.includes(d));let sib=!!x.sib;
+  $$('[data-pg]').forEach(b=>b.onclick=()=>{const k=b.dataset.pg;const auto=(()=>{const p=e.prog;e.prog=null;const a=grpOf(e);e.prog=p;return a})();e.prog=k===auto?null:k;e.log=(e.log||[]).filter(l=>!/^Program set to/.test(l.t));eLog(e,'Program set to '+GRPL[k]);re()})}
+function enrDlg(e,withTour,o){o=o||{};const x=e||{},D=['Mon','Tue','Wed','Thu','Fri'];let days=!x.days||x.days==='Mon–Fri'?D.slice():x.days==='Tue–Thu'?['Tue','Wed','Thu']:D.filter(d=>x.days.includes(d));let sib=!!x.sib;
   const ln=x.child?x.child.split(' ').slice(1).join(' '):'';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${e?'Edit details':'Add a child'}</h2><p>${e?'Changes save right away.':'They start in Inquiries. Add a tour now if one is booked.'}</p>
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${e?'Edit details':o.wl?'Add to the '+(o.wl==='pk'?'Preschool':'Infant & Toddler')+' waitlist':'Add a child'}</h2><p>${e?'Changes save right away.':o.wl?'They go straight onto this waitlist.':'They start in Inquiries. Add a tour now if one is booked.'}</p>
   <div class="row2"><div class="fld"><label for="n1">Child's first name</label><input class="inp" id="n1" value="${esc(x.child?x.child.split(' ')[0]:'')}"></div><div class="fld"><label for="n2">Last name</label><input class="inp" id="n2" value="${esc(ln)}"></div></div>
   <div class="row2"><div class="fld"><label for="nb2">Birthday</label><input class="inp" type="date" id="nb2" max="${addD(today,270)}" value="${esc(x.bday||'')}"></div><div class="fld"><label for="ns">Wants to start</label>${startSel('ns',x.start||'')}</div></div>
   <p class="hint" id="nag"></p>
@@ -913,7 +926,7 @@ function enrDlg(e,withTour){const x=e||{},D=['Mon','Tue','Wed','Thu','Fri'];let 
   ${e?'':`<div class="fld"><label for="nn2">Comment <span class="opt">(optional)</span></label><textarea class="inp" id="nn2" placeholder="e.g. Allergies, how they heard about Clarke"></textarea></div>`}
   <p class="err" id="ner" role="alert"></p><button class="btn fill blk" id="nsv">${e?'Save':'Add child'}</button>${e?'<button class="rmlink" id="ndl">Delete this file</button>':''}`);
   if(withTour&&$('#td'))setTimeout(()=>$('#td').scrollIntoView({block:'center'}),50);
-  const ag=()=>{const b=$('#nb2').value,s=$('#ns').value;if(!b){$('#nag').textContent='';return}const t={bday:b,start:s};$('#nag').textContent=`${ageTxt(ageM(b))} today${s&&s>today?', '+ageTxt(ageM(b,s))+' at the start':''} · ${GRPL[grpOf(t)]} program`};$('#nb2').oninput=ag;$('#ns').onchange=ag;ag();
+  const ag=()=>{const b=$('#nb2').value,s=$('#ns').value;if(!b){$('#nag').textContent='';return}const t={bday:b,start:s};$('#nag').textContent=`${s&&s>today?ageTxt(ageM(b,s))+' in '+mShort(s):ageTxt(ageM(b))+' today'} · ${GRPL[grpOf(t)]} program`};$('#nb2').oninput=ag;$('#ns').onchange=ag;ag();
   $$('[data-dy]').forEach(b=>b.onclick=()=>{const d=b.dataset.dy;days=days.includes(d)?days.filter(y=>y!==d):D.filter(y=>days.includes(y)||y===d);b.setAttribute('aria-pressed',days.includes(d))});
   $$('[data-sb]').forEach(b=>b.onclick=()=>{sib=b.dataset.sb==='1';$$('[data-sb]').forEach(y=>y.setAttribute('aria-pressed',y===b))});
   $('#nsv').onclick=()=>{const c1=$('#n1').value.trim(),c2=$('#n2').value.trim(),p1=$('#p1').value.trim(),e1=$('#pe1').value.trim(),e2=$('#pe2').value.trim(),ok=v=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v),er=t=>$('#ner').textContent=t;
@@ -922,7 +935,7 @@ function enrDlg(e,withTour){const x=e||{},D=['Mon','Tue','Wed','Thu','Fri'];let 
     const dl=days.length===5?'Mon–Fri':days.join(', ');
     const d={child:(c1+' '+c2).trim(),bday:$('#nb2').value,start:$('#ns').value,days:dl,p1,e1,ph1:$('#pp1').value.trim(),p2:$('#p2').value.trim(),e2,ph2:$('#pp2').value.trim(),sib};
     if(e){if(sib&&!e.sib)e.prio=true;Object.assign(e,d);save();render();enrInfo(e);toast('Saved.')}
-    else{const cm=$('#nn2').value.trim(),n=Object.assign({id:'q'+Date.now(),stage:'inq',prio:sib,toured:false,cm:cm?[{d:today,t:cm}]:[],log:[{d:today,t:'Added as an inquiry'}]},d);if(tour){n.tour=tour;eLog(n,'Tour booked for '+sLab(tour.date)+', '+tm12(tour.time))}S.enr.push(n);enrF='inq';save();render();if(tour)eMail(n,'tconf',1);else{enrInfo(n);toast(c1+' added to Inquiries.')}}};
+    else{const cm=$('#nn2').value.trim(),n=Object.assign({id:'q'+Date.now(),stage:o.wl?'wait':'inq',waitAt:o.wl?today:undefined,prio:sib,toured:false,cm:cm?[{d:today,t:cm}]:[],log:[{d:today,t:'Added as an inquiry'}]},d);if(tour){n.tour=tour;eLog(n,'Tour booked for '+sLab(tour.date)+', '+tm12(tour.time))}if(o.wl){const a=grpOf(n);if(o.wl==='pk'&&a!=='pk')n.prog='pk';if(o.wl==='it'&&a==='pk')n.prog='tod';eLog(n,'Added to the waitlist')}S.enr.push(n);enrF=o.wl?'wait':'inq';save();render();if(tour)eMail(n,'tconf',1);else{enrInfo(n);toast(c1+' added to Inquiries.')}}};
   if($('#ndl'))$('#ndl').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Delete ${esc(e.child)}'s file?</h2><p>This removes it from Enrollment for good. To keep a record, close the file instead.</p><button class="btn fill red blk" id="ndy">Delete</button>`);$('#ndy').onclick=()=>{S.enr=S.enr.filter(y=>y!==e);save();closeDlg();render();toast('File deleted.')}}}
 function enrWire(){$$('[data-ef]').forEach(b=>b.onclick=()=>{enrF=b.dataset.ef;render()});$$('[data-eo]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo)));
   $$('[data-ta]').forEach(b=>b.onclick=()=>eAct(b.dataset.tid,b.dataset.ta,b));
@@ -931,7 +944,7 @@ function enrWire(){$$('[data-ef]').forEach(b=>b.onclick=()=>{enrF=b.dataset.ef;r
   $$('[data-ca]').forEach(b=>b.onclick=()=>{const id=b.dataset.ca,slot=$(`[data-cs="${id}"]`);slot.innerHTML=`<span class="cin"><input class="inp" maxlength="500" placeholder="Write a comment, then press Enter" aria-label="Comment"><button class="btn sm fill">Save</button><button class="lnkb">Cancel</button></span>`;
     const i=slot.querySelector('input'),[sv,cx]=slot.querySelectorAll('button'),go=()=>{const t=i.value.trim();if(!t)return i.focus();const e=S.enr.find(x=>x.id===id);e.cm=e.cm||[];e.cm.unshift({d:today,t});save();render();toast('Comment added.')};
     i.focus();i.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();go()}if(ev.key==='Escape')render()};sv.onclick=go;cx.onclick=()=>render()});
-  if($('#eadd'))$('#eadd').onclick=()=>enrDlg();if($('#tadd'))$('#tadd').onclick=bookDlg}
+  if($('#eadd'))$('#eadd').onclick=()=>enrDlg();$$('[data-wa]').forEach(b=>b.onclick=()=>enrDlg(null,0,{wl:b.dataset.wa}));if($('#tadd'))$('#tadd').onclick=bookDlg}
 
 function aAbs(){const L=S.abs.filter(a=>a.days[a.days.length-1]>=today).sort((a,b)=>a.days[0]<b.days[0]?-1:1);
   return `${admT('Reported','absences.','Educators also see these on their room page.')}<div class="soft">${L.map((a,i)=>`<div class="ev">${dTile(a.days[0],i)}<div class="t"><b>${esc(a.child)}</b><span>${esc(ROOMFULL(a.room))} · ${esc(rng(a.days[0],a.days[a.days.length-1]))}${a.reason?' · '+esc(a.reason):''}</span></div></div>`).join('')||'<div class="empty">No upcoming absences reported.</div>'}</div>`}
