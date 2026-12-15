@@ -258,6 +258,9 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 .cslot{display:block;width:100%}.cin{display:flex;gap:8px;align-items:center;width:100%;margin-top:4px}.cin .inp{flex:1;height:42px!important;min-height:0!important;padding:8px 12px!important;font-size:15.5px!important}.cin .btn{flex:none}
 .erow{align-items:flex-start}.erow .star{margin-top:12px}.erow .tchk{margin-top:12px}
 @media (max-width:760px){.spg{grid-template-columns:1fr}.spn{flex-direction:column;align-items:flex-start}.cin{flex-wrap:wrap}}
+.spm{display:flex;flex-direction:column;gap:10px}.smr b{display:block;font-size:17px;color:var(--n)}.smr span{display:block;font-size:15px;color:var(--soft);line-height:1.4}
+.tours .t span{display:block}
+.efil .segw button{font-size:17px!important}
 </style>
 </head>
 <body>
@@ -749,7 +752,7 @@ const tm12=t=>{if(!t)return '';let[h,m]=t.split(':').map(Number);const ap=h>=12?
 const m1=d=>{if(!d)return '';let k=d.slice(0,7)+'-01';if(k<today.slice(0,7)+'-01')k=today.slice(0,7)+'-01';return k};
 const nextM=k=>{const[y,m]=k.split('-').map(Number);return m===12?(y+1)+'-01-01':y+'-'+String(m+1).padStart(2,'0')+'-01'};
 const mLab=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'});
-const sLab=k=>{const d=new Date(k+'T12:00');return d.toLocaleDateString('en-CA',{month:'short',day:'numeric'})+(k>addD(today,300)||k<addD(today,-60)?', '+k.slice(0,4):'')};
+const sLab=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'});const sLabS=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+(k.slice(0,4)!==today.slice(0,4)?', '+k.slice(0,4):'');
 function startSel(id,v){let k=today.slice(0,7)+'-01',o='<option value="">Not sure yet</option>';for(let i=0;i<25;i++){o+=`<option value="${k}" ${v===k?'selected':''}>${esc(mLab(k))}</option>`;k=nextM(k)}return `<select class="inp" id="${id}">${o}</select>`}
 const wSort=(a,b)=>(b.prio?1:0)-(a.prio?1:0)||((a.start||'9999')<(b.start||'9999')?-1:(a.start||'9999')>(b.start||'9999')?1:0)||((a.waitAt||'')<(b.waitAt||'')?-1:1);
 const waitL=g=>S.enr.filter(e=>e.stage==='wait'&&itpk(e)===g).sort(wSort);
@@ -777,22 +780,30 @@ const tourEvs=()=>(S.enr||[]).filter(e=>upTour(e)&&e.tour.date>=today).map(e=>({
 const KDATE=b=>(+b.slice(0,4)+5)+'-09-01';
 function famV3(){if(S.famV3)return;const L=live();let a=0,b=0,c=0;L.forEach(f=>{if(f.bday)return;let m;if(f.room===3){m=37+(c*5)%23;c++}else if(f.band==='inf'){m=8+(a*3)%10;a++}else{m=18+(b*4)%17;b++}const d=addD(today,-Math.round(m*30.44)-((a+b+c)*3)%25);f.bday=d});
   const pk=L.find(f=>f.room===3&&!f.lastDay);if(pk&&!L.some(f=>f.lastDay))pk.lastDay=addD(today,62);S.famV3=1;save()}
-function spots(g){const H=addD(today,365),E=[];live().forEach(f=>{const it=f.room!==3;if(g==='it'&&!it||g==='pk'&&it)return;
-    if(f.lastDay&&f.lastDay>=today&&f.lastDay<=H){E.push({date:f.lastDay,room:f.room,why:f.childFirst+"'s last day",kind:'left'});return}
-    if(!f.bday)return;if(it){const d=(+f.bday.slice(0,4)+3)+f.bday.slice(4);if(d>=today&&d<=H)E.push({date:d,room:f.room,who:f.childFirst,why:f.childFirst+' moves up to Preschool',kind:'up'})}
-    else{const d=KDATE(f.bday);if(d>=today&&d<=H)E.push({date:d,room:3,who:f.childFirst,why:'kindergarten',kind:'k'})}});
-  E.sort((x,y)=>x.date<y.date?-1:1);const K={},out=[];E.forEach(e=>{if(e.kind==='k'){if(K[e.date]){K[e.date].n++;K[e.date].names.push(e.who);return}K[e.date]=Object.assign(e,{n:1,names:[e.who]})}out.push(e)});
-  out.forEach(e=>{if(e.kind==='k')e.why=e.n+' leaving for kindergarten';});return out}
 const roomN=r=>live().filter(f=>f.room===r).length;
-function pkWarn(){const up=spots('it').filter(e=>e.kind==='up'),pk=spots('pk');let free=CAP[3]-roomN(3)-S.enr.filter(e=>e.stage==='offer'&&e.offer.room===3).length;
-  const ev=pk.map(e=>({d:e.date,v:e.kind==='k'?e.n:1})).concat(up.map(e=>({d:e.date,v:-1,who:e.who}))).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.v-a.v),W=[];ev.forEach(e=>{free+=e.v;if(e.v<0&&free<0)W.push(e)});return{W,ups:up.length}}
-function spotCard(g){const rooms=g==='pk'?[3]:[1,2],n=rooms.reduce((x,r)=>x+roomN(r),0),cap=rooms.reduce((x,r)=>x+CAP[r],0),of=S.enr.filter(e=>e.stage==='offer'&&rooms.includes(e.offer.room)).length,open=Math.max(0,cap-n-of),E=spots(g),nx=waitL(g)[0],pw=pkWarn();
-  const first=E[0],room=first?first.room:rooms[0],st=first?(first.date.slice(8)==='01'?first.date:nextM(first.date.slice(0,7)+'-01')):'';
-  const warn=g==='it'?(pw.W.length?`<p class="spw">Heads up: ${pw.W.length===pw.ups?(pw.ups===1?'The child':'None of the '+pw.ups+' children')+' moving up '+(pw.ups===1?'doesn\'t have':'have')+' a Preschool spot yet':pw.W.length+' of the '+pw.ups+' children moving up don\'t have a Preschool spot yet'}. First is ${esc(pw.W[0].who)} on ${esc(sLab(pw.W[0].d))}.</p>`:''):(pw.ups?`<p class="spnote">Children moving up from Infant & Toddler get these spots first.</p>`:'');
-  return `<div class="spc"><div class="sph"><b>${g==='pk'?'Preschool':'Infant & Toddler'}</b><span class="tx ${open?'ok':'mut'}">${n} / ${cap} children · ${open?open+' open now':'full'}</span></div>
-  ${of?`<p class="spof">${of} offer${of>1?'s':''} waiting for an answer</p>`:''}
-  <ul class="spl">${E.slice(0,4).map(e=>`<li><b>${esc(sLab(e.date))}</b><span>${esc(e.why)}${e.kind==='k'?' ('+esc(e.names.join(', '))+')':''}</span></li>`).join('')||'<li class="mut"><span>No spots opening in the next 12 months</span></li>'}${E.length>4?`<li class="mut"><span>+ ${E.length-4} more in the next 12 months</span></li>`:''}</ul>${warn}
-  <div class="spn">${nx?`<span>Next in line: <b>${esc(nx.child)}</b>${nx.prio?' ★':''} · prefers ${esc(nx.start?sLab(nx.start):'any time')}</span><button class="btn sm fill" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${st}">Offer a spot</button>`:'<span class="mut">No one on the waitlist</span>'}</div></div>`}
+function spotPlan(){const H=addD(today,365),L=live(),ups=[],itLeft=[],rel=[];
+  L.forEach(f=>{if(f.room!==3){if(f.lastDay&&f.lastDay>=today){if(f.lastDay<=H)itLeft.push({date:f.lastDay,who:f.childFirst,room:f.room,kind:'left'});return}
+      if(f.bday){const d=(+f.bday.slice(0,4)+3)+f.bday.slice(4);if(d<=H)ups.push({t3:d<today?today:d,who:f.childFirst,room:f.room})}}
+    else{if(f.lastDay&&f.lastDay>=today){if(f.lastDay<=H)rel.push({date:f.lastDay,who:f.childFirst,kind:'left'});return}if(f.bday){const d=KDATE(f.bday);if(d>=today&&d<=H)rel.push({date:d,who:f.childFirst,kind:'k'})}}});
+  const free=CAP[3]-roomN(3)-S.enr.filter(e=>e.stage==='offer'&&e.offer.room===3).length;for(let i=0;i<free;i++)rel.push({date:today,kind:'now'});
+  rel.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);ups.sort((a,b)=>a.t3<b.t3?-1:1);
+  const it=itLeft.slice();let ri=0;ups.forEach(u=>{const r=rel[ri];if(!r)return;const d=u.t3>r.date?u.t3:r.date;if(d>H)return;r.used=u.who;ri++;it.push({date:d,who:u.who,room:u.room,kind:'up'})});
+  return{it:it.sort((a,b)=>a.date<b.date?-1:1),pk:rel}}
+const fmtDay=d=>d.slice(8)==='01'?'':' ('+new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+')';
+const nameList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function byMonth(list){const M={};list.forEach(x=>{const k=x.date.slice(0,7);(M[k]=M[k]||[]).push(x)});return Object.keys(M).sort().map(k=>({k,items:M[k]}))}
+function spotCard(g){const P=spotPlan(),rooms=g==='pk'?[3]:[1,2],n=rooms.reduce((x,r)=>x+roomN(r),0),cap=rooms.reduce((x,r)=>x+CAP[r],0),of=S.enr.filter(e=>e.stage==='offer'&&rooms.includes(e.offer.room)).length,open=Math.max(0,cap-n-of),nx=waitL(g)[0];let rows,first;
+  if(g==='it'){const G=byMonth(P.it);first=P.it[0];rows=G.map(({k,items})=>{const up=items.filter(x=>x.kind==='up'),lf=items.filter(x=>x.kind==='left'),why=[];
+      if(up.length)why.push(up.length===1?`${up[0].who} moves up to Preschool${fmtDay(up[0].date)}`:`${nameList(up.map(x=>x.who))} move up to Preschool`);
+      if(lf.length)why.push(lf.length===1?`${lf[0].who} leaves${fmtDay(lf[0].date)}`:`${nameList(lf.map(x=>x.who))} leave`);
+      return {k,c:items.length,why:why.join('. ')}})}
+  else{const free=P.pk.filter(r=>!r.used&&r.kind!=='now'),G=byMonth(free);first=free[0];rows=G.map(({k,items})=>{const why=[];const kk=P.pk.filter(r=>r.kind==='k'&&r.date.slice(0,7)===k),ku=kk.filter(r=>r.used).length;
+      if(kk.length)why.push(`${kk.length} leave for kindergarten${ku?`. ${ku} of those spots go to children moving up`:''}`);
+      items.filter(x=>x.kind==='left').forEach(x=>why.push(`${x.who} leaves${fmtDay(x.date)}`));return {k,c:items.length,why:why.join('. ')}})}
+  const room=first&&first.room?first.room:rooms[0],st=first?(first.date.slice(8)==='01'?first.date:nextM(first.date.slice(0,7)+'-01')):'';
+  return `<div class="spc"><div class="sph"><b>${g==='pk'?'Preschool':'Infant & Toddler'}</b><span class="tx ${open?'ok':'mut'}">${open?`${open} open now (${n}/${cap})`:`Full (${n}/${cap})`}</span></div>
+  <div class="spm">${rows.map(r=>`<div class="smr"><b>${esc(mLab(r.k+'-01'))} · ${r.c} spot${r.c>1?'s':''}</b><span>${esc(r.why)}</span></div>`).join('')||`<div class="smr"><b>${g==='pk'?'No spots for new families in the next 12 months':'No spots opening in the next 12 months'}</b></div>`}${(()=>{if(g!=='pk')return '';const u=P.pk.filter(r=>r.used&&r.kind!=='now').length;return u&&!rows.length?`<div class="smr"><span>${u} Preschool spot${u>1?'s':''} open up this year, but ${u>1?'all go':'it goes'} to children moving up from Infant & Toddler.</span></div>`:''})()}</div>
+  <div class="spn">${nx?`<span>Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''}</span><button class="btn sm fill" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${st}">Offer</button>`:'<span class="mut">No one on the waitlist</span>'}</div></div>`}
 function eRight(e){const s=e.stage;
   if(s==='wait')return `<span class="tx">Preferred start: ${e.start?esc(sLab(e.start)):'not sure'}</span>`;
   if(s==='inq'){if(e.toured)return `<span class="tx ok">Toured${e.tour&&e.tour.date?' '+esc(sLab(e.tour.date)):''}</span>`;if(e.tour&&e.tour.date)return `<span class="tx ${e.tour.date<today?'bad':''}">Tour ${esc(sLab(e.tour.date))}, ${esc(tm12(e.tour.time))}</span>`;return '<span class="tx mut">No tour yet</span>'}
@@ -800,18 +811,17 @@ function eRight(e){const s=e.stage;
   return `<span class="tx ok">${esc(ROOMFULL(e.enrRoom))}</span>`}
 const eSub=e=>`${esc(GRPL[grpOf(e)])} · ${esc(ageTxt(ageM(e.bday)))}${e.start&&!['wait','enr'].includes(e.stage)?' · prefers '+esc(sLab(e.start)):''}${e.sib?' · sibling':''}`;
 const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}${e.prio?' <i class="ptag">Priority</i>':''}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small></span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
-  <div class="ecms">${cm.slice(0,2).map(c=>`<p class="ec"><span>${esc(sLab(c.d))}</span>${esc(c.t)}</p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}<span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
+  <div class="ecms">${cm.slice(0,2).map(c=>`<p class="ec"><span>${esc(sLabS(c.d))}</span>${esc(c.t)}</p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}<span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
 function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.date>=today).sort((a,b)=>(a.tour.date+a.tour.time)<(b.tour.date+b.tour.time)?-1:1);
   const cnt=k=>E.filter(e=>e.stage===k).length,F=[['wait','Waitlist'],['inq','Inquiries'],['offer','Offered'],['enr','Enrolled']];
   let list;
-  if(enrF==='wait')list=[['it','Infant & Toddler waitlist'],['pk','Preschool waitlist']].map(([g,t])=>{const L=waitL(g);return `<div class="rhead"><h3>${t}</h3><span class="ok">${L.length} waiting</span></div><div class="soft famL">${L.map(eRow).join('')||'<div class="empty">No one waiting.</div>'}</div>`}).join('')+'<p class="note">Priority children (★) come first, then everyone by preferred start date.</p>';
+  if(enrF==='wait')list=[['it','Infant & Toddler Waitlist'],['pk','Preschool Waitlist']].map(([g,t])=>{const L=waitL(g);return `<div class="rhead"><h3>${t} (${L.length})</h3></div><div class="soft famL">${L.map(eRow).join('')||'<div class="empty">No one waiting.</div>'}</div>`}).join('')+'<p class="note">Priority children (★) come first, then everyone by preferred start date.</p>';
   else{const L=E.filter(e=>e.stage===enrF).sort(enrF==='inq'?wSort:enrF==='offer'?(a,b)=>a.offer.deadline<b.offer.deadline?-1:1:(a,b)=>a.child.localeCompare(b.child));
     list=`<div class="soft famL enl">${L.map(eRow).join('')||'<div class="empty">No one here yet.</div>'}</div>`}
-  return `${admT('Our','enrollment.','Tours, inquiries and the waitlist in one place. When a child gets a spot, enroll them and they move into Families.')}<button class="btn fill addb" id="eadd">+ Add a child</button>
+  return `${admT('Our','enrollment.','')}<button class="btn fill addb" id="eadd">+ Add a child</button>
   <div class="rhead"><h3>Upcoming spots</h3></div><div class="spg">${spotCard('it')}${spotCard('pk')}</div>
-  <p class="note sm2">Worked out from each child's birthday in Families: Infant & Toddler children move up when they turn 3, and preschoolers leave for kindergarten on Sep 1 of the year they turn 5. Set a family's last day in Families when they give notice.</p>
-  <div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i)}<div class="t"><b>${esc(e.child)}</b><span>${esc(tm12(e.tour.time))} · <strong>${esc(GRPL[grpOf(e)])} program</strong> · ${esc(ePN(e))}</span></div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div>
-  <div class="efil"><div class="segw" role="group" aria-label="Show">${F.map(([k,t])=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${t} <small>${cnt(k)}</small></button>`).join('')}</div></div>
+  <div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i)}<div class="t"><b>${esc(e.child)}</b><span>${esc(tm12(e.tour.time))} · <strong>${esc(GRPL[grpOf(e)])} program</strong></span><span>${esc(ePN(e))}</span></div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div>
+  <div class="efil"><div class="segw" role="group" aria-label="Show">${F.map(([k,t])=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${t} (${cnt(k)})</button>`).join('')}</div></div>
   ${list}`}
 /* email templates */
 function eTpl(e,k){const c=eFirst(e),hi=eHi(e)||'there',sig='\n\nWarmly,\nFara\nClarke Daycare Centre\n101 – 511 Clarke Road, Coquitlam',g=GRPL[grpOf(e)].toLowerCase(),sd=e.start?mLab(e.start):'',dl=e.offer?fLong(e.offer.deadline).replace(/^\w+, /,''):'';
