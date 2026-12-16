@@ -367,7 +367,7 @@ const setMe=m=>{me=m;try{m?sessionStorage.setItem('clarke-portal-me',JSON.string
 let tab='home',atab='fam',view=null,payM=ym,calM=ym,payFilter='all';
 
 /* ---------- helpers ---------- */
-function openDlg(h){$('#dlg').classList.remove('dsm');$('#ov').classList.remove('osm');$('#dlg').innerHTML=h;$('#ov').hidden=false;const x=$('#dlg .x');if(x)x.onclick=closeDlg}
+function openDlg(h){$('#dlg').classList.remove('dsm','dnl');$('#ov').classList.remove('osm');$('#dlg').innerHTML=h;$('#ov').hidden=false;const x=$('#dlg .x');if(x)x.onclick=closeDlg}
 function closeDlg(){$('#ov').hidden=true;$('#dlg').innerHTML=''}
 $('#ov').onclick=e=>{if(e.target.id==='ov')closeDlg()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ph]');if(b){const[id,i]=b.dataset.ph.split('|');phView(id,+i)}});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
@@ -462,7 +462,7 @@ function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
 /* ---------- parent ---------- */
 function renderParent(r){const f=famOf();if(!f){setMe(null);return render()}document.title='Clarke Family Portal';
   let body='';
-  if(view&&view.news){const n=S.news.find(x=>x.id===view.news);body=`<div class="pg"><button class="back" id="bk">‹ All newsletters</button><article class="paper art"><span class="tape" aria-hidden="true"></span><span class="tag sm">${esc(fMed(n.at))}</span><h2>${esc(n.title)}</h2><div class="body">${esc(n.body)}</div>${phGrid(n)}${n.file?`<button class="att" id="nf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}<p class="sig">— The Clarke team</p></article></div>`}
+  if(view&&view.news){const n=S.news.find(x=>x.id===view.news);body=`<div class="pg"><button class="back" id="bk">‹ All newsletters</button>${nlHTML(n,f)}</div>`}
   else if(tab==='home')body=pHome(f);else if(tab==='news')body=pNews(f);else if(tab==='cal')body=pCal(f);else body=pPay(f);
   r.innerHTML=`<div class="k">${hdr([['home','Home'],['news','Newsletters'],['cal','Calendar'],['pay','Payments']],view?'news':tab,'data-tab')}<main class="w">${body}</main>${FOOT}</div>`;
   wireTop();$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;view=null;render();window.scrollTo(0,0)});
@@ -484,11 +484,26 @@ function absList(f){const L=myAbs(f);return L.length?`<div class="soft absl">${L
 const upEv=(f,n)=>allEv().filter(e=>e.date>=today&&forFam(e,f)).sort((a,b)=>a.date<b.date?-1:1).slice(0,n);
 const evRow=(e,i)=>`<div class="ev">${dTile(e.date,i)}<div class="t"><b>${esc(e.title)}</b><span>${esc(new Date(e.date+'T12:00').toLocaleDateString('en-CA',{weekday:'long'}))}${e.details?' · '+esc(e.details):''}</span></div></div>`;
 const myNews=f=>S.news.filter(n=>forFam(n,f)).sort((a,b)=>a.at<b.at?1:-1);
-const nlCard=(n,i)=>`<button class="paper nl ${i%2?'tr':'tl'}" data-news="${esc(n.id)}">${n.photos&&n.photos.length?`<img class="nlimg" src="${n.photos[0]}" alt="">`:''}<span class="tape" aria-hidden="true"></span><span class="tag sm">${esc(fMed(n.at))}</span><b>${esc(n.title)}</b><p>${esc(n.body)}</p><span class="pmore">Read it →</span></button>`;
+const nlMon=n=>n.month||n.at.slice(0,7),
+nlUp=(n,f)=>allEv().filter(e=>e.date>=n.at&&e.date<=addD(n.at,45)&&(!f||forFam(e,f))&&e.to!=='tour').sort((a,b)=>a.date<b.date?-1:1).filter((e,i,a)=>!(e.cl&&a.findIndex(x=>x.cl&&x.title===e.title)<i)).slice(0,5),
+nlRem=(n,f)=>(S.todo||[]).filter(t=>(!f||forFam(t,f))&&(!t.until||t.until>=n.at)).slice(0,4),
+nlSec=(t1,t2)=>`<div class="nsh"><img src="/img/bear-face.png" alt=""><h3>${t1} <em>${t2}</em></h3></div>`,
+nlHTML=(n,f)=>{const up=n.noUp?[]:nlUp(n,f),rm=n.noRem?[]:nlRem(n,f),hello=n.hello!=null?n.hello:(n.body||''),R=n.rooms||{},showIt=!f||f.room!==3,showPk=!f||f.room===3;
+  return `<div class="cnl"><div class="cnm"><div class="cnb">${'<i></i>'.repeat(12)}</div><div class="cni"><img src="/img/bear-waving.png" alt="Clarke bear waving"><div class="cnt"><small>The Clarke</small><h2>News<em>letter.</em></h2><span class="cmo">${esc(mLab(nlMon(n)+'-01'))}</span></div></div></div><div class="cnbody">
+  ${hello?`<div class="cnh"><img src="/img/bear-face.png" alt=""><div><b>${esc(n.greet||'Hello Clarke families!')}</b><p>${esc(hello)}</p><span class="sig">– Fara, Director</span></div></div>`:''}
+  ${(n.upto||(n.photos&&n.photos.length))?`<div class="cns">${nlSec('What we\'ve been','up to')}${n.photos&&n.photos.length?`<div class="cnp">${n.photos.map((ph,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${ph}" alt="Newsletter photo ${i+1}"></button>`).join('')}${n.capt?`<span class="cnc">📸 ${esc(n.capt)}</span>`:''}</div>`:''}${n.upto?`<p class="cntx">${esc(n.upto)}</p>`:''}</div>`:''}
+  ${((R.it&&showIt)||(R.pk&&showPk))?`<div class="cns">${nlSec('Room','highlights')}<div class="cnr">${R.it&&showIt?`<div class="rm it"><b>Infant &amp; Toddler</b><p>${esc(R.it)}</p><img src="/img/bear-face.png" alt=""></div>`:''}${R.pk&&showPk?`<div class="rm pk"><b>Preschool</b><p>${esc(R.pk)}</p><img src="/img/bear-face.png" alt=""></div>`:''}</div></div>`:''}
+  ${up.length?`<div class="cns">${nlSec('Coming','up')}<div class="cnu">${up.map((e,i)=>`<div class="ui">${dTile(e.date,i)}<div><b>${esc(e.title)}</b><span>${esc(e.cl?(e.details||''):e.details||toLab(e.to))}</span></div></div>`).join('')}</div></div>`:''}
+  ${rm.length?`<div class="cns">${nlSec('Don\'t','forget!')}<ul class="cnf">${rm.map(t=>`<li><i>${EMO(t.text)}</i>${esc(t.text)}</li>`).join('')}</ul></div>`:''}
+  ${n.file?`<button class="att" id="nf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}
+  </div><div class="cnft"><img src="/img/bear-waving.png" alt=""><div><b>See you soon!</b><span>Clarke Daycare Centre · hello@clarkedaycare.com</span></div></div></div>`},
+nlFirst=n=>(n.hello!=null?n.hello:n.body||n.upto||'').split('\n').find(x=>x.trim())||'',
+nlMini=n=>`<span class="cnmini"><img src="/img/bear-waving.png" alt=""><span><small>The Clarke Newsletter</small><b>${esc(mLab(nlMon(n)+'-01'))}</b><em>${esc(nlFirst(n))}</em></span></span>`;
+const nlCard=(n,i)=>`<button class="cncard" data-news="${esc(n.id)}">${nlMini(n)}<span class="pmore">Read it</span></button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
 function remNotes(f){return Object.keys(S.rem||{}).sort().filter(m=>(S.rem[m]||{})[f.id]&&!(S.pay[m]||{})[f.id]).map(m=>`<div class="remn" role="status"><b>Payment reminder</b><span>${esc(f.childFirst)}'s ${esc(fMon(m))} fee of ${esc(money(f.fee))} was due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}. If you've already paid, thank you, we'll update this soon.</span></div>`).join('')}
 function payQuiet(f){const p=(S.pay[ym]||{})[f.id];
-  return `<div class="payq ${p?'':'due'}"><span class="pqi">${p?CHK:BANG}</span><div class="pqt"><b>${esc(mnName())} fee ${p?'received':'not received yet'}</b><span>${esc(money(p?p.amt:f.fee))}${p?' · received '+esc(fShort(p.at)):''}</span></div><button class="lnk2 pql" data-go="pay">Payments &amp; receipts →</button></div>`}
+  return `<div class="payq ${p?'':'due'}"><span class="pqi">${p?CHK:BANG}</span><div class="pqt"><b>${esc(mnName())} fee ${p?'received':'not received yet'}</b><span>${esc(money(p?p.amt:f.fee))}${p?' · received '+esc(fShort(p.at)):''}</span></div><button class="lnk2 pql" data-go="pay">Payments &amp; receipts</button></div>`}
 const EMO=t=>{t=(t||'').toLowerCase();return /pyjama|pj/.test(t)?'🧸':/santa/.test(t)?'📸':/break|closed|holiday/.test(t)?'🎄':/back to/.test(t)?'🏫':/picture|photo/.test(t)?'📷':/cookie|bake/.test(t)?'🍪':/hat|mitten|cold|snow|warm/.test(t)?'🧤':/rain|boot/.test(t)?'☔':/sun|hat/.test(t)?'🧢':'⭐'};
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
 function todoCard(f){const lim=addD(today,14),ev=allEv().filter(e=>e.date>=today&&e.date<=lim&&forFam(e,f)).sort((a,b)=>a.date<b.date?-1:1),cu=myTodo(f);if(!ev.length&&!cu.length)return '';
@@ -496,8 +511,8 @@ function todoCard(f){const lim=addD(today,14),ev=allEv().filter(e=>e.date>=today
   return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${ev.map(e=>li(EMO(e.title+' '+e.details),`${esc(wd(e.date))}, ${esc(fShort(e.date))} · ${esc(e.title)}`,esc(e.details||''))).join('')}${cu.map(t=>li(EMO(t.text),esc(t.text),t.until?'Until '+esc(fShort(t.until)):'Every day')).join('')}</ul></div>`}
 function pHome(f){const ev=upEv(f,4),nl=myNews(f)[0];
   return `<section class="hello"><h1 class="h1">Hi, <em>${esc(((me.who||f.parent)+'').split(' ')[0])}!</em></h1><p class="kid"><b>${esc(f.child)}</b><span>${esc(ROOMFULL(f.room))}</span></p><div class="bearrow"><img src="/img/bear-waving.png" alt="Clarke the bear waving"><span class="bub">Hope ${esc(f.childFirst)} has a great day!</span></div></section>
-  <div class="g2 hg"><div>${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(f).length>1?'<button class="pmore lnk2" data-go="news">See all newsletters →</button>':''}</div>
-  <div>${secT('Coming','up.')}<div class="soft">${ev.length?ev.map(evRow).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar →</button></div></div>
+  <div class="g2 hg"><div>${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(f).length>1?'<button class="pmore lnk2" data-go="news">See all newsletters</button>':''}</div>
+  <div>${secT('Coming','up.')}<div class="soft">${ev.length?ev.map(evRow).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
   ${(()=>{const td=todoCard(f),R=`<button class="pc absb" id="ab"><span class="bigic">${CAL}</span><span><b>Report an absence</b><span>Let the team know ${esc(f.childFirst)} won't be in</span><span class="more">Tell us →</span></span></button>${absList(f)}${remNotes(f)}${payQuiet(f)}`;return td?`<div class="hb">${td}<div class="hbr">${R}</div></div>`:`<div class="hb one"><div class="hbr">${R}</div></div>`})()}
   ${CENTRE}`}
 function pNews(f){const L=myNews(f);return `<div class="pg">${secT('Our','newsletters.','<p class="es">Stories, reminders and what we\'re up to at Clarke.</p>')}<div class="ngrid">${L.length?L.map(nlCard).join(''):'<div class="soft empty">No newsletters yet.</div>'}</div></div>`}
@@ -541,7 +556,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-dn]').forEach(b=>b.onclick=()=>confirmDel('newsletter',()=>{S.news=S.news.filter(x=>x.id!==b.dataset.dn)}));
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
   $$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));
-  $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=S.news.find(x=>x.id===b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button><div class="art"><span class="tag sm">${esc(fMed(n.at))} · ${esc(toLab(n.to))}</span><h2>${esc(n.title)}</h2><div class="body">${esc(n.body)}</div>${phGrid(n)}${n.file?`<button class="att" id="vf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}</div>`);if($('#vf'))$('#vf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
+  $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=S.news.find(x=>x.id===b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button>${nlHTML(n)}`);$('#dlg').classList.add('dnl');if($('#nf'))$('#nf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
   $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function smDlg(h,p){openDlg(`<h3 class="dsh">${h}</h3><p class="dsp">${p}</p><div class="dsb"><button class="dsc" id="dn">Cancel</button><button class="dsd" id="dy">Delete</button></div>`);$('#dlg').classList.add('dsm');$('#ov').classList.add('osm')}
@@ -562,7 +577,8 @@ function statHols(y){if(HC[y])return HC[y];const nth=(m,wd,n)=>{let d=new Date(y
   const gf=(()=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;const t=new Date(y,mo-1,da);t.setDate(t.getDate()-2);return key(t)})();
   return HC[y]={[y+'-01-01']:"New Year's Day",[nth(2,1,3)]:'Family Day',[gf]:'Good Friday',[vic]:'Victoria Day',[y+'-07-01']:'Canada Day',[nth(8,1,1)]:'B.C. Day',[nth(9,1,1)]:'Labour Day',[y+'-09-30']:'Truth and Reconciliation Day',[nth(10,1,2)]:'Thanksgiving',[y+'-11-11']:'Remembrance Day',[y+'-12-25']:'Christmas Day'}}
 const holName=d=>statHols(+d.slice(0,4))[d];
-function closInit(){if(!S.closures){const y=+today.slice(0,4);S.closures=[{id:'c1',name:'Winter break',from:y+'-12-24',to:(y+1)+'-01-01',pay:'vac'},{id:'c2',name:'Summer break',from:(y+1)+'-08-23',to:(y+1)+'-08-27',pay:'vac'}];S.events=(S.events||[]).filter(e=>e.title!=='Winter break begins')}
+function nlMig(){if(S.nlV===1)return;const m=today.slice(0,7),pm=monAdd(m,-1),n1=S.news.find(x=>x.id==='n1'),n2=S.news.find(x=>x.id==='n2');if(n1)Object.assign(n1,{kind:'nl',month:m,hello:'December is here and the centre is full of twinkle lights, mitten-covered hands and lots of giggles. Thank you for a wonderful first season with us. We\'re so grateful to share our days with your little ones.',upto:'We made paper snowflakes, practised our winter songs and went on a "find something red" walk around the block. The children have loved sensory bins filled with pinecones and cinnamon sticks.',rooms:{it:'Lots of first words this month! We\'re exploring textures and stacking blocks taller every day.',pk:'Our preschoolers are counting down to winter break and writing letters to Santa.'}});if(n2)Object.assign(n2,{kind:'nl',month:pm,hello:'Thank you for a wonderful month! A reminder that the centre is nut-free, so please check snacks and lunches before you pack them.',upto:'The toddlers loved painting with leaves, and the preschool room built an amazing cardboard castle.',rooms:{}});S.nlV=1}
+function closInit(){nlMig();if(!S.closures){const y=+today.slice(0,4);S.closures=[{id:'c1',name:'Winter break',from:y+'-12-24',to:(y+1)+'-01-01',pay:'vac'},{id:'c2',name:'Summer break',from:(y+1)+'-08-23',to:(y+1)+'-08-27',pay:'vac'}];S.events=(S.events||[]).filter(e=>e.title!=='Winter break begins')}
   if(S.statV!==1){S.weSet=S.weSet||{rate:6,cap:195,stat:15};S.weSet.payStat=true;S.statV=1}}
 const brkOn=d=>(S.closures||[]).find(c=>c.from<=d&&d<=c.to&&!holName(d));
 function closuresAll(){const y=+today.slice(0,4),st=[];[y,y+1].forEach(yy=>Object.entries(statHols(yy)).forEach(([d,n])=>st.push({id:'st'+d,name:n,from:d,to:d,type:'stat',auto:1})));return st.concat((S.closures||[]).map(c=>Object.assign({type:'brk'},c))).sort((a,b)=>a.from<b.from?-1:1)}
@@ -706,7 +722,7 @@ function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==
   return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
   <div class="stats sb"><div class="st n"><b>${paid.length} / ${F.length}</b><span>Paid</span></div><div class="st n"><b>${esc(c0(tot/100))}</b><span>Received</span></div><div class="st n"><b class="${un.length?'neg':''}">${esc(c0(un.reduce((s,f)=>s+f.fee,0)/100))}</b><span>Outstanding · ${un.length} ${un.length===1?'family':'families'}</span></div></div>
   <div class="pfb"><div class="fgrp"><span class="flab">Room</span><div class="segw" role="group" aria-label="Room">${[['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']].map(([k,t])=>`<button data-prm="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div></div><div class="fgrp"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
-  ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length}) →</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}
+  ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}
   ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rcard"><div class="rhead rh2 rband"><h3>${esc(ROOMFULL(r))}</h3><div class="rc2"><b>${n} / ${L.length} paid</b>${n<L.length?`<small>${esc(c0(L.filter(f=>!P[f.id]).reduce((s,f)=>s+f.fee,0)/100))} outstanding</small>`:''}</div></div><div class="soft">${list(L)}</div></div>`}).join('')}
   <p class="note">Parents see their payment as received and can download a receipt as soon as you mark it paid.</p>`}
 function remind(ids){const fs=ids.map(id=>S.fam.find(x=>x.id===id)).filter(Boolean);if(!fs.length)return;
@@ -760,7 +776,7 @@ function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM+'-01';
   $('#py').onclick=()=>{const a=Math.round(parseFloat($('#pa').value.replace(/[$,]/g,''))*100),dt=$('#pd').value;if(!(a>0)){$('#pe').textContent='Please enter the amount received.';return}if(!dt){$('#pe').textContent='Please choose the date.';return}
     S.pay[payM]=S.pay[payM]||{};S.pay[payM][f.id]={at:dt,amt:a};save();closeDlg();render();toast(f.child+' marked as paid.')}}
 function aNews(){const L=[...S.news].sort((a,b)=>a.at<b.at?1:-1);
-  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="soft plain">${L.map(n=>`<div class="li"><div class="m"><b>${esc(n.title)}</b><span>${esc(fMed(n.at))} · ${esc(toLab(n.to))}${n.file?' · PDF attached':''}</span></div><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></div>`).join('')||'<div class="empty">No newsletters yet.</div>'}</div>
+  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="cngrid">${L.map(n=>`<div class="cncard ad">${nlMini(n)}<span class="cnact"><span class="cnpd">Posted ${esc(fMed(n.at))}</span><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></span></div>`).join('')||'<div class="empty">No newsletters yet.</div>'}</div>
   <div class="secgap"></div>${admT('Don\'t','forget list.','Upcoming calendar events show on families\' home page automatically. Add anything else here, like a warm hat.')}<button class="btn fill addb" id="tdn">+ Add a reminder</button><div class="soft plain bul">${(S.todo||[]).map(t=>`<div class="li"><div class="m"><b>${esc(t.text)}</b><span>${esc(toLab(t.to))}${t.until?' · shows until '+esc(fShort(t.until)):''}${t.until&&t.until<today?' · ended':''}</span></div><button class="mini r" data-dtd="${esc(t.id)}">Delete</button></div>`).join('')||'<div class="empty">Nothing on the list yet.</div>'}</div>`}
 function todoDlg(){let to='all';openDlg(`<button class="x" aria-label="Close">×</button><h2>Add a reminder</h2><p>Shows on families\' home page under Don\'t forget!, next to upcoming events.</p><div class="fld"><label for="tdt">Reminder</label><input class="inp" id="tdt" maxlength="80" placeholder="e.g. Bring rain boots"></div><div class="fld"><label>Who sees it</label>${whoPick('all')}</div><div class="fld"><label for="tdu">Hide after <span class="opt">(optional)</span></label><input class="inp" id="tdu" type="date" min="${today}"></div><p class="err" id="tder" role="alert"></p><button class="btn fill blk" id="tds">Add reminder</button>`);
   wireWho(v=>to=v);$('#tds').onclick=()=>{const t=$('#tdt').value.trim();if(!t)return $('#tder').textContent='Please write the reminder.';S.todo=S.todo||[];S.todo.push({id:'t'+Date.now(),text:t,to,until:$('#tdu').value||''});save();closeDlg();render();toast('Reminder added.')}}
@@ -781,17 +797,23 @@ function calGrid(adm,f){let m=calM,sel=null;
     $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('[data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
     if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
   draw()}
-function newsDlg(){let to='all',file=null,photos=[];
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>Post a newsletter</h2><p>Families see it in their portal right away.</p><div class="fld"><label for="nt">Title</label><input class="inp" id="nt" maxlength="90" placeholder="e.g. January at Clarke"></div><div class="fld"><label for="nb">Message</label><textarea class="inp" id="nb" placeholder="Write your newsletter here"></textarea></div>
-  <div class="fld"><label>Photos <span class="opt">(optional)</span></label><div class="phw" id="phw"></div></div><div id="nfw"></div><div class="fld"><label>Program</label>${whoPick('all')}</div><p class="err" id="ne2" role="alert"></p><button class="btn fill blk" id="np">Post newsletter</button>`);
-  const drawP=()=>{$('#phw').innerHTML=photos.map((ph,i)=>`<div class="pht"><img src="${ph}" alt=""><button type="button" data-phx="${i}" aria-label="Remove photo">×</button></div>`).join('')+(photos.length<6?'<button type="button" class="phadd" id="pha">+ Add photos</button>':'');
+function newsDlg(){let photos=[];const mo=today.slice(0,7);
+  openDlg(`<button class="x" aria-label="Close">×</button><div id="nform"><h2>Post a newsletter</h2><p>Fill in what you like. Empty sections are skipped. Coming up and Don't forget fill in from your calendar and reminders.</p>
+  <div class="fld"><label for="nmo">Month</label><input class="inp" type="month" id="nmo" value="${mo}"></div>
+  <div class="fsec"><h3>A note from you</h3><div class="fld"><label for="nhe">Hello message</label><textarea class="inp" id="nhe" placeholder="Hello Clarke families! …"></textarea></div></div>
+  <div class="fsec"><h3>What we've been up to</h3><div class="fld"><label for="nup">Story</label><textarea class="inp" id="nup" placeholder="What the children have been doing this month"></textarea></div><div class="fld"><label>Photos <span class="opt">(optional)</span></label><div class="phw" id="phw"></div></div><div class="fld"><label for="ncp">Photo caption <span class="opt">(optional)</span></label><input class="inp" id="ncp" maxlength="60" placeholder="e.g. Snowflake art day"></div></div>
+  <div class="fsec"><h3>Room highlights</h3><div class="fld"><label for="nri">Infant &amp; Toddler</label><textarea class="inp sm" id="nri"></textarea></div><div class="fld"><label for="nrp">Preschool</label><textarea class="inp sm" id="nrp"></textarea></div></div>
+  <div class="fsec"><h3>Added for you</h3><label class="ckl"><input type="checkbox" id="nau" checked> Coming up <span class="opt">(events and closures from your calendar)</span></label><label class="ckl"><input type="checkbox" id="nar" checked> Don't forget <span class="opt">(your reminders)</span></label></div>
+  <p class="err" id="ne2" role="alert"></p><button class="btn blk" id="npv">Preview</button><button class="tbtn" id="np"><img src="/img/bear-face.png" alt="">Post newsletter</button></div><div id="nprev" hidden></div>`);
+  const drawP=()=>{$('#phw').innerHTML=photos.map((ph,i)=>`<div class="pht"><img src="${ph}" alt=""><button type="button" data-phx="${i}" aria-label="Remove photo">×</button></div>`).join('')+(photos.length<4?'<button type="button" class="phadd" id="pha">+ Add photos</button>':'');
     $$('[data-phx]').forEach(b=>b.onclick=()=>{photos.splice(+b.dataset.phx,1);drawP()});
-    if($('#pha'))$('#pha').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=async()=>{for(const x of [...i.files].slice(0,6-photos.length)){try{photos.push(await shrink(x))}catch(e){toast('One photo couldn\'t be added.')}}drawP()};i.click()}};drawP();
-  const drawF=()=>{$('#nfw').innerHTML=file?`<div class="att" style="margin:0 0 14px"><b>${esc(file.name)}</b><button class="mini r" id="nfx">Remove</button></div>`:`<button class="mini" id="nfa" style="margin:0 0 16px">Attach a PDF (optional)</button>`;
-    if($('#nfx'))$('#nfx').onclick=()=>{file=null;drawF()};if($('#nfa'))$('#nfa').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.pdf,image/*';i.onchange=()=>{const x=i.files[0];if(!x)return;if(x.size>3e6){toast('Please choose a file under 3 MB for the demo.');return}const fr=new FileReader();fr.onload=()=>{file={name:x.name,data:fr.result};drawF()};fr.readAsDataURL(x)};i.click()}};drawF();
-  wireWho(v=>to=v);
-  $('#np').onclick=()=>{const t=$('#nt').value.trim(),b=$('#nb').value.trim();if(!t){$('#ne2').textContent='Please add a title.';return}if(!b&&!file&&!photos.length){$('#ne2').textContent='Please write a message, add photos or attach a PDF.';return}
-    S.news.push({id:'n'+Date.now(),title:t,body:b,file,photos,to,at:today});save();closeDlg();render();toast('Newsletter posted!')}}
+    if($('#pha'))$('#pha').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=async()=>{for(const x of [...i.files].slice(0,4-photos.length)){try{photos.push(await shrink(x))}catch(e){toast('One photo couldn\'t be added.')}}drawP()};i.click()}};drawP();
+  const get=()=>{const m=$('#nmo').value||mo;return {id:'n'+Date.now(),kind:'nl',month:m,title:mLab(m+'-01').split(' ')[0]+' at Clarke',hello:$('#nhe').value.trim(),upto:$('#nup').value.trim(),capt:$('#ncp').value.trim(),rooms:{it:$('#nri').value.trim(),pk:$('#nrp').value.trim()},noUp:!$('#nau').checked,noRem:!$('#nar').checked,photos:photos.slice(),file:null,to:'all',at:today}},
+    empty=n=>!n.hello&&!n.upto&&!n.photos.length&&!n.rooms.it&&!n.rooms.pk;
+  $('#npv').onclick=()=>{const n=get();if(empty(n)){$('#ne2').textContent='Please write at least one section first.';return}$('#ne2').textContent='';$('#nform').hidden=true;$('#dlg').classList.add('dnl');$('#nprev').hidden=false;$('#nprev').innerHTML=`<p class="pvh">Preview · this is what families will see</p>${nlHTML(n)}<div class="pvb"><button class="btn" id="pvback">Keep editing</button><button class="tbtn" id="pvpost"><img src="/img/bear-face.png" alt="">Post newsletter</button></div>`;$('#dlg').scrollTop=0;
+    $('#pvback').onclick=()=>{$('#nprev').hidden=true;$('#nform').hidden=false;$('#dlg').classList.remove('dnl')};$('#pvpost').onclick=()=>$('#np').onclick()};
+  $('#np').onclick=()=>{const n=get();if(empty(n)){$('#nprev').hidden=true;$('#nform').hidden=false;$('#ne2').textContent='Please write at least one section first.';return}
+    S.news.push(n);save();closeDlg();render();toast('Newsletter posted!')}}
 function aCal(){const L=allEv().concat(tourEvs()).filter(e=>e.date.startsWith(calM)).sort((a,b)=>a.date<b.date?-1:1);
   return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button><div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=monAdd(ym,-3)?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>
   <div class="soft plain">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i)}<div class="evs">${g.e.map(e=>`<div class="evi"><div class="t"><b>${esc(e.title)}</b>${(e.l||[e.details,toLab(e.to)]).filter(Boolean).map((x,j,a)=>`<span${e.to==='tour'&&j===a.length-1?' class="pv"':''}>${esc(x)}</span>`).join('')}</div><div class="eva">${e.cl?(e.auto?'<span class="tx mut">Stat holiday</span>':`<button class="mini" data-ce="${e.cid}">Edit</button>`):e.enr?`<button class="mini" data-eo2="${e.enr}">Open</button>`:`<button class="mini" data-ee="${e.id}">Edit</button><button class="mini r" data-de="${e.id}">Delete</button>`}</div></div>`).join('')}</div></div>`).join('')})()||'<div class="empty">Coming soon!</div>'}</div>
@@ -889,7 +911,7 @@ function spotCard(g){const P=spotPlan(),rooms=g==='pk'?[3]:[1,2],n=rooms.reduce(
   const room=first&&first.room?first.room:rooms[0],st=first?(first.date.slice(8)==='01'?first.date:nextM(first.date.slice(0,7)+'-01')):'';
   return `<div class="spc"><div class="sph"><h4>${g==='pk'?'Preschool':'Infant & Toddler'}</h4><span class="tx ${n>cap?'bad':open?'ok':'mut'}">${n>cap?`Over capacity (${n}/${cap})`:open?`${open} open now (${n}/${cap})`:`Full (${n}/${cap})`}</span></div>
   <div class="spm">${rows.map(r=>`<div class="smr"><div class="smt"><b>${esc(mLab(r.k+'-01'))}</b><span class="scn">${r.free?`<em class="sred">${pl(r.free,'spot')} available</em>`:''}${r.offd?`<em class="sorg">${pl(r.offd,'spot')} offered</em>`:''}${r.taken?`<em class="sgrn">${pl(r.taken,'spot')} taken</em>`:''}</span></div><span class="why">${esc(r.why)}</span></div>`).join('')||`<div class="smr"><span class="why">No spots opening in the next 12 months</span></div>`}</div>
-  <div class="spn"><span class="spl1">${nx?`Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''} · prefers ${esc(nx.start?sLab(nx.start):'any time')}`:'No one on the waitlist'}</span><span class="spl2">${nx&&(first||open)?`<button class="tlk g spa" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${open?'':st}">Offer ${open?'open':esc(mShort(first.date))} spot →</button>`:`<span class="spa">${nx?'No open spots yet':''}</span>`}</span></div></div>`}
+  <div class="spn"><span class="spl1">${nx?`Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''} · prefers ${esc(nx.start?sLab(nx.start):'any time')}`:'No one on the waitlist'}</span><span class="spl2">${nx&&(first||open)?`<button class="tlk g spa" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${open?'':st}">Offer ${open?'open':esc(mShort(first.date))} spot</button>`:`<span class="spa">${nx?'No open spots yet':''}</span>`}</span></div></div>`}
 function eRight(e){const s=e.stage;
   if(s==='wait')return `<span class="tx">Preferred start: ${e.start?esc(sLab(e.start)):'not sure'}</span>`;
   if(s==='inq'){if(e.toured)return `<span class="tx ok">Toured${e.tour&&e.tour.date?' '+esc(sLab(e.tour.date)):''}</span>`;if(e.tour&&e.tour.date)return `<span class="tx ${e.tour.date<today?'bad':''}">Tour ${esc(sLab(e.tour.date))}, ${esc(tm12(e.tour.time))}</span>`;return '<span class="tx">No tour yet</span>'}
@@ -898,10 +920,10 @@ function eRight(e){const s=e.stage;
 const mShort=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'});const ageAt=e=>e.bday?(e.start&&e.start>today&&!['enr'].includes(e.stage)?ageTxt(ageM(e.bday,e.start))+' in '+mShort(e.start):ageTxt(ageM(e.bday))):'';
 const eSub=e=>`${esc(GRPL[grpOf(e)])}${e.bday?' · '+esc(ageAt(e)):''}${e.start&&!['wait','enr'].includes(e.stage)?' · prefers '+esc(sLab(e.start)):''}`;
 const oRow=e=>{const o=e.offer,ag=Math.round((new Date(today+'T12:00')-new Date(o.at+'T12:00'))/864e5),late=o.deadline<today;
-  const rem=o.rem?`<span class="oa ok">✓ Reminder sent ${esc(sLab(o.rem))}</span>`:ag<3?`<span class="oa dis" title="Too soon to remind">Send reminder<small>too soon (offered ${daysAgo(o.at)})</small></span>`:`<button class="oa org" data-ta="orem" data-tid="${e.id}">Send reminder</button>`;
-  return `<div class="orow2"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${esc(ROOMFULL(o.room))}</small><small class="ep">${esc(ePN(e))}</small><span class="odates"><small><b>Offered:</b> ${esc(sLab(o.at))} (${daysAgo(o.at)})</small><small class="${late?'bad':''}"><b>${late?'Answer was due:':'Answer by:'}</b> ${esc(sLab(o.deadline))}${late?' · no answer yet':''}</small></span></span></button><div class="oacts">${rem}<button class="oa grn" data-ta="move" data-tid="${e.id}">Enroll ✓</button><button class="oa red" data-ta="decl" data-tid="${e.id}">Declined</button></div></div>`};
+  const rem=o.rem?`<span class="oa ok">✓ Reminder sent ${esc(sLab(o.rem))}</span>`:ag<1?`<span class="oa dis" title="Too soon to remind">Send reminder<small>available tomorrow</small></span>`:`<button class="oa org" data-ta="orem" data-tid="${e.id}">Send reminder</button>`;
+  return `<div class="orow2"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small class="orm">${esc(ROOMFULL(o.room))}</small><small class="ep opn"><span class="opl">Parents:</span> ${esc(ePN(e))}</small><span class="odates"><small><b>Offered:</b> ${esc(sLab(o.at))} (${daysAgo(o.at)})</small><small class="${late?'bad':''}"><b>${late?'Answer was due:':'Answer by:'}</b> ${esc(sLab(o.deadline))}${late?' · no answer yet':''}</small></span></span></button><div class="oacts">${rem}<button class="oa grn" data-ta="move" data-tid="${e.id}">Enroll</button><button class="oa red" data-ta="decl" data-tid="${e.id}">Declined</button><button class="oa nv" data-ta="wdr" data-tid="${e.id}">Withdraw offer</button></div></div>`};
 const dRow=e=>{const at=e.closedAt||((e.log||[]).find(l=>/^Closed/.test(l.t))||{}).d||today;return `<div class="orow2"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${esc(GRPL[grpOf(e)])}${e.bday?' · '+esc(ageAt(e)):''}</small><small class="ep">${esc(ePN(e))}</small><span class="odates"><small><b>Closed:</b> ${esc(sLab(at))}${e.closed?' · '+esc(e.closed):''}</small></span></span></button><div class="oacts"><button class="oa grn" data-ro="${e.id}">Reopen</button></div></div>`};
-const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small>${e.sib?'<small class="esib">Sibling at Clarke</small>':''}</span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
+const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small>${e.lastOff&&e.stage==='wait'?`<small class="eoff">${esc(e.lastOff.t)} ${esc(sLabS?sLabS(e.lastOff.d):e.lastOff.d)}${e.lastOff.why?' · '+esc(e.lastOff.why[0].toLowerCase()+e.lastOff.why.slice(1)):''}</small>`:''}${e.sib?'<small class="esib">Sibling at Clarke</small>':''}</span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
   ${cm.length?`<div class="ecms">${cm.slice(0,2).map((c,i)=>`<p class="ec"><span class="ect"><span>${esc(sLab(c.d))}</span> · ${esc(c.t)}</span><button class="cx" data-cxr="${e.id}|${i}" aria-label="Delete comment" title="Delete comment">×</button></p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}</div>`:''}<div class="crow"><span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
 let ecM=today.slice(0,7),ecD='';
 function calItems(){const L=[],P=spotPlan();S.enr.filter(upTour).forEach(e=>L.push({d:e.tour.date,c:'t',t:`Tour · ${e.child}, ${tm12(e.tour.time)}`,id:e.id}));S.enr.filter(e=>e.stage==='offer').forEach(e=>L.push({d:e.offer.deadline,c:'o',t:`Answer due · ${e.child}`,id:e.id}));
@@ -938,7 +960,8 @@ function eMail(e,k,after){const to=eParents(e).filter(x=>x[1]);if(!to.length){to
     $('#tps').onchange=()=>{cur=$('#tps').value;draw()};
     $('#msd').onclick=()=>{const s=$('#ms').value.trim();if(!s)return;if(cur==='trem'&&e.tour)e.tour.rem=today;if(cur==='orem'&&e.offer)e.offer.rem=today;eLog(e,'Emailed: '+s);save();closeDlg();render();toast('Email sent to '+eHi(e)+' (demo).')};
     if($('#msk'))$('#msk').onclick=()=>{closeDlg();render()}};draw()}
-const dayInfo=d=>{const C=closuresAll().filter(c=>c.from<=d&&c.to>=d).sort((a,b)=>(b.type==='stat')-(a.type==='stat'));return {cl:C.length?{name:C.map(c=>c.name).join(' · ')}:null,ev:S.events.filter(x=>x.date===d)}},
+const bizAdd=(d,n)=>{let x=d;while(n>0){x=addD(x,1);if(!WK(x)&&!closuresAll().some(c=>c.from<=x&&c.to>=x))n--}return x},
+dayInfo=d=>{const C=closuresAll().filter(c=>c.from<=d&&c.to>=d).sort((a,b)=>(b.type==='stat')-(a.type==='stat'));return {cl:C.length?{name:C.map(c=>c.name).join(' · ')}:null,ev:S.events.filter(x=>x.date===d)}},
 tNoteWire=()=>{const td=$('#td');if(!td)return;let n=$('#tnote');if(!n){n=document.createElement('p');n.id='tnote';n.className='tnote';const r=td.closest('.row2')||td.parentElement;r.after(n)}const up=()=>{const d=td.value,I=d?dayInfo(d):{ev:[]};n.className='tnote'+(I.cl?' bad':'');n.textContent=!d?'':I.cl?`The centre is closed that day (${I.cl.name}). Please pick another date.`:I.ev.length?`Heads up: ${I.ev.map(x=>x.title).join(' and ')} ${I.ev.length>1?'are':'is'} that day.`:'';n.hidden=!n.textContent};td.addEventListener('input',up);td.addEventListener('change',up);up()},
 tourFields=(t,opt)=>{let d=t&&t.date&&t.date>=today?t.date:'';return `<div class="row2"><div class="fld"><label for="td">Tour date${opt?' <span class="opt">(optional)</span>':''}</label><input class="inp" type="date" id="td" min="${today}" value="${d}"></div><div class="fld"><label for="tt">Time</label><input class="inp" type="time" id="tt" step="900" value="${esc(t&&t.time||'10:00')}"></div></div>`};
 function tourDlg(e){let d=addD(today,1);while(WK(d))d=addD(d,1);const t=e.tour&&e.tour.date>=today?e.tour:{date:d,time:'10:00'};
@@ -951,9 +974,9 @@ function bookDlg(){const L=S.enr.filter(e=>['inq','wait'].includes(e.stage)&&!up
 function offerDlg(e,r0,s0){const g=itpk(e),rooms=g==='pk'?[3]:[1,2];let room=r0&&rooms.includes(r0)?r0:e.offer?e.offer.room:rooms[0];
   openDlg(`<button class="x" aria-label="Close">×</button><h2>Offer ${esc(eFirst(e))} a spot</h2><p>${esc(GRPL[grpOf(e)])} · ${esc(ageAt(e))}. The spot is secured once the registration form, signed policy and deposit are in.</p>
   ${rooms.length>1?`<div class="fld"><label>Room</label>${radRooms('orm',rooms,room)}</div>`:`<p class="hint">${esc(ROOMFULL(rooms[0]))} · ${roomN(rooms[0])} / ${CAP[rooms[0]]} children</p>`}
-  <div class="row2"><div class="fld"><label for="os2">Start</label>${startSel('os2',s0||e.start||m1(addD(today,30)))}</div><div class="fld"><label for="od">Answer by</label><input class="inp" type="date" id="od" min="${today}" value="${addD(today,7)}"></div></div>
+  <div class="row2"><div class="fld"><label for="os2">Start</label>${startSel('os2',s0||e.start||m1(addD(today,30)))}</div><div class="fld"><label for="od">Answer by</label><input class="inp" type="date" id="od" min="${today}" value="${bizAdd(today,3)}"><span class="hint">3 business days</span></div></div>
   <button class="btn fill blk" id="osv">Offer the spot and email the family</button>`);
-  $('#osv').onclick=()=>{if(rooms.length>1)room=+radVal('orm')||room;e.start=$('#os2').value||e.start;e.offer={room,at:today,deadline:$('#od').value||addD(today,7)};e.prevStage=e.stage;e.stage='offer';eLog(e,'Spot offered in '+ROOMFULL(room));save();eMail(e,'offer',1)}}
+  $('#osv').onclick=()=>{if(rooms.length>1)room=+radVal('orm')||room;e.start=$('#os2').value||e.start;e.offer={room,at:today,deadline:$('#od').value||bizAdd(today,3)};e.prevStage=e.stage;e.stage='offer';eLog(e,'Spot offered in '+ROOMFULL(room));save();eMail(e,'offer',1)}}
 function moveDlg(e){const g=itpk(e),rooms=g==='pk'?[3]:[1,2];let room=e.offer?e.offer.room:rooms[0];
   openDlg(`<button class="x" aria-label="Close">×</button><h2>Enroll ${esc(eFirst(e))}</h2><p>${esc(eFirst(e))} moves into Families with all their details, so nothing gets retyped. You can send the parents their portal invite from Families.</p>
   ${rooms.length>1?`<div class="fld"><label>Room</label>${radRooms('mrm',rooms,room)}</div>`:`<p class="hint">${esc(ROOMFULL(3))} · ${roomN(3)} / ${CAP[3]} children</p>`}<p class="err" id="mve"></p>
@@ -962,18 +985,28 @@ function moveDlg(e){const g=itpk(e),rooms=g==='pk'?[3]:[1,2];let room=e.offer?e.
   $('#mvy').onclick=()=>{chk();const parts=e.child.split(' '),band=room===3?'pk':(grpOf(e)==='pk'?'tod':grpOf(e));
     S.fam.push({id:'f'+Date.now(),childId:'n'+Date.now(),child:e.child,childFirst:parts[0],room,parent:e.p1,email:(e.e1||'').toLowerCase(),parent2:e.p2||'',email2:e.p2?(e.e2||'').toLowerCase():'',bill:'both',band,fee:feeOf(band),bday:e.bday||'',start:e.start||'',invitedAt:'',signedIn:false});
     e.stage='enr';e.enrRoom=room;e.prio=false;eLog(e,'Enrolled · '+ROOMFULL(room));save();closeDlg();render();toast(parts[0]+' is enrolled in Room '+room+'. Send their portal invite from Families.')}}
+function offerEnd(e,k){const W=k==='wdr',RS=['No response by the answer date','Family\'s needs changed'];
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${W?'Withdraw the offer':eFirst(e)+' declined'}</h2><p>${esc(e.child)} · ${esc(ROOMFULL(e.offer.room))}. The spot opens up again for the next family.</p>
+  ${W?`<div class="fld"><label>Reason</label><div class="radl col">${RS.map((r,i)=>`<label><input type="radio" name="wr" value="${i}" ${i?'':'checked'}>${r}</label>`).join('')}<label><input type="radio" name="wr" value="o">Other</label></div><input class="inp" id="wro" maxlength="100" placeholder="Type the reason" hidden></div>`:`<div class="fld"><label for="dnt">Note <span class="opt">(optional)</span></label><input class="inp" id="dnt" maxlength="100" placeholder="e.g. Wants a September start instead"></div>`}
+  <div class="fld"><label>Where do they go?</label><div class="radl col"><label><input type="radio" name="wg" value="wait" checked>Back to the waitlist <span class="opt">(keeps their star and comments)</span></label><label><input type="radio" name="wg" value="close">Close the file <span class="opt">(moves to Closed)</span></label></div></div>
+  <p class="err" id="oee" role="alert"></p><button class="btn fill blk" id="oes">${W?'Withdraw offer':'Save'}</button>`);
+  if(W)$$('input[name="wr"]').forEach(r=>r.onchange=()=>{$('#wro').hidden=radVal('wr')!=='o';if(!$('#wro').hidden)$('#wro').focus()});
+  $('#oes').onclick=()=>{let why='';if(W){const v=radVal('wr');why=v==='o'?$('#wro').value.trim():RS[+v];if(!why)return $('#oee').textContent='Please type the reason.'}else why=$('#dnt').value.trim();
+    const g=radVal('wg'),lab=(W?'Offer withdrawn':'Declined')+(why?' · '+why[0].toLowerCase()+why.slice(1):'');e.lastOff={t:W?'Offer withdrawn':'Declined',why,d:today};e.offer=null;
+    if(g==='close'){e.closed=(W?'Offer withdrawn':'Declined')+(why?' · '+why:'');e.closedAt=today;e.prev='wait';e.stage='dec';eLog(e,lab+' · file closed')}else{e.stage='wait';eLog(e,lab+' · back on the waitlist')}
+    save();closeDlg();render();toast(g==='close'?'File closed.':eFirst(e)+' is back on the waitlist.')}}
 function closeEDlg(e){openDlg(`<button class="x" aria-label="Close">×</button><h2>Close ${esc(eFirst(e))}'s file?</h2><p>Use this when a family declines or withdraws. It moves to the Closed tab, and you can reopen it any time.</p><div class="fld"><label for="cr">Reason <span class="opt">(optional)</span></label><input class="inp" id="cr" maxlength="100" placeholder="e.g. Found care closer to home"></div><button class="btn fill red blk" id="cry">Close file</button>`);
   $('#cry').onclick=()=>{e.closed=$('#cr').value.trim();e.closedAt=today;e.prev=e.stage;e.stage='dec';eLog(e,'Closed'+(e.closed?' · '+e.closed:''));save();closeDlg();render();toast('File closed.')}}
 function waitIt(e){e.stage='wait';e.waitAt=e.waitAt&&e.prev==='wait'?e.waitAt:today;if(e.toured===undefined)e.toured=!!(e.tour&&e.tour.date&&e.tour.date<=today);e.offer=null;eLog(e,'Added to the waitlist');save();eMail(e,'wait',1)}
 function eAct(id,a,el){const e=S.enr.find(x=>x.id===id);if(!e)return;
   if(a==='fup')return eMail(e,'fup');if(a==='orem')return eMail(e,'orem');if(a==='trem')return eMail(e,'trem');if(a==='tour')return tourDlg(e);if(a==='wait')return waitIt(e);if(a==='move')return moveDlg(e);
   if(a==='offer')return offerDlg(e,el&&+el.dataset.troom||0,el&&el.dataset.tst||'');
-  if(a==='decl')return closeEDlg(e);if(a==='back'){e.stage='wait';e.offer=null;eLog(e,'Back on the waitlist');save();render();return toast(eFirst(e)+' is back on the waitlist.')}
+  if(a==='decl')return e.stage==='offer'?offerEnd(e,'decl'):closeEDlg(e);if(a==='wdr')return offerEnd(e,'wdr');if(a==='back'){e.stage='wait';e.offer=null;eLog(e,'Back on the waitlist');save();render();return toast(eFirst(e)+' is back on the waitlist.')}
   if(a==='toured'){e.toured=true;eLog(e,'Toured the centre');save();render();return toast('Marked as toured.')}}
 function enrInfo(e){const s=e.stage,B=(id,t,f)=>`<button class="btn ${f?'fill ':''}sm" id="${id}">${t}</button>`,ut=upTour(e);
   const acts={inq:(ut?B('a_d','Mark as toured',!e.toured&&e.tour.date<=today)+B('a_t','Change the tour')+B('a_r','Send tour reminder'):B('a_t',e.toured?'Book another tour':'Book a tour',!e.toured))+B('a_w','Add to waitlist',!!e.toured)+B('a_o','Offer a spot'),
     wait:B('a_o','Offer a spot',1)+(ut?B('a_t','Change the tour')+B('a_r','Send tour reminder'):B('a_t',e.toured?'Book another tour':'Book a tour')),
-    offer:B('a_m','Enroll',1)+B('a_f','Send reminder')+B('a_b','Back to waitlist'),enr:'',dec:B('a_re','Reopen',1)}[s];
+    offer:B('a_m','Enroll',1)+B('a_f','Send reminder')+B('a_dc','Declined')+B('a_wd','Withdraw offer'),enr:'',dec:B('a_re','Reopen',1)}[s];
   const fi=[['Birthday',e.bday?fMed(e.bday)+' · '+ageTxt(ageM(e.bday)):'Not added'],['Wants to start',(e.start?mLab(e.start):'Not sure yet')+' · '+GRPL[grpOf(e)]+' program'],['Days needed',e.days||'Mon–Fri'],
     e.tour&&e.tour.date?['Tour',fLong(e.tour.date)+', '+tm12(e.tour.time)+(e.toured?' · toured':e.tour.rem?' · reminder sent':'')]:null,s==='wait'?['On the waitlist since',fMed(e.waitAt)]:null,s==='offer'?['Offer',ROOMFULL(e.offer.room)+' · answer by '+fMed(e.offer.deadline)]:null,s==='enr'?['Enrolled',ROOMFULL(e.enrRoom)]:null,s==='dec'&&e.closed?['Closed',e.closed]:null,e.sib?['Sibling','Has a sibling at Clarke']:null].filter(Boolean);
   const act=!['enr','dec'].includes(s);
@@ -989,7 +1022,7 @@ function enrInfo(e){const s=e.stage,B=(id,t,f)=>`<button class="btn ${f?'fill ':
   on('a_t',()=>tourDlg(e));on('a_w',()=>waitIt(e));on('a_o',()=>offerDlg(e));on('a_m',()=>moveDlg(e));on('a_r',()=>eMail(e,'trem'));on('a_f',()=>eMail(e,'orem'));on('a_e',()=>eMail(e,s==='offer'?'orem':ut?'trem':'fup'));on('a_x',()=>enrDlg(e));on('a_c',()=>closeEDlg(e));
   on('a_d',()=>{e.toured=true;eLog(e,'Toured the centre');re();toast('Marked as toured.')});
   const chg=(id,f)=>{if($('#'+id))$('#'+id).onchange=f};chg('a_p',()=>{e.prio=$('#a_p').checked;re()});chg('a_tg',()=>{e.toured=$('#a_tg').checked;if(e.toured)eLog(e,'Toured the centre');re()});chg('a_sb',()=>{e.sib=$('#a_sb').checked;if(e.sib)e.prio=true;re()});
-  on('a_b',()=>{eAct(e.id,'back');enrInfo(e)});
+  on('a_b',()=>{eAct(e.id,'back');enrInfo(e)});on('a_dc',()=>offerEnd(e,'decl'));on('a_wd',()=>offerEnd(e,'wdr'));
   on('a_re',()=>{e.stage=e.prev&&e.prev!=='dec'?e.prev:'inq';e.closed='';eLog(e,'Reopened');re()});
   on('cma',()=>{const t=$('#cmt').value.trim();if(!t)return $('#cmt').focus();e.cm=e.cm||[];e.cm.unshift({d:today,t});re();toast('Comment added.')});
   $$('[data-cx]').forEach(b=>b.onclick=()=>askDel('Delete this comment?','This can\'t be undone.',()=>{e.cm.splice(+b.dataset.cx,1);re();toast('Comment deleted.')},()=>enrInfo(e)));
@@ -1599,6 +1632,85 @@ button.tr{cursor:default}
 .kd-cl{display:inline-block;width:11px;height:11px;border-radius:3px;background:#e6dfd3!important;margin-right:5px}
 .tnote{margin:-4px 0 12px;font-size:14.5px;color:var(--n);background:#f6f8fc;border-radius:10px;padding:8px 12px}
 .tnote.bad{color:var(--red);background:#fbeeec}
+
+/* 68 newsletter */
+.cnl{background:#fffdf9;border-radius:26px;overflow:hidden;border:1.5px solid var(--n);color:var(--n);text-align:left;max-width:640px;margin:0 auto}
+.cnm{position:relative;background:var(--cr);padding:30px 30px 22px;overflow:hidden}
+.cnm::before{content:'';position:absolute;inset:0;background-image:radial-gradient(var(--p) 2.2px,transparent 2.6px);background-size:22px 22px;opacity:.35}
+.cnb{position:absolute;top:0;left:0;right:0;height:24px;display:flex;justify-content:space-around}
+.cnb i{width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid var(--g)}
+.cnb i:nth-child(3n+2){border-top-color:var(--o)}.cnb i:nth-child(3n){border-top-color:var(--n)}
+.cni{position:relative;display:flex;align-items:center;gap:8px}
+.cni>img{width:140px;margin:6px -4px -36px -8px;flex:none}
+.cnt small{display:block;font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gd)}
+.cnt h2{margin:2px 0 6px!important;font-size:44px!important;line-height:.95;font-weight:900;letter-spacing:-.02em;color:var(--n)}
+.cnt h2 em{font-style:normal;color:var(--g)}
+.cmo{font-size:19px;font-weight:800;color:var(--n)}
+.cnbody{padding:24px 30px 28px}
+.cnh{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1.5px solid var(--n);border-radius:20px;padding:18px 20px}
+.cnh img{width:56px;flex:none}
+.cnh b{display:block;font-size:18px;margin-bottom:4px}
+.cnh p{margin:0;font-size:15.5px;line-height:1.55;color:var(--soft);white-space:pre-line}
+.cnh .sig{display:block;margin-top:8px;font-weight:800;color:var(--gd)}
+.cns{margin-top:26px}
+.nsh{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.nsh img{width:30px}
+.nsh h3{margin:0!important;font-size:22px!important;font-weight:900;color:var(--n)}
+.nsh h3::after{display:none!important}
+.nsh h3 em{font-style:normal;color:var(--g)}
+.cnp{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;border-radius:18px;overflow:hidden}
+.cnp .phb{padding:0;border:0;background:none;cursor:pointer;display:block}
+.cnp .phb img{width:100%;height:190px;object-fit:cover;display:block}
+.cnc{position:absolute;left:12px;bottom:12px;background:#fffdf9;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px}
+.cntx{font-size:15.5px;line-height:1.6;color:var(--soft);margin:12px 0 0;white-space:pre-line}
+.cnr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cnr .rm{border-radius:18px;padding:16px 56px 18px 18px;position:relative;overflow:hidden}
+.cnr .rm.it{background:#eef5e6}.cnr .rm.pk{background:#fdeedd}
+.cnr .rm b{display:block;font-size:16.5px;font-weight:800;margin-bottom:6px}
+.cnr .rm p{margin:0;font-size:14.5px;line-height:1.5;color:var(--soft)}
+.cnr .rm img{position:absolute;right:-10px;bottom:-12px;width:62px;transform:rotate(-12deg)}
+.cnr .rm:only-child{grid-column:1/-1}
+.cnu{display:flex;flex-direction:column;gap:10px}
+.cnu .ui{display:flex;align-items:center;gap:14px}
+.cnu .ui b{display:block;font-size:16px}.cnu .ui span{font-size:14.5px;color:var(--soft)}
+.cnf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cnf li{display:flex;gap:10px;align-items:center;font-size:15.5px;background:#fff;border:1.5px dashed var(--p);border-radius:14px;padding:10px 14px}
+.cnf li i{font-style:normal;font-size:18px}
+.cnft{background:var(--n);color:#fff;padding:22px 30px;display:flex;align-items:center;gap:16px;margin-top:6px}
+.cnft img{width:80px;margin:-38px 0 -24px}
+.cnft b{display:block;font-size:19px}.cnft span{font-size:14px;opacity:.85}
+.cnl .att{margin-top:20px}
+#dlg.dnl{width:min(700px,100%)!important;padding:46px 16px 16px!important}
+#dlg.dnl .cnl{border:0}
+.pvh{margin:0 0 10px;padding:0 44px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);text-align:center}
+.pvb{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px}
+.pvb .tbtn{width:auto;margin:0}
+#npv{margin-bottom:4px}
+.inp.sm{min-height:70px}
+.ckl{display:flex;gap:10px;align-items:baseline;font-weight:700;color:var(--n);margin:8px 0}
+.cngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.cncard{display:flex;flex-direction:column;gap:10px;text-align:left;font:inherit;background:var(--cr);border:1.5px solid var(--n);border-radius:22px;padding:16px 18px;cursor:pointer;color:var(--n);position:relative;overflow:hidden}
+.cncard.ad{cursor:default}
+.cnmini{display:flex;gap:12px;align-items:center}
+.cnmini>img{width:62px;flex:none}
+.cnmini>span{display:flex;flex-direction:column;min-width:0}
+.cnmini small{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gd)}
+.cnmini b{font-size:21px;font-weight:900;color:var(--n)}
+.cnmini em{font-style:normal;font-size:14.5px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cnact{display:flex;align-items:center;gap:8px;border-top:1px solid var(--ln2);padding-top:10px}
+.cnpd{flex:1;font-size:14px;color:var(--soft)}
+.cncard .pmore{font-weight:800;color:var(--gd);font-size:15px}
+.ngrid .cncard{width:100%}
+@media (max-width:600px){.cnm{padding:28px 18px 18px}.cni>img{width:100px;margin-bottom:-26px}.cnt h2{font-size:34px!important}.cmo{font-size:17px}.cnbody{padding:20px 16px 24px}.cnr{grid-template-columns:1fr}.cnh{padding:14px}.cnh img{width:44px}.cnft{padding:18px}.cnft img{width:64px}.cngrid{grid-template-columns:1fr}}
+
+/* 69 */
+.orow2 .em .orm{margin-top:2px}
+.orow2 .em .opn{margin-top:6px}
+.opl{font-weight:700;color:var(--n)}
+.orow2 .odates{margin-top:10px!important}
+.oa.nv{color:var(--n)}
+.eoff{color:#a64f05!important;font-weight:600}
+.hint{display:block;font-size:13px;color:var(--soft);margin-top:4px}
 </style>
 </body>
 </html>
