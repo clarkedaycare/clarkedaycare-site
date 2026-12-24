@@ -136,6 +136,13 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
 /* close gap */ @media (min-width:761px){body section.close.close.close.close{padding-bottom:0!important;margin-bottom:0!important}}
 </style>
 <style>.licnote.licnote{margin:14px 0 0;max-width:440px;font-size:14px;line-height:1.45;font-weight:400;color:#43557d;white-space:normal;text-wrap:pretty}@media(max-width:760px){.licnote.licnote{font-size:14px}.close .licnote.licnote{text-align:center;margin-left:auto;margin-right:auto}}</style>
+<style>
+/* missed-field highlighting */
+body .fld input.bad,body .fld select.bad,body .fld textarea.bad{border-color:#c0392b!important;box-shadow:0 0 0 1.5px #c0392b!important;background:#fff6f5!important}
+body .fld .bad:focus{outline:3px solid rgba(192,57,43,.28)!important;outline-offset:2px}
+.fmsg{display:block;margin:2px 2px 0;font-size:15px;font-weight:600;line-height:1.35;color:#c0392b}
+.fsum.fsum{grid-column:1/-1;margin:0;text-align:center;font-size:17px;font-weight:700;line-height:1.4;color:#c0392b;text-wrap:balance}
+</style>
 </head>
 <body>
 <div class="root" style="background: #fcf3ec; color: #102a5c; font-family: Outfit, sans-serif; font-weight: 500; font-size: 19px; line-height: 1.5">
@@ -164,7 +171,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
 <h2 style="grid-column: 1 / -1; margin: 0; font-weight: 800; font-size: 34px; letter-spacing: -0.02em">Apply for care</h2>
 <p style="grid-column: 1 / -1; margin: -8px 0 0; font-size: 17px">Tell us when you need care and we’ll match your child with the right program. Joining the waitlist doesn’t guarantee a spot. We’ll contact you as spaces <span style="white-space: nowrap">are confirmed.</span></p>
 <label class="fld">Parent / guardian name<input type="text" name="Parent / guardian name" required autocomplete="name"></label>
-<label class="fld">Phone<input type="tel" name="Phone" autocomplete="tel"></label>
+<label class="fld">Phone<input type="tel" name="Phone" autocomplete="tel" required></label>
 <label class="fld" style="grid-column: 1 / -1">Email<input type="email" name="Email" required autocomplete="email"></label>
 <label class="fld">Child's name<input type="text" name="Child's name" required></label>
 <label class="fld">Child's date of birth or due date<span class="dob3" data-field="Child's date of birth or due date"><input type="hidden" name="Child's date of birth or due date"><select name="dob_month" aria-label="Month"><option value="">Month</option><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select><select name="dob_day" aria-label="Day"><option value="">Day</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option></select><select name="dob_year" aria-label="Year"><option value="">Year</option><option>2028</option><option>2027</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option></select></span></label>
@@ -175,6 +182,7 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
 
 <p class="priv" style="grid-column: 1 / -1; margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #43557d">Your information is kept confidential and used only to respond to <span style="white-space: nowrap">your application.</span></p>
 <p id="sendErr" hidden role="alert" style="grid-column: 1 / -1; margin: 0; text-align: center; color: #c0392b; font-weight: 600; font-size: 16px">Sorry, something went wrong. Please try again or email us at hello@clarkedaycare.com.</p>
+<p id="fsum" class="fsum" hidden role="alert">Almost there! Please fill in the boxes marked in red.</p>
 <button type="submit" style="grid-column: 1 / -1; justify-self: center; border: 0; cursor: pointer; background: #e06c0a; color: #ffffff; padding: 11px 40px; border-radius: 999px; font-family: Outfit, sans-serif; font-weight: 700; font-size: 19px">Submit application</button>
 <p class="licnote" style="grid-column:1/-1;justify-self:center;text-align:center;margin-top:0">Clarke Daycare Centre is currently in the licensing process. All enrolments are subject to licensing approval and space availability.</p>
 </form></div>
@@ -253,10 +261,44 @@ body .dob3 select{width:100%;min-width:0;padding-left:10px!important;padding-rig
   setup('', "Child's date of birth or due date", 'Preferred start date', 'Program');
   setup('sib', "Sibling's date of birth or due date", "Sibling's preferred start date", "Sibling's program");
   [add,rem].forEach(function(b){ if(b) b.addEventListener('click',function(){REQS.forEach(function(f){f();});}); });
+  // --- show every missed box in red, with a short reason ---
+  form.noValidate=true;
+  var MSG={'Parent / guardian name':'Please enter your name','Name':'Please enter your name','Phone':'Please enter your phone number','Email':'Please enter your email',"Child's name":'Please enter your child’s name','Preferred start date':'Please choose a start date',"Sibling's preferred start date":'Please choose a start date','Message':'Please enter your message'};
+  var sum=document.getElementById('fsum'), tried=false;
+  function groupOf(el){return el.closest('.dob3')||el;}
+  function check(){
+    var first=null, seen=[];
+    form.querySelectorAll('.bad').forEach(function(x){x.classList.remove('bad');x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');});
+    form.querySelectorAll('.fmsg').forEach(function(x){x.remove();});
+    form.querySelectorAll('input,select,textarea').forEach(function(el){
+      if(el.type==='hidden'||el.closest('[hidden]')) return;
+      var prog=/rogram$/.test(el.name), msg='';
+      if(prog){
+        // only when the dates are filled in but no program fits; the note under the box says why
+        var pre=el.name.indexOf('Sibling')===0?"Sibling's ":'';
+        var st=sel(pre?"Sibling's preferred start date":'Preferred start date');
+        var ds=form.querySelector('.dob3[data-field="'+(pre||"Child's ")+'date of birth or due date"]');
+        if(el.value||!st.value||[].some.call(ds.querySelectorAll('select'),function(x){return !x.value;})) return;
+      } else {
+        var need=el.required||el.name==="Sibling's preferred start date", v=(el.value||'').trim();
+        if(need&&!v) msg=el.closest('.dob3')?'Please choose the month, day and year':(MSG[el.name]||'Please fill this in');
+        else if(el.type==='email'&&v&&!el.checkValidity()) msg='Please check your email, for example name@email.com';
+        else return;
+      }
+      el.classList.add('bad'); el.setAttribute('aria-invalid','true'); first=first||el;
+      var g=groupOf(el), i=seen.indexOf(g);
+      if(msg&&i<0){ var m=document.createElement('span'); m.className='fmsg'; m.id='fm'+seen.length; m.textContent=msg; g.parentNode.insertBefore(m,g.nextSibling); g._mid=m.id; seen.push(g); }
+      if(msg) el.setAttribute('aria-describedby',g._mid);
+    });
+    sum.hidden=!first;
+    return first;
+  }
+  ['input','change'].forEach(function(t){form.addEventListener(t,function(){if(tried) check();});});
+  [add,rem].forEach(function(b){ if(b) b.addEventListener('click',function(){if(tried) check();}); });
   form.addEventListener('submit',function(e){
     e.preventDefault();
-    var progs=[].filter.call(form.querySelectorAll('select[name$="rogram"]'),function(x){return !x.closest('[hidden]')&&!x.value;});
-    if(progs.length){ var h=progs[0].parentNode.querySelector('.aghint'); if(h){h.style.color='#c0392b';} progs[0].parentNode.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    tried=true; var miss=check();
+    if(miss){ miss.focus({preventScroll:true}); miss.closest('.fld').scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(sibWrap){sibWrap.querySelectorAll('input,select').forEach(function(el){el.disabled=sibWrap.hidden;});}
     var btn=form.querySelector('button[type=submit]'); var err=document.getElementById('sendErr');
     btn.disabled=true; if(err) err.hidden=true;
