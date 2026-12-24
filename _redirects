@@ -2,3 +2,5 @@
 /register       /apply       301
 /waitlist.html  /apply.html  301
 /waitlist       /apply       301
+/preschool.html /3-5-years.html 301
+/preschool      /3-5-years      301
