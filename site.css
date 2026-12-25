@@ -1,0 +1,59 @@
+/* Shared by every public page. Loaded last, so it wins over the styles inside each page. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#programs{scroll-margin-top:20px}
+
+/* Phones: no line above the menu, the same on every page */
+body .hdr.hdr.hdr nav{border-top:0!important}
+
+/* Tablets: logo, menu and Apply now stay on one line */
+@media (min-width:761px) and (max-width:960px){
+ body .hdr.hdr.hdr{flex-wrap:nowrap!important;gap:20px!important}
+ body .hdr.hdr.hdr img{height:50px!important}
+ body .hdr.hdr.hdr nav{gap:22px!important;font-size:17px!important}
+ body .hdr.hdr.hdr nav a{white-space:nowrap}
+ body .hdr.hdr.hdr .btn.btn,body .hdr.hdr.hdr .hreg.hreg{white-space:nowrap;padding:10px 22px!important;font-size:17px!important}
+}
+@media (min-width:761px) and (max-width:1000px){
+ body section.hero .in.in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px}
+ body section.hero .h1.h1{font-size:54px;text-wrap:balance}
+ body section.hero .h1.h1 em{white-space:nowrap}
+}
+
+/* Headings and short intros break into even lines, with no word left on its own */
+body .lead.lead,body .psub.psub,body .pph.pph,body .csub.csub,body .es.es{text-wrap:balance!important}
+body .pd.pd,body .pc p,body .card p,body .faq p,body .wq p{text-wrap:balance;text-wrap:pretty}
+body .pd.pd span[style*="nowrap"],body .lead.lead span[style*="space: nowrap"],body .psub.psub span[style*="nowrap"],body .faq p span[style*="nowrap"]{white-space:normal!important}
+body section.sec.hero.hero .lead.lead:not([style*="balance"]){text-wrap:pretty!important}
+body .lead .ln{display:block;white-space:nowrap}
+@media (max-width:760px){body .lead:has(.ln){font-size:min(19px,4.9vw)!important}}
+
+/* FAQ questions keep their colour when tapped */
+body .faq.faq summary:hover{color:#102a5c}
+
+/* Programs: small note under the age */
+body .pg-note{margin:16px 0 0;font-size:17px;line-height:1.45;color:#43557d;max-width:700px;text-wrap:balance}
+
+/* Programs: the day runs in two columns on computers */
+@media (min-width:900px){
+ body .pday.pday{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(4,auto);column-gap:56px;max-width:none}
+ body .pday.pday:has(li:nth-child(9)){grid-template-rows:repeat(5,auto)}
+ body .pday.pday:has(li:nth-child(11)){grid-template-rows:repeat(6,auto)}
+ body .pday.pday:not(:has(li:nth-child(9))) li:nth-child(4)::after,
+ body .pday.pday:has(li:nth-child(9)):not(:has(li:nth-child(11))) li:nth-child(5)::after,
+ body .pday.pday:has(li:nth-child(11)) li:nth-child(6)::after{display:none}
+}
+
+/* Apply form: small words beside a label */
+body .fld .opt{font-weight:500;color:#43557d}
+
+/* Thank you and page-not-found cards */
+body .msgcard{text-align:center;padding:48px 36px 44px!important;border-radius:22px}
+body .msgcard img{width:120px;height:auto;display:block;margin:0 auto}
+body .msgcard .mlinks{text-wrap:balance}
+body .msgcard h1{margin:14px 0 8px;font-weight:800;font-size:40px;line-height:1.1;letter-spacing:-.02em}
+body .msgcard p{margin:0 auto;max-width:460px;font-size:20px;text-wrap:balance}
+body .msgcard .mlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:20px;font-size:18px;font-weight:700}
+body .msgcard .mlinks a{color:#4f7a2a!important;text-decoration:none}
+body .msgcard .mlinks a:hover{text-decoration:underline}
+@media (max-width:760px){body .msgcard{padding:34px 20px 32px!important}body .msgcard h1{font-size:34px}body .msgcard p{font-size:18px}}
