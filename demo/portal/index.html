@@ -659,20 +659,21 @@ function aStaff(){finInit();const W=S.weSet;
   const hs=r=>[r.h.r+' h',r.h.st?r.h.st+' h stat holiday':'',r.h.sk?r.h.sk/8+' sick '+(r.h.sk>8?'days':'day'):'',r.h.vd?r.h.vd+' vacation '+(r.h.vd>1?'days':'day'):'',r.h.cl?r.h.cl+' closure '+(r.h.cl>1?'days':'day')+' (unpaid)':''].filter(Boolean).join(' · ');
   const dash='<i class="dz">—</i>';
   const SL=W.payStat?'Stat &amp; sick':'Sick';
-  const row=r=>`<button type="button" class="tr" aria-expanded="false"><span class="tn"><b>${esc(r.p.name)}</b><small>${esc(r.p.role)} · <span class="mh">${esc(ROOMFULL(r.p.room).replace(/Room \d$/,''))}</span>Room ${r.p.room}</small><small>${esc(rateLine(r.p)).replace(/^(.* = )/,'<span class="mh">$1</span>')} · ${esc(hs(r))}</small></span><span data-l="Base pay">${esc(c$(r.base))}</span><span data-l="${SL}">${r.ss?esc(c$(r.ss)):dash}</span><span data-l="Wage enh.">${r.p.ok?esc(c$(r.we)):dash}</span><span data-l="Vacation ${r.pct}%">${esc(c$(r.vac))}</span><span class="tg" data-l="Gross">${esc(c$(r.gross))}</span></button>`;
-  const thead=`<div class="th"><span>Educator</span><span>Base pay</span><span>${SL}</span><span>Wage enh.</span><span>Vacation</span><span>Gross</span></div>`;
-  const tot=`<div class="tr tot"><span class="tn"><b>Total</b><small>${R.length} educators<span class="mh"> · payday ${esc(SDN(pd))}</span></small></span><span data-l="Base pay">${esc(c$(T('base')))}</span><span data-l="${SL}">${T('ss')?esc(c$(T('ss'))):dash}</span><span data-l="Wage enh.">${esc(c$(T('we')))}</span><span data-l="Vacation">${esc(c$(T('vac')))}</span><span class="tg" data-l="Total gross">${esc(c$(T('gross')))}</span></div>`;
+  const W6=(S.weSet||{rate:6}).rate,rt=r=>n$(r.p.rate+(r.p.ok?W6:0))+'/h',hx=r=>hs(r).split(' · ').slice(1);
+  const row=r=>`<button type="button" class="tr" aria-expanded="false"><span class="tn"><b>${esc(r.p.name)}</b><small>${esc(r.p.role)}<span class="mo"> · ${esc(rt(r))} · ${r.h.r} h</span></small></span><span data-l="Hourly rate" class="hr2">${esc(rt(r))}${r.p.ok?`<small>${esc(n$(r.p.rate))} + ${esc(n$(W6))} ECEWE</small>`:''}</span><span data-l="Hours" class="hh">${r.h.r} h${hx(r).map(x=>`<small>${esc(x)}</small>`).join('')}</span><span data-l="Base pay">${esc(c$(r.base))}</span><span data-l="${SL}">${r.ss?esc(c$(r.ss)):dash}</span><span data-l="Wage enh.">${r.p.ok?esc(c$(r.we)):dash}</span><span data-l="Vacation ${r.pct}%">${esc(c$(r.vac))}</span><span class="tg" data-l="Gross">${esc(c$(r.gross))}</span></button>`;
+  const thead=`<div class="th"><span>Educator</span><span>Hourly rate</span><span>Hours</span><span>Base pay</span><span>${SL}</span><span>Wage enh.</span><span>Vacation</span><span>Gross</span></div>`;
+  const tot=`<div class="tr tot"><span class="tn"><b>Total</b><small>${R.length} educators</small></span><span class="hr2"></span><span data-l="Hours">${R.reduce((a,r)=>a+r.h.r,0)} h</span><span data-l="Base pay">${esc(c$(T('base')))}</span><span data-l="${SL}">${T('ss')?esc(c$(T('ss'))):dash}</span><span data-l="Wage enh.">${esc(c$(T('we')))}</span><span data-l="Vacation">${esc(c$(T('vac')))}</span><span class="tg" data-l="Total gross">${esc(c$(T('gross')))}</span></div>`;
   
   const prG=k=>ppRows(k).reduce((s,r)=>s+r.gross,0),toPay=[],past=[];
-  for(let k=kn-8;k<=kn+3;k++){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k),late=!pp&&d<today,f=ppStart(k)>=today,G=f?planned(()=>prG(k)):prG(k);
-    const amt=pp||e<today?esc(c$(G))+' gross':f?'About '+esc(c$(G)):esc(c$(G))+' so far';
+  for(let k=kn-8;k<=kn;k++){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k),late=!pp&&d<today,G=prG(k);
+    const amt=esc(c$(G))+(pp||e<today?' gross':' so far');
     const h=`<button class="li hb2" data-pk="${k}"><div class="m"><b>${esc(pRange(k)).replace(/(, \d{4})$/,pp?'$1':'<span class="mh">$1</span>')}</b><span>${amt}</span></div>${pp?`<span class="tx ok">✓ Paid ${esc(fShort(pp.at))}</span>`:`<span class="tx${late?' late':''}">${late?'Payday was':'Payday'} ${esc(SDN(d))}</span>`}</button>`;
     pp?past.unshift(h):toPay.push(h)}
   const hol=Object.entries(statHols(+ppEnd(ppK).slice(0,4))).filter(([d])=>d>=ppStart(ppK)&&d<=ppEnd(ppK));
   return `${admT('Staff','pay.','Paid every second Friday, one week after each pay period ends.')}${seg}
   <div class="mbar big"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>‹</button><label class="sr" for="ppsel">Pay period</label><select id="ppsel" class="ppsel">${(()=>{const o=[];for(let k=kn+3;k>=kn-8;k--){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k);o.push(`<option value="${k}" ${k===ppK?'selected':''}>${esc(pRange(k))}${pp?' ✓':''}</option>`)}return o.join('')})()}</select><button data-pp="1" aria-label="Later pay period" ${ppK>=kn+3?'disabled':''}>›</button></div>
   <div class="clm ppc"><div class="ppi"><div class="ppr"><span class="pl">${P?'Paid':'Payday'}</span><span class="pv">${P?`<b class="okc">✓ ${esc(SDN(P.at))}</b>`:`<b>${esc(SDN(pd))}</b>${pd!==addD(ppEnd(ppK),7)?' <small>(moved for the holiday)</small>':''}`}</span></div><div class="ppr"><span class="pl">${ended&&P?'Hours were due':'Send hours by'}</span><span class="pv"><b>${esc(SDN(sb))}</b> <small>(pay period ends ${esc(SDN(ppEnd(ppK)))})</small></span></div>${(()=>{const a=ppStart(ppK),b=ppEnd(ppK),C=closuresAll().filter(c=>c.from<=b&&c.to>=a);return C.length?`<div class="ppr"><span class="pl">Closures</span><span class="pv">${C.map(c=>`<span class="clz">${esc(c.to!==c.from?fShort(c.from<a?a:c.from)+' – '+fShort(c.to>b?b:c.to):fShort(c.from))} · ${esc(c.name)} · ${c.type==='stat'?'stat holiday, paid to eligible staff':c.pay==='vac'?'vacation days (unpaid without vacation days)':'unpaid'}</span>`).join('')}</span></div>`:''})()}</div><span class="cbtns"><button class="btn sm" id="ppd">Download hours</button>${P?`<button class="lnkb" id="ppu">Mark as not paid</button>`:ended?`<button class="btn fill sm" id="ppm">Mark as paid</button>`:''}</span></div>
-  <div class="soft tbl t6">${thead}${R.map(row).join('')}${tot}</div>
+  <div class="soft tbl t6">${thead}${[1,2,3].map(n=>{const L=R.filter(r=>r.p.room===n);return L.length?`<div class="trm">${esc(ROOMFULL(n))}</div>${L.map(row).join('')}`:''}).join('')}${tot}</div>
   <p class="note">Vacation pay is 4%, paid on each cheque. ${W.payStat!==false?' Stat holidays are paid as an average day\'s pay to staff employed 30+ days who worked 15 of the 30 days before.':' Stat holidays are not paid.'} ${fut?'This pay period hasn\'t started, so these amounts are estimates from planned shifts.':ended?'':'Hours count up to yesterday.'}</p>
   <div class="tit sm"><h2>Our <em>payrolls.</em></h2></div>
   <div class="rcard prg"><div class="rhead rh2 rband"><h3>To pay</h3></div><div class="soft">${toPay.join('')||'<div class="empty">Everything is paid.</div>'}</div></div>
@@ -1806,6 +1807,15 @@ button.tr{cursor:default}
 .ckey i,.kpick i{width:13px;height:13px;border-radius:4px;flex:none}
 .ckey i.g,.kpick i.g{background:var(--g)}.ckey i.n,.kpick i.n{background:var(--n)}
 @media (max-width:760px){.ckey{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:14px}}
+
+/* 73: staff pay grouped by room, with hours and rate columns */
+.tbl .trm{padding:11px 22px;font-size:16px;font-weight:800;color:var(--n);background:#f4f6fa;border-top:1.5px solid #8f9bb8;border-bottom:1.5px solid #8f9bb8;text-align:left}
+.tbl .th+.trm{border-top:0}
+.tbl .trm+.tr{border-top:0!important}
+.tbl.t6 .hh,.tbl.t6 .hr2{color:var(--n)}
+@media (min-width:1001px){.tbl.t6 .th,.tbl.t6 .tr{grid-template-columns:minmax(0,1.45fr) minmax(0,1.35fr) minmax(0,.9fr) repeat(4,minmax(0,.92fr)) minmax(0,1.1fr)!important}}
+@media (min-width:761px) and (max-width:1000px){.tbl.t6 .th,.tbl.t6 .tr{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.7fr) repeat(4,minmax(0,1fr)) minmax(0,1.1fr)!important;gap:8px;padding-left:14px;padding-right:14px;font-size:14.5px}.tbl .trm{padding-left:14px}.tbl.t6 .tr.tot>span:not(.tn),.tbl.t6 .tr>.tg{font-size:15.5px!important}}
+@media (max-width:760px){.tbl .trm{padding:10px 16px;font-size:15.5px}.tbl.t6 .tr.tot .hr2,.tbl.t6 .tr.open .hr2 small{display:none!important}}
 </style>
 </body>
 </html>
