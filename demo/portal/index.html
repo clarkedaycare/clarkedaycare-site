@@ -657,7 +657,7 @@ function aStaff(){finInit();const W=S.weSet;
     <div class="tit sm"><h2>All <em>claims.</em></h2></div><div class="soft">${Object.keys(S.wec).sort().reverse().map(m=>{const x=S.wec[m],o=(x.claimAmt||0)-(x.recvAmt||0);return `<div class="li"><div class="m"><b>${esc(fMon(m))}</b><span>Claimed ${esc(c$(x.claimAmt||0))} on ${esc(fShort(x.claimAt))}${x.recvAt?' · received '+esc(fShort(x.recvAt)):''}</span></div>${o>0?`<span class="tx bad">${esc(c$(o))} owed</span>`:`<span class="tx ok">✓ Paid</span>`}</div>`}).join('')||'<div class="empty">No claims yet.</div>'}<div class="li tot"><div class="m"><b>Outstanding from government</b></div><b class="${outstanding()>0?'neg':''}">${esc(c$(outstanding()))}</b></div></div>
     <p class="note"><a class="lnk2" href="/demo/">See hours and clock-ins in the sign-in app →</a></p>`}
   const kn=ppNow();if(ppK==null)ppK=kn;const fut=ppStart(ppK)>=today,R=fut?planned(()=>ppRows(ppK)):ppRows(ppK),P=(S.pr||{})[ppEnd(ppK)],ended=ppEnd(ppK)<today,T=k=>R.reduce((s,r)=>s+r[k],0),pd=payday(ppK),sb=sendBy(ppK);
-  const hs=r=>[r.h.r+' h',r.h.st?r.h.st+' h stat holiday':'',r.h.sk?r.h.sk/8+' sick '+(r.h.sk>8?'days':'day'):'',r.h.vd?r.h.vd+' vacation '+(r.h.vd>1?'days':'day'):'',r.h.cl?r.h.cl+' closure '+(r.h.cl>1?'days':'day')+' (unpaid)':''].filter(Boolean).join(' · ');
+  const hs=r=>[r.h.r+' h',r.h.st?r.h.st+' h stat holiday':'',r.h.sk?r.h.sk/8+' sick '+(r.h.sk>8?'days':'day'):'',r.h.vd?r.h.vd+' vacation '+(r.h.vd>1?'days':'day'):'',r.h.cl?r.h.cl+(r.h.cl>1?' days':' day')+' closed':''].filter(Boolean).join(' · ');
   const dash='<i class="dz">—</i>';
   const SL=W.payStat?'Stat &amp; sick':'Sick';
   const W6=(S.weSet||{rate:6}).rate,rt=r=>n$(r.p.rate+(r.p.ok?W6:0))+'/h',hx=r=>hs(r).split(' · ').slice(1);
@@ -1870,6 +1870,9 @@ button.tr{cursor:default}
 
 /* 77: no room/show labels on phones, the tabs speak for themselves */
 @media (max-width:760px){.pfb .fgrp{display:block!important}.pfb .fgrp .flab{display:none!important}.pfb .fgrp .segw{width:max-content}}
+
+/* 78: slightly larger text on computers */
+@media (min-width:1180px){.k main .pg{zoom:1.1}.tbl.t6 .hh small{white-space:nowrap}}
 </style>
 </body>
 </html>
