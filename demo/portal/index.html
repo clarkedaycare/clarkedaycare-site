@@ -1711,6 +1711,13 @@ button.tr{cursor:default}
 .oa.nv{color:var(--n)}
 .eoff{color:#a64f05!important;font-weight:600}
 .hint{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+
+/* 67: finances summary colours, mobile only */
+@media (max-width:760px){
+ .fio .fgr:not(.out) .fgl{color:var(--n)}
+ .fio .fgr.out .fgl{background:#fdf1ee;box-shadow:0 0 0 8px #fdf1ee;border-radius:2px;color:#b23b2f}
+ .fio .fgr.out .fgl b,.fio .fgr.out .st b{color:#b23b2f!important}
+}
 </style>
 </body>
 </html>
