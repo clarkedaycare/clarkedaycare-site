@@ -452,8 +452,8 @@ const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Da
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m. · <a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
 function render(){const r=$('#root');try{closInit();if(!me)return renderSignIn(r);if(me.role==='admin')return renderAdmin(r);renderParent(r)}catch(e){console.error(e);r.innerHTML=`<div style="max-width:520px;margin:80px auto;padding:0 20px;text-align:center"><h1 style="font-size:34px;margin-bottom:10px">Let's refresh the demo.</h1><p style="margin-bottom:22px">Some demo data saved in this browser is from an older version of the portal. Resetting it signs you back in with fresh demo data.</p><button class="btn fill" id="rstd">Reset demo data</button><p style="margin-top:18px;font-size:13px;color:#5f6984">${esc(String(e&&e.message||e))}</p></div>`;$('#rstd').onclick=()=>{try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(x){}location.reload()}}}
-function hdr(items,cur,attr){const big=items.length>5;return `<header class="hdr${big?' hasm':''}"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a>${big?`<button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pnav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>`:''}<nav id="pnav" aria-label="Portal">${big?'<span class="mgh a" aria-hidden="true">Children</span><span class="mgh b" aria-hidden="true">Business</span>':''}${items.map(([k,t])=>k==='|'?'<span class="ngap" aria-hidden="true"></span>':`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="btn sm" id="so">Sign out</button></header>`}
-function wireTop(){const mb=$('#mbtn');if(mb)mb.onclick=()=>{const o=mb.closest('.hdr').classList.toggle('mopen');mb.setAttribute('aria-expanded',o);mb.querySelector('span').textContent=o?'Close':'Menu'};
+function hdr(items,cur,attr){const big=items.length>5;return `<header class="hdr${big?' hasm':''}"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a>${big?`<button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pnav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>`:''}<nav id="pnav" aria-label="Portal">${big?'<span class="mgh a" aria-hidden="true">Children</span><span class="mgh b" aria-hidden="true">Business</span>':''}${items.map(([k,t])=>k==='|'?'<span class="ngap" aria-hidden="true"></span>':`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}${big?'<button type="button" class="mso" id="mso">Sign out</button>':''}</nav><button class="btn sm" id="so">Sign out</button></header>`}
+function wireTop(){const mb=$('#mbtn');if(mb){const h=mb.closest('.hdr'),set=o=>{h.classList.toggle('mopen',o);mb.setAttribute('aria-expanded',o);mb.querySelector('span').textContent=o?'Close':'Menu'};mb.onclick=()=>set(!h.classList.contains('mopen'));document.onpointerdown=e=>{if(h.isConnected&&h.classList.contains('mopen')&&!e.target.closest('#pnav,#mbtn'))set(false)};document.onkeydown=e=>{if(e.key==='Escape'&&h.isConnected&&h.classList.contains('mopen')){set(false);mb.focus()}};$('#mso').onclick=()=>$('#so').click()}
   $('#so').onclick=()=>{setMe(null);closeDlg();render();window.scrollTo(0,0)}}
 function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   r.innerHTML=`<div class="k"><header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a></header>
@@ -551,7 +551,7 @@ function absDlg(f){let fr=today;while(WK(fr))fr=addD(fr,1);
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';try{enrInit()}catch(e){console.error(e)}
   if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='enr')body=aEnr();else body=aAbs();
   r.innerHTML=`<div class="k">${hdr([['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
-  wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{atab=b.dataset.at;render();window.scrollTo(0,0)});
+  wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{finEd=false;atab=b.dataset.at;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});$$('[data-prm]').forEach(b=>b.onclick=()=>{payRoom=b.dataset.prm==='all'?'all':+b.dataset.prm;render()});
   $$('.roomsel').forEach(x=>x.onchange=()=>{payRoom=x.value==='all'?'all':+x.value;render()});
@@ -718,6 +718,7 @@ function stWire(){
   finWire()}
 /* ---------- finances ---------- */
 function finMonth(m){finInit();if(S.fin&&!S.fin.expV){const smp=['x1','x2','x3','x4','x5'];S.fin.exp=S.fin.exp.filter(x=>!smp.includes(x.id)).concat([{id:'e1',name:'Base rent',amt:17960.5},{id:'e2',name:'Additional rent',amt:9476.81},{id:'e3',name:'GST on rent',amt:1372},{id:'e4',name:'Utilities',amt:500},{id:'e5',name:'Insurance',amt:500},{id:'e6',name:'Supplies',amt:500},{id:'e7',name:'Phone and internet',amt:200},{id:'e8',name:'Website',amt:100},{id:'e9',name:'Cleaner',amt:500},{id:'e10',name:'Controller / finance',amt:2000}]);S.fin.expV=1;save()}const W=S.weSet,M=weMonth(m),fees=Object.values(S.pay[m]||{}).reduce((s,x)=>s+x.amt,0)/100,E=live(),n=k=>E.filter(f=>bandOf(f)===k).length,nIT=n('inf')+n('tod'),nPK=n('pk'),red=(nIT*900+nPK*545),ccof=nIT*12*20+r2(nPK*5.48*20),prov=r2(nIT*96+nPK*52.6),oth=S.fin.oth&&S.fin.oth[m]!=null?S.fin.oth[m]:0,opf=red+ccof+prov+oth,rev=fees+opf,gross=M.base+M.we+M.vac,contrib=r2(gross*W.contrib/100),reimb=M.claim,netPay=gross+contrib-reimb,ex=S.fin.exp.filter(x=>!x.m||x.m===m),exT=ex.reduce((s,x)=>s+(+x.amt||0),0);return{M,fees,opf,red,ccof,prov,oth,nIT,nPK,rev,gross,contrib,reimb,netPay,ex,exT,profit:rev-netPay-exT}}
+let finEd=false;
 function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub,act)=>`<div class="fl ${cls||''}"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b><span class="fa">${act||''}</span></div>`;
   return `${admT('Our','finances.','')}
   <div class="mbar big"><button data-fm="-1" aria-label="Previous month" ${finM<=monAdd(ym,-3)?'disabled':''}>‹</button><b>${esc(fMon(finM))}</b><button data-fm="1" aria-label="Next month" ${finM>=ym?'disabled':''}>›</button></div>
@@ -726,20 +727,30 @@ function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub,act)=>`<div cla
   <div class="soft fin">
   <h3>Revenue</h3>${ln('Parent fees received',esc(c$(F.fees)))}${ln('CCFRI fee reduction',esc(c$(F.red)),'',`From the province · ${F.nIT} infant/toddler × $900, ${F.nPK} preschool × $545`)}${ln('CCOF base funding',esc(c$(F.ccof)),'',`${F.nIT} × $12/day + ${F.nPK} × $5.48/day, 20-day month`)}${ln('CCFRI provider payment',esc(c$(F.prov)),'',`${F.nIT} × $96 + ${F.nPK} × $52.60`)}${ln('Other government funding',esc(c$(F.oth)),'','Grants or one-time funding','<button class="lnkb" id="opfe">Edit</button>')}${ln('Total childcare revenue',esc(c$(F.rev)),'t')}
   <h3>Payroll</h3>${ln(W.payStat?'Base, stat and sick pay':'Base and sick pay',esc(c$(F.M.base)))}${ln('ECE wage enhancement paid',esc(c$(F.M.we)))}${ln('Vacation pay',esc(c$(F.M.vac)),'','Paid on cheques or saved up')}${ln('Total gross payroll',esc(c$(F.gross)),'t')}${ln('Employer payroll contributions',esc(c$(F.contrib)),'',`${W.contrib}% of gross payroll`,'<button class="lnkb" id="ctre">Change</button>')}${ln('Government wage enhancement reimbursement','− '+esc(c$(F.reimb)),'cr','Wage enhancement plus statutory benefits for this month')}${ln('Net employer payroll cost',esc(c$(F.netPay)),'t')}
-  <h3>Operating expenses</h3>${F.ex.map(x=>ln(esc(x.name),esc(c$(+x.amt||0)),'',x.m?'This month only':'',`<button class="lnkb" data-xe="${esc(x.id)}">Edit</button>`)).join('')}<button class="lnkb addx" id="xadd">+ Add an expense</button>${ln('Total operating expenses',esc(c$(F.exT)),'t')}
+  <div class="fhd"><h3>Operating expenses</h3>${finEd||!F.ex.length?'':'<button class="lnkb" id="xed">Edit</button>'}</div>${finEd?`<div class="xel">${F.ex.map(x=>`<div class="xer" data-xid="${esc(x.id)}"><input class="inp xin" aria-label="Expense name" maxlength="60" value="${esc(x.name)}"><span class="xam"><i>$</i><input class="inp xia" aria-label="Amount for ${esc(x.name)}" inputmode="decimal" value="${dec(Math.round((+x.amt||0)*100))}"></span><button type="button" class="lnkb xdl" aria-label="Delete ${esc(x.name)}">Delete</button>${x.m?'<small>This month only</small>':''}</div>`).join('')}</div>`:F.ex.map(x=>ln(esc(x.name),esc(c$(+x.amt||0)),'',x.m?'This month only':'')).join('')+'<button class="lnkb addx" id="xadd">+ Add an expense</button>'}${ln('Total operating expenses',`<span id="xtot">${esc(c$(F.exT))}</span>`,'t')}${finEd?'<p class="err" id="xee" role="alert"></p><div class="xbt"><button class="btn fill" id="xsv">Save changes</button><button class="lnkb" id="xcn">Cancel</button></div>':''}
   ${ln('Left over (net operating profit)',esc(c$(F.profit)),'big '+(F.profit<0?'neg':'pos'),'Revenue − net payroll cost − operating expenses')}
   </div>
   <div class="fvp"><div><span>Outstanding government funding</span><b class="${outstanding()>0?'neg':''}">${esc(c$(outstanding()))}</b></div><div><span>Reimbursement for ${esc(fMon(finM))}</span><b>${esc(c$(F.reimb))}</b></div><div><span>Wage enhancement</span><b>Not counted as profit</b></div></div>
   <p class="note">The wage enhancement is paid to educators and then paid back by the government, so it cancels out and never shows up as profit. Please have your bookkeeper confirm the payroll contribution rate.</p>`}
 function finWire(){
-  $$('[data-fm]').forEach(b=>b.onclick=()=>{finM=monAdd(finM,+b.dataset.fm);render()});
+  $$('[data-fm]').forEach(b=>b.onclick=()=>{finEd=false;finM=monAdd(finM,+b.dataset.fm);render()});
   if($('#opfe'))$('#opfe').onclick=()=>{const F=finMonth(finM);openDlg(`<button class="x" aria-label="Close">×</button><h2>Other government funding</h2><p>${esc(fMon(finM))}. Grants or one-time funding not listed above.</p><div class="fld"><label for="ov">Amount</label><input class="inp" id="ov" type="number" step="0.01" min="0" value="${F.oth}"></div><button class="btn fill blk" id="os">Save</button>`);$('#os').onclick=()=>{S.fin.oth=S.fin.oth||{};S.fin.oth[finM]=r2(+$('#ov').value||0);save();closeDlg();render();toast('Funding saved.')}};
   if($('#ctre'))$('#ctre').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Employer payroll contributions</h2><p>Your share of CPP, EI, WorkSafeBC, vacation pay and similar, as a percent of gross payroll. Ask your bookkeeper for the right figure.</p><div class="fld"><label for="cv">Percent of gross payroll</label><input class="inp" id="cv" type="number" step="0.1" min="0" value="${S.weSet.contrib}"></div><button class="btn fill blk" id="cs">Save</button>`);$('#cs').onclick=()=>{S.weSet.contrib=Math.max(0,+$('#cv').value||0);save();closeDlg();render();toast('Saved.')}};
   const xDlg=x=>{const e=x||{};openDlg(`<button class="x" aria-label="Close">×</button><h2>${x?'Edit expense':'Add an expense'}</h2><div class="row2"><div class="fld"><label for="xn">Name</label><input class="inp" id="xn" value="${esc(e.name||'')}" placeholder="e.g. Cleaning"></div><div class="fld"><label for="xa">Amount per month</label><input class="inp" id="xa" type="number" step="0.01" min="0" value="${e.amt!=null?e.amt:''}"></div></div><div class="fld"><label>How often</label><div class="who" role="group"><button type="button" data-xo="all" aria-pressed="${!e.m}">Every month</button><button type="button" data-xo="one" aria-pressed="${!!e.m}">${esc(fMon(finM))} only</button></div></div><p class="err" id="xer" role="alert"></p><button class="btn fill blk" id="xs">Save</button>${x?'<button class="rmlink" id="xr">Delete this expense</button>':''}`);
     let one=!!e.m;$$('[data-xo]').forEach(b=>b.onclick=()=>{one=b.dataset.xo==='one';$$('[data-xo]').forEach(y=>y.setAttribute('aria-pressed',y===b))});
     $('#xs').onclick=()=>{const n=$('#xn').value.trim(),v=+$('#xa').value;if(!n||!(v>=0)||$('#xa').value==='')return $('#xer').textContent='Please add a name and amount.';const d={name:n,amt:r2(v),m:one?finM:null};if(x)Object.assign(x,d);else S.fin.exp.push(Object.assign({id:'x'+Date.now()},d));save();closeDlg();render();toast('Expense saved.')};
     if($('#xr'))$('#xr').onclick=()=>{S.fin.exp=S.fin.exp.filter(y=>y.id!==x.id);save();closeDlg();render();toast('Expense deleted.')}};
-  if($('#xadd'))$('#xadd').onclick=()=>xDlg();$$('[data-xe]').forEach(b=>b.onclick=()=>xDlg(S.fin.exp.find(x=>x.id===b.dataset.xe)))}
+  if($('#xadd'))$('#xadd').onclick=()=>xDlg();
+  const re2=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+  if($('#xed'))$('#xed').onclick=()=>{finEd=true;re2()};
+  if(finEd&&$('#xsv')){const num=v=>{v=v.replace(/[$,\s]/g,'');return /^\d*\.?\d+$|^\d+\.$/.test(v)?r2(+v):NaN},gone=[],
+    tot=()=>{const t=$$('.xia').reduce((a,i)=>a+(num(i.value)||0),0);$('#xtot').textContent=c$(t)};
+    $$('.xia').forEach(i=>i.oninput=tot);
+    $$('.xdl').forEach(b=>b.onclick=()=>{const w=b.closest('.xer');askDel('Delete this expense?',esc(w.querySelector('.xin').value||'This expense')+' will be removed when you save.',()=>{gone.push(w.dataset.xid);w.remove();closeDlg();tot()})});
+    $('#xcn').onclick=()=>{finEd=false;re2()};
+    $('#xsv').onclick=()=>{const L=$$('.xer').map(w=>({id:w.dataset.xid,name:w.querySelector('.xin').value.trim(),amt:num(w.querySelector('.xia').value),w}));let bad=null;L.forEach(x=>{const b=!x.name||!(x.amt>=0);x.w.classList.toggle('bad',b);if(b&&!bad)bad=x});
+      if(bad){$('#xee').textContent='Please add a name and amount for each expense.';(bad.name?bad.w.querySelector('.xia'):bad.w.querySelector('.xin')).focus();return}
+      L.forEach(x=>{const e=S.fin.exp.find(y=>y.id===x.id);if(e){e.name=x.name;e.amt=x.amt}});S.fin.exp=S.fin.exp.filter(y=>!gone.includes(y.id));finEd=false;save();re2();toast('Expenses saved.')}}}
 const roomSel=()=>`<div class="fbar"><div class="fgrp"><label for="rsel">Room</label><select id="rsel" class="roomsel">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<option value="${k}" ${String(payRoom)===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
 function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==='all'||f.room===payRoom,F=live().filter(inR),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
   const byC=(a,b)=>a.child.localeCompare(b.child);
@@ -1827,19 +1838,38 @@ button.tr{cursor:default}
 }
 @media (max-width:379px){.pfb .fgrp{grid-template-columns:52px minmax(0,1fr)}.pfb .segw button{padding-left:7px!important;padding-right:7px!important;font-size:14px!important}.pfb .segw button:first-child{padding-left:0!important}}
 
-/* 75: phone dropdown menu (admin) */
-.mbtn,.mgh{display:none}
+/* 75: phone dropdown menu (admin): the button is a tab joined to its panel */
+.mbtn,.mgh,.mso{display:none!important}
 @media (max-width:760px){
- .hdr.hasm{border-bottom:1px solid #f0dcc6;padding-bottom:12px!important;margin:0 18px;padding-left:0!important;padding-right:0!important}
- .hdr.hasm .mbtn{display:inline-flex;align-items:center;gap:9px;margin-left:auto;padding:8px 0 8px 12px;border:0;background:none;font:inherit;font-size:17px;font-weight:700;color:var(--n);cursor:pointer}
+ .hdr.hasm{position:relative!important;z-index:30;border-bottom:1px solid #f0dcc6;padding-bottom:12px!important;margin:0 18px;padding-left:0!important;padding-right:0!important}
+ .hdr.hasm .mbtn{display:inline-flex!important;align-items:center;justify-content:flex-end;gap:9px;margin:0 0 -14px auto;min-width:112px;height:60px;padding:0;border:1.5px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;background:none;font:inherit;font-size:17px;font-weight:700;color:var(--n);cursor:pointer}
  .hdr.hasm nav,.hdr.hasm #so{display:none!important}
- .hdr.hasm.mopen nav{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(5,auto);grid-auto-flow:column;justify-content:stretch!important;gap:0 24px!important;border-top:1px solid #f0dcc6;padding-top:12px!important;overflow:visible}
- .hdr.hasm.mopen .mgh{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gd);padding:2px 0 4px;grid-row:1}
- .hdr.hasm.mopen .mgh.b{grid-column:2}.hdr.hasm.mopen .mgh.a{grid-column:1}
- .hdr.hasm.mopen nav button{font-size:17px!important;padding:11px 0!important;text-align:left;border:0!important;justify-self:stretch!important}
- .hdr.hasm.mopen nav button.on{color:var(--gd)!important;font-weight:800}
- .hdr.hasm.mopen #so{display:block!important;order:4;width:100%!important;margin:4px 0 0!important;padding:14px 0 4px!important;border:0!important;border-top:1px solid var(--ln2)!important;border-radius:0!important;text-align:left;font-size:17px!important}
+ .hdr.hasm.mopen .mbtn{border-color:var(--n);background:#fff;position:relative;z-index:2;padding:0 14px}
+ .hdr.hasm.mopen nav{display:flex!important;flex-direction:column;align-items:stretch;gap:0!important;position:absolute;top:calc(100% - 1.5px);right:0;width:232px!important;padding:12px 18px 8px!important;margin:0!important;background:#fff;border:1.5px solid var(--n)!important;border-radius:16px 0 16px 16px;box-shadow:0 14px 34px rgba(16,42,92,.18);overflow:visible;z-index:1}
+ .hdr.hasm.mopen .mgh{display:block!important;font-size:15px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--n);padding:4px 0 3px}
+ .hdr.hasm.mopen .mgh.a{order:0}.hdr.hasm.mopen nav button{order:1}.hdr.hasm.mopen .mgh.b{order:2;margin-top:6px;border-top:1px solid var(--ln2);padding-top:14px}
+ .hdr.hasm.mopen .mgh.b~.ngap~button{order:3}.hdr.hasm.mopen .ngap{display:none!important}
+ .hdr.hasm.mopen nav button{font-size:17px!important;padding:9px 0!important;font-weight:500!important;text-align:left;border:0!important;justify-self:stretch!important}
+ .hdr.hasm.mopen nav button.on{color:var(--gd)!important;font-weight:800!important}
+ .hdr.hasm.mopen nav .mso{display:block!important;order:4!important;margin-top:6px;border-top:1px solid var(--ln2)!important;padding:13px 0 9px!important;color:var(--soft);font-weight:600}
 }
+
+/* 76: one edit for all expenses */
+.fhd{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:30px 0 8px}
+.fin .fhd h3{margin:0!important}.fhd .lnkb{font-size:16px;color:var(--gd)}
+.fhd+.fl{border-top:0}
+.xer{display:grid;grid-template-columns:minmax(0,1fr) 170px 64px;gap:4px 14px;align-items:center;padding:8px 0}
+.xer .inp{height:46px;min-height:0;padding:8px 12px;font-size:16px;border-radius:12px;border-width:1.5px!important}
+.xam{position:relative;display:block}.xam i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;color:var(--soft)}
+.xam .inp{padding-left:25px;text-align:right;font-weight:700}
+.xdl{color:#b23b2f!important;font-size:15px!important;text-align:right}
+.xer small{grid-column:1;font-size:14px;color:var(--soft)}
+.xer.bad .inp{border-color:var(--red)!important}
+.xbt{display:flex;align-items:center;gap:24px;margin:14px 0 6px}
+@media (max-width:760px){.xer{grid-template-columns:minmax(0,1fr) 100px 46px;gap:4px 6px;padding:6px 0}.xer .inp{padding:8px 8px!important;border-radius:10px}.xam i{left:8px}.xam .inp{padding-left:18px!important}.xbt .btn{flex:1}}
+
+/* 77: no room/show labels on phones, the tabs speak for themselves */
+@media (max-width:760px){.pfb .fgrp{display:block!important}.pfb .fgrp .flab{display:none!important}.pfb .fgrp .segw{width:max-content}}
 </style>
 </body>
 </html>
