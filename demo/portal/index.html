@@ -452,8 +452,9 @@ const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Da
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m. · <a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
 function render(){const r=$('#root');try{closInit();if(!me)return renderSignIn(r);if(me.role==='admin')return renderAdmin(r);renderParent(r)}catch(e){console.error(e);r.innerHTML=`<div style="max-width:520px;margin:80px auto;padding:0 20px;text-align:center"><h1 style="font-size:34px;margin-bottom:10px">Let's refresh the demo.</h1><p style="margin-bottom:22px">Some demo data saved in this browser is from an older version of the portal. Resetting it signs you back in with fresh demo data.</p><button class="btn fill" id="rstd">Reset demo data</button><p style="margin-top:18px;font-size:13px;color:#5f6984">${esc(String(e&&e.message||e))}</p></div>`;$('#rstd').onclick=()=>{try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(x){}location.reload()}}}
-function hdr(items,cur,attr){return `<header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a><nav aria-label="Portal">${items.map(([k,t])=>k==='|'?'<span class="ngap" aria-hidden="true"></span>':`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="btn sm" id="so">Sign out</button></header>`}
-function wireTop(){$('#so').onclick=()=>{setMe(null);closeDlg();render();window.scrollTo(0,0)}}
+function hdr(items,cur,attr){const big=items.length>5;return `<header class="hdr${big?' hasm':''}"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a>${big?`<button type="button" class="mbtn" id="mbtn" aria-expanded="false" aria-controls="pnav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>`:''}<nav id="pnav" aria-label="Portal">${big?'<span class="mgh a" aria-hidden="true">Children</span><span class="mgh b" aria-hidden="true">Business</span>':''}${items.map(([k,t])=>k==='|'?'<span class="ngap" aria-hidden="true"></span>':`<button ${attr}="${k}" ${cur===k?'class="on" aria-current="page"':''}>${t}</button>`).join('')}</nav><button class="btn sm" id="so">Sign out</button></header>`}
+function wireTop(){const mb=$('#mbtn');if(mb)mb.onclick=()=>{const o=mb.closest('.hdr').classList.toggle('mopen');mb.setAttribute('aria-expanded',o);mb.querySelector('span').textContent=o?'Close':'Menu'};
+  $('#so').onclick=()=>{setMe(null);closeDlg();render();window.scrollTo(0,0)}}
 function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   r.innerHTML=`<div class="k"><header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a></header>
   <main class="w"><section class="hero sin"><div class="in"><div><h1 class="h1">Welcome to the <em>Clarke family.</em></h1></div><div class="mbear"><span class="hi">Hi there!<br>Sign in to say hello.</span><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div>
@@ -1816,6 +1817,29 @@ button.tr{cursor:default}
 @media (min-width:1001px){.tbl.t6 .th,.tbl.t6 .tr{grid-template-columns:minmax(0,1.45fr) minmax(0,1.35fr) minmax(0,.9fr) repeat(4,minmax(0,.92fr)) minmax(0,1.1fr)!important}}
 @media (min-width:761px) and (max-width:1000px){.tbl.t6 .th,.tbl.t6 .tr{grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,.7fr) repeat(4,minmax(0,1fr)) minmax(0,1.1fr)!important;gap:8px;padding-left:14px;padding-right:14px;font-size:14.5px}.tbl .trm{padding-left:14px}.tbl.t6 .tr.tot>span:not(.tn),.tbl.t6 .tr>.tg{font-size:15.5px!important}}
 @media (max-width:760px){.tbl .trm{padding:10px 16px;font-size:15.5px}.tbl.t6 .tr.tot .hr2,.tbl.t6 .tr.open .hr2 small{display:none!important}}
+
+/* 74: phone menu and filters lined up */
+@media (max-width:760px){
+ .pfb{gap:4px!important}
+ .pfb .fgrp{display:grid!important;grid-template-columns:58px minmax(0,1fr);align-items:center;gap:0!important;width:100%}
+ .pfb .fgrp .flab{padding-bottom:2px}
+ .pfb .fgrp .segw{justify-self:start;max-width:100%}
+}
+@media (max-width:379px){.pfb .fgrp{grid-template-columns:52px minmax(0,1fr)}.pfb .segw button{padding-left:7px!important;padding-right:7px!important;font-size:14px!important}.pfb .segw button:first-child{padding-left:0!important}}
+
+/* 75: phone dropdown menu (admin) */
+.mbtn,.mgh{display:none}
+@media (max-width:760px){
+ .hdr.hasm{border-bottom:1px solid #f0dcc6;padding-bottom:12px!important;margin:0 18px;padding-left:0!important;padding-right:0!important}
+ .hdr.hasm .mbtn{display:inline-flex;align-items:center;gap:9px;margin-left:auto;padding:8px 0 8px 12px;border:0;background:none;font:inherit;font-size:17px;font-weight:700;color:var(--n);cursor:pointer}
+ .hdr.hasm nav,.hdr.hasm #so{display:none!important}
+ .hdr.hasm.mopen nav{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(5,auto);grid-auto-flow:column;justify-content:stretch!important;gap:0 24px!important;border-top:1px solid #f0dcc6;padding-top:12px!important;overflow:visible}
+ .hdr.hasm.mopen .mgh{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gd);padding:2px 0 4px;grid-row:1}
+ .hdr.hasm.mopen .mgh.b{grid-column:2}.hdr.hasm.mopen .mgh.a{grid-column:1}
+ .hdr.hasm.mopen nav button{font-size:17px!important;padding:11px 0!important;text-align:left;border:0!important;justify-self:stretch!important}
+ .hdr.hasm.mopen nav button.on{color:var(--gd)!important;font-weight:800}
+ .hdr.hasm.mopen #so{display:block!important;order:4;width:100%!important;margin:4px 0 0!important;padding:14px 0 4px!important;border:0!important;border-top:1px solid var(--ln2)!important;border-radius:0!important;text-align:left;font-size:17px!important}
+}
 </style>
 </body>
 </html>
