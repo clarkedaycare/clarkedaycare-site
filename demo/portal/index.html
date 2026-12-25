@@ -491,7 +491,7 @@ nlRem=(n,f)=>(S.todo||[]).filter(t=>(!f||forFam(t,f))&&(!t.until||t.until>=n.at)
 nlSec=(t1,t2)=>`<div class="nsh"><img src="/img/bear-face.png" alt=""><h3>${t1} <em>${t2}</em></h3></div>`,
 nlHTML=(n,f)=>{const up=n.noUp?[]:nlUp(n,f),rm=n.noRem?[]:nlRem(n,f),hello=n.hello!=null?n.hello:(n.body||''),R=n.rooms||{},showIt=!f||f.room!==3,showPk=!f||f.room===3;
   return `<div class="cnl"><div class="cnm"><div class="cnb">${'<i></i>'.repeat(12)}</div><div class="cni"><img src="/img/bear-waving.png" alt="Clarke bear waving"><div class="cnt"><small>The Clarke</small><h2>News<em>letter.</em></h2><span class="cmo">${esc(mLab(nlMon(n)+'-01'))}</span></div></div></div><div class="cnbody">
-  ${hello?`<div class="cnh"><img src="/img/bear-face.png" alt=""><div><b>${esc(n.greet||'Hello Clarke families!')}</b><p>${esc(hello)}</p><span class="sig">– Fara, Director</span></div></div>`:''}
+  ${hello?`<div class="cnh"><img src="/img/bear-face.png" alt=""><div><b>${esc(n.greet||'Hello Clarke families!')}</b><p>${esc(hello)}</p></div></div>`:''}
   ${(n.upto||(n.photos&&n.photos.length))?`<div class="cns">${nlSec('What we\'ve been','up to')}${n.photos&&n.photos.length?`<div class="cnp">${n.photos.map((ph,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${ph}" alt="Newsletter photo ${i+1}"></button>`).join('')}${n.capt?`<span class="cnc">📸 ${esc(n.capt)}</span>`:''}</div>`:''}${n.upto?`<p class="cntx">${esc(n.upto)}</p>`:''}</div>`:''}
   ${((R.it&&showIt)||(R.pk&&showPk))?`<div class="cns">${nlSec('Room','highlights')}<div class="cnr">${R.it&&showIt?`<div class="rm it"><b>Infant &amp; Toddler</b><p>${esc(R.it)}</p><img src="/img/bear-face.png" alt=""></div>`:''}${R.pk&&showPk?`<div class="rm pk"><b>Preschool</b><p>${esc(R.pk)}</p><img src="/img/bear-face.png" alt=""></div>`:''}</div></div>`:''}
   ${up.length?`<div class="cns">${nlSec('Coming','up')}<div class="cnu">${up.map((e,i)=>`<div class="ui">${dTile(e.date,i)}<div><b>${esc(e.title)}</b><span>${esc(e.cl?(e.details||''):e.details||toLab(e.to))}</span></div></div>`).join('')}</div></div>`:''}
@@ -507,14 +507,15 @@ function payQuiet(f){const p=(S.pay[ym]||{})[f.id];
   return `<div class="payq ${p?'':'due'}"><span class="pqi">${p?CHK:BANG}</span><div class="pqt"><b>${esc(mnName())} fee ${p?'received':'not received yet'}</b><span>${esc(money(p?p.amt:f.fee))}${p?' · received '+esc(fShort(p.at)):''}</span></div><button class="lnk2 pql" data-go="pay">Payments &amp; receipts</button></div>`}
 const EMO=t=>{t=(t||'').toLowerCase();return /pyjama|pj/.test(t)?'🧸':/santa/.test(t)?'📸':/break|closed|holiday/.test(t)?'🎄':/back to/.test(t)?'🏫':/picture|photo/.test(t)?'📷':/cookie|bake/.test(t)?'🍪':/hat|mitten|cold|snow|warm/.test(t)?'🧤':/rain|boot/.test(t)?'☔':/sun|hat/.test(t)?'🧢':'⭐'};
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
-function todoCard(f){const lim=addD(today,14),ev=allEv().filter(e=>e.date>=today&&e.date<=lim&&forFam(e,f)).sort((a,b)=>a.date<b.date?-1:1),cu=myTodo(f);if(!ev.length&&!cu.length)return '';
+function todoCard(f){const lim=addD(today,14),ev=allEv().filter(e=>!e.cl&&e.date>=today&&e.date<=lim&&forFam(e,f)).sort((a,b)=>a.date<b.date?-1:1),cu=myTodo(f);if(!ev.length&&!cu.length)return '';
   const li=(ic,h,n)=>`<li><span class="ti" aria-hidden="true">${ic}</span><div><b>${h}</b>${n?`<span>${n}</span>`:''}</div></li>`;
   return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${ev.map(e=>li(EMO(e.title+' '+e.details),`${esc(wd(e.date))}, ${esc(fShort(e.date))} · ${esc(e.title)}`,esc(e.details||''))).join('')}${cu.map(t=>li(EMO(t.text),esc(t.text),t.until?'Until '+esc(fShort(t.until)):'Every day')).join('')}</ul></div>`}
 function pHome(f){const ev=upEv(f,4),nl=myNews(f)[0];
   return `<section class="hello"><h1 class="h1">Hi, <em>${esc(((me.who||f.parent)+'').split(' ')[0])}!</em></h1><p class="kid"><b>${esc(f.child)}</b><span>${esc(ROOMFULL(f.room))}</span></p><div class="bearrow"><img src="/img/bear-waving.png" alt="Clarke the bear waving"><span class="bub">Hope ${esc(f.childFirst)} has a great day!</span></div></section>
+  <div class="abtop"><button class="pc absb" id="ab"><span class="bigic">${CAL}</span><span><b>Report an absence</b><span>Let the team know ${esc(f.childFirst)} won't be in</span></span></button>${absList(f)}</div>
   <div class="g2 hg"><div>${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(f).length>1?'<button class="pmore lnk2" data-go="news">See all newsletters</button>':''}</div>
   <div>${secT('Coming','up.')}<div class="soft">${ev.length?ev.map(evRow).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
-  ${(()=>{const td=todoCard(f),R=`<button class="pc absb" id="ab"><span class="bigic">${CAL}</span><span><b>Report an absence</b><span>Let the team know ${esc(f.childFirst)} won't be in</span><span class="more">Tell us →</span></span></button>${absList(f)}${remNotes(f)}${payQuiet(f)}`;return td?`<div class="hb">${td}<div class="hbr">${R}</div></div>`:`<div class="hb one"><div class="hbr">${R}</div></div>`})()}
+  ${(()=>{const td=todoCard(f),R=`${remNotes(f)}${payQuiet(f)}`;return td?`<div class="hb${R.trim()?'':' one'}">${td}${R.trim()?`<div class="hbr">${R}</div>`:''}</div>`:R.trim()?`<div class="hb one"><div class="hbr">${R}</div></div>`:''})()}
   ${CENTRE}`}
 function pNews(f){const L=myNews(f);return `<div class="pg">${secT('Our','newsletters.','<p class="es">Stories, reminders and what we\'re up to at Clarke.</p>')}<div class="ngrid">${L.length?L.map(nlCard).join(''):'<div class="soft empty">No newsletters yet.</div>'}</div></div>`}
 function pCal(f){const L=allEv().filter(e=>notPast(e)&&e.date.startsWith(calM)&&forFam(e,f)).sort((a,b)=>a.date<b.date?-1:1);
@@ -642,9 +643,9 @@ function aStaff(){finInit();const W=S.weSet;
   const hs=r=>[r.h.r+' h',r.h.st?r.h.st+' h stat holiday':'',r.h.sk?r.h.sk/8+' sick '+(r.h.sk>8?'days':'day'):'',r.h.vd?r.h.vd+' vacation '+(r.h.vd>1?'days':'day'):'',r.h.cl?r.h.cl+' closure '+(r.h.cl>1?'days':'day')+' (unpaid)':''].filter(Boolean).join(' · ');
   const dash='<i class="dz">—</i>';
   const SL=W.payStat?'Stat &amp; sick':'Sick';
-  const row=r=>`<button type="button" class="tr" aria-expanded="false"><span class="tn"><b>${esc(r.p.name)}</b><small>${esc(r.p.role)} · ${esc(ROOMFULL(r.p.room))}</small><small>${esc(rateLine(r.p))} · ${esc(hs(r))}</small></span><span data-l="Base pay">${esc(c$(r.base))}</span><span data-l="${SL}">${r.ss?esc(c$(r.ss)):dash}</span><span data-l="Wage enh.">${r.p.ok?esc(c$(r.we)):dash}</span><span data-l="Vacation ${r.pct}%">${esc(c$(r.vac))}</span><span class="tg" data-l="Gross">${esc(c$(r.gross))}</span></button>`;
+  const row=r=>`<button type="button" class="tr" aria-expanded="false"><span class="tn"><b>${esc(r.p.name)}</b><small>${esc(r.p.role)} · <span class="mh">${esc(ROOMFULL(r.p.room).replace(/Room \d$/,''))}</span>Room ${r.p.room}</small><small>${esc(rateLine(r.p)).replace(/^(.* = )/,'<span class="mh">$1</span>')} · ${esc(hs(r))}</small></span><span data-l="Base pay">${esc(c$(r.base))}</span><span data-l="${SL}">${r.ss?esc(c$(r.ss)):dash}</span><span data-l="Wage enh.">${r.p.ok?esc(c$(r.we)):dash}</span><span data-l="Vacation ${r.pct}%">${esc(c$(r.vac))}</span><span class="tg" data-l="Gross">${esc(c$(r.gross))}</span></button>`;
   const thead=`<div class="th"><span>Educator</span><span>Base pay</span><span>${SL}</span><span>Wage enh.</span><span>Vacation</span><span>Gross</span></div>`;
-  const tot=`<div class="tr tot"><span class="tn"><b>Total</b><small>${R.length} educators · payday ${esc(SDN(pd))}</small></span><span data-l="Base pay">${esc(c$(T('base')))}</span><span data-l="${SL}">${T('ss')?esc(c$(T('ss'))):dash}</span><span data-l="Wage enh.">${esc(c$(T('we')))}</span><span data-l="Vacation">${esc(c$(T('vac')))}</span><span class="tg" data-l="Total gross">${esc(c$(T('gross')))}</span></div>`;
+  const tot=`<div class="tr tot"><span class="tn"><b>Total</b><small>${R.length} educators<span class="mh"> · payday ${esc(SDN(pd))}</span></small></span><span data-l="Base pay">${esc(c$(T('base')))}</span><span data-l="${SL}">${T('ss')?esc(c$(T('ss'))):dash}</span><span data-l="Wage enh.">${esc(c$(T('we')))}</span><span data-l="Vacation">${esc(c$(T('vac')))}</span><span class="tg" data-l="Total gross">${esc(c$(T('gross')))}</span></div>`;
   
   const hist=[];for(let k=kn;k>=kn-8;k--){const e=ppEnd(k),G=ppRows(k).reduce((s,r)=>s+r.gross,0),pp=(S.pr||{})[e];hist.push(`<button class="li hb2" data-pk="${k}"><div class="m"><b>${esc(pRange(k))}</b><span>${esc(c$(G))} gross</span></div>${pp?`<span class="tx ok">✓ Paid ${esc(fShort(pp.at))}</span>`:`<span class="tx">${e<today?'Payday':'Payday'} ${esc(SDN(payday(k)))}</span>`}</button>`)}
   const hol=Object.entries(statHols(+ppEnd(ppK).slice(0,4))).filter(([d])=>d>=ppStart(ppK)&&d<=ppEnd(ppK));
@@ -718,14 +719,14 @@ function finWire(){
 const roomSel=()=>`<div class="fbar"><div class="fgrp"><label for="rsel">Room</label><select id="rsel" class="roomsel">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<option value="${k}" ${String(payRoom)===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
 function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==='all'||f.room===payRoom,F=live().filter(inR),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0);
   const byC=(a,b)=>a.child.localeCompare(b.child);
-  const row=f=>{const p=P[f.id],r=R[f.id];return `<div class="fam"><div class="m"><b>${esc(f.child)}</b><span class="pn">Parent(s): ${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span></div><div class="ps pst2">${p?`<button class="pl ok" data-pe="${f.id}" title="Change or remove this payment">✓ Paid ${esc(fShort(p.at))}</button><span class="pa">${esc(money(p.amt))}</span>`:`<span class="pl bad">Not paid</span><span class="pa">${esc(money(f.fee))} due</span><button class="plk g" data-mk="${f.id}">Mark as paid</button>${r?`<span class="prs">Reminder sent ${esc(fShort(r))} · <button class="plk" data-rm="${f.id}">Send again</button></span>`:`<button class="plk" data-rm="${f.id}">Send reminder</button>`}`}</div></div>`};
+  const row=f=>{const p=P[f.id],r=R[f.id];return `<div class="fam payf${p?'':' un'}"><div class="m"><b>${esc(f.child)}</b><span class="pn"><span class="mh">Parent(s): </span>${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span></div><div class="ps pst2">${p?`<button class="pl ok" data-pe="${f.id}" title="Change or remove this payment">✓ Paid ${esc(fShort(p.at))}</button><span class="pa">${esc(money(p.amt))}</span>`:`<span class="pl bad">Not paid</span><span class="pa">${esc(money(f.fee))} due</span><button class="plk g" data-mk="${f.id}">Mark as paid</button>${r?`<span class="prs">Reminder sent ${esc(fShort(r))} · <button class="plk" data-rm="${f.id}">Send again</button></span>`:`<button class="plk" data-rm="${f.id}">Send reminder</button>`}`}</div></div>`};
   const list=L=>{const M=L.filter(f=>payFilter==='un'?!P[f.id]:payFilter==='paid'?!!P[f.id]:true).sort(byC);return M.length?M.map(row).join(''):'<div class="empty">No one here.</div>'};
   const rooms=payRoom==='all'?[1,2,3]:[payRoom];
   return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
   <div class="stats sb"><div class="st n"><b>${paid.length} / ${F.length}</b><span>Paid</span></div><div class="st n"><b>${esc(c0(tot/100))}</b><span>Received</span></div><div class="st n"><b class="${un.length?'neg':''}">${esc(c0(un.reduce((s,f)=>s+f.fee,0)/100))}</b><span>Outstanding · ${un.length} ${un.length===1?'family':'families'}</span></div></div>
   <div class="pfb"><div class="fgrp"><span class="flab">Room</span><div class="segw" role="group" aria-label="Room">${[['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']].map(([k,t])=>`<button data-prm="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div></div><div class="fgrp"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
   ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}
-  ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rcard"><div class="rhead rh2 rband"><h3>${esc(ROOMFULL(r))}</h3><div class="rc2"><b>${n} / ${L.length} paid</b>${n<L.length?`<small>${esc(c0(L.filter(f=>!P[f.id]).reduce((s,f)=>s+f.fee,0)/100))} outstanding</small>`:''}</div></div><div class="soft">${list(L)}</div></div>`}).join('')}
+  ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rcard"><div class="rhead rh2 rband"><h3>${esc(ROOMFULL(r))}</h3><div class="rc2"><b>${n} / ${L.length} paid</b>${n<L.length?`<small>${esc(c0(L.filter(f=>!P[f.id]).reduce((s,f)=>s+f.fee,0)/100))} outstanding</small>`:''}</div></div><div class="soft payl">${list(L)}</div></div>`}).join('')}
   <p class="note">Parents see their payment as received and can download a receipt as soon as you mark it paid.</p>`}
 function remind(ids){const fs=ids.map(id=>S.fam.find(x=>x.id===id)).filter(Boolean);if(!fs.length)return;
   const one=fs.length===1,f0=fs[0];
@@ -820,7 +821,7 @@ function aCal(){const L=allEv().concat(tourEvs()).filter(e=>notPast(e)&&e.date.s
   return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button><div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>
   <div class="soft plain">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i)}<div class="evs">${g.e.map(e=>`<div class="evi"><div class="t"><b>${esc(e.title)}</b>${(e.l||[e.details,toLab(e.to)]).filter(Boolean).map((x,j,a)=>`<span${e.to==='tour'&&j===a.length-1?' class="pv"':''}>${esc(x)}</span>`).join('')}</div><div class="eva">${e.cl?(e.auto?'<span class="tx mut">Stat holiday</span>':`<button class="mini" data-ce="${e.cid}">Edit</button>`):e.enr?`<button class="mini" data-eo2="${e.enr}">Open</button>`:`<button class="mini" data-ee="${e.id}">Edit</button><button class="mini r" data-de="${e.id}">Delete</button>`}</div></div>`).join('')}</div></div>`).join('')})()||'<div class="empty">Coming soon!</div>'}</div>
   <div class="secgap"></div><div class="tit sm"><h2>Centre <em>closures.</em></h2></div><button class="btn fill addb" id="cadd">+ Add a closure</button>
-  ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><p class="clg">BC stat holidays</p><div class="soft plain">${T.map(row).join('')}</div>`})()}
+  ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><p class="clg">BC stat holidays<span class="mo"> · staff paid if eligible</span></p><div class="soft plain">${T.map(row).join('')}</div>`})()}
   <p class="note">Closures show on every family's calendar and home screen, and in staff pay periods. BC stat holidays are added automatically.</p>`}
 function closDlg(c){const x=c||{},pay=x.pay||'vac';
   openDlg(`<button class="x" aria-label="Close">×</button><h2>${c?'Edit closure':'Add a closure'}</h2><p>For breaks like Christmas or summer. BC stat holidays are already added.</p>
@@ -941,9 +942,9 @@ function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.
     list=`<div class="soft famL enl">${L.map(enrF==='offer'?oRow:enrF==='dec'?dRow:eRow).join('')||'<div class="empty">No one here yet.</div>'}</div>`}
   return `${admT('Our','enrolment.','')}<button class="btn fill addb" id="eadd">+ Add a child</button>
   <div class="rhead"><h3>Upcoming spots</h3></div><div class="spg">${spotCard('it')}${spotCard('pk')}</div>
-  <div class="tcg"><div><div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i)}<div class="t"><b>${esc(e.child)}</b><span>${esc(tm12(e.tour.time))} · <strong>${esc(GRPL[grpOf(e)])} program</strong></span><span>${esc(ePN(e))}</span></div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div></div><div>${miniCal()}</div></div>
-  <div class="efil"><div class="segw" role="group" aria-label="Show">${F.map(([k,t])=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${t} (${cnt(k)})</button>`).join('')}</div></div>
-  ${list}`}
+  <div class="enw"><div class="tcg"><div><div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i)}<div class="t"><b>${esc(e.child)}</b><span>${esc(tm12(e.tour.time))} · <strong>${esc(GRPL[grpOf(e)])} program</strong></span><span>${esc(ePN(e))}</span></div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div></div><div>${miniCal()}</div></div>
+  <div class="enq"><div class="efil"><div class="segw s5t" role="group" aria-label="Show">${F.map(([k,t])=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${t} <span class="ct5">(${cnt(k)})</span></button>`).join('')}</div></div>
+  ${list}</div></div>`}
 /* email templates */
 function eTpl(e,k){const c=eFirst(e),hi=eHi(e)||'there',sig='\n\nWarmly,\nFara\nClarke Daycare Centre\n101 – 511 Clarke Road, Coquitlam',g=GRPL[grpOf(e)].toLowerCase(),sd=e.start?mLab(e.start):'',dl=e.offer?fLong(e.offer.deadline).replace(/^\w+, /,''):'';
   const T={tconf:['Your tour at Clarke Daycare Centre',`Hi ${hi},\n\nThank you for your interest in Clarke! We're looking forward to meeting you and ${c} on ${e.tour&&e.tour.date?fLong(e.tour.date):'[date]'} at ${e.tour?tm12(e.tour.time):'[time]'}.\n\nWe're at 101 – 511 Clarke Road, Coquitlam. Please use our separate, secure entrance. If you need to change the time, just reply to this email.`],
@@ -1574,7 +1575,7 @@ button.tr{cursor:default}
 .ecms{background:#f6f8fc;border-radius:12px;padding:6px 12px!important;margin:6px 0 4px!important}
 .ecms .cslot{border-top:0!important}
 .tbl .tr+.tr{border-top:1px solid var(--ln2)}
-.tbl:not(.t6) .tr:nth-child(even),.tbl.t6 .tr:nth-child(even){background:#fbf7f1}
+.tbl .tr+.tr:not(.tot){border-top:1.5px solid #8f9bb8}
 .tbl .tr.tot{background:#fff!important}
 .sgry,.rallw span,.note,.tx.mut{color:#4f5a75!important}
 @media (max-width:760px){
@@ -1720,6 +1721,51 @@ button.tr{cursor:default}
  .fio .fgr.out .fgl{background:#fdf1ee;box-shadow:0 0 0 8px #fdf1ee;border-radius:2px;color:#b23b2f}
  .fio .fgr.out .fgl b,.fio .fgr.out .st b{color:#b23b2f!important}
 }
+
+/* 68: mobile layout tidy */
+@media (max-width:379px){.hdr nav:has(.ngap){gap:8px 6px!important}.hdr nav:has(.ngap) button{font-size:14px!important}.segw.s5t button{font-size:13px!important}}
+.mo{display:none}
+.abtop{margin:18px 0 6px;max-width:560px}
+@media (max-width:760px){
+ .mh{display:none!important}.mo{display:inline;text-transform:none;letter-spacing:0;font-weight:600}
+ .abtop{max-width:none}
+ .tax .taxi{display:block!important}
+ .tax .yp{display:grid!important;grid-template-columns:auto 1fr;gap:12px;margin-top:16px;width:100%;align-items:center}
+ .tax .yp .ysel{min-width:104px}
+ .tax .yp .btn{width:100%!important;min-width:0;border-radius:999px!important}
+ .hdr nav:has(.ngap){display:grid!important;grid-template-columns:auto auto auto auto;justify-content:space-between!important;gap:8px 10px!important;overflow:visible}
+ .hdr nav:has(.ngap) .ngap{display:none!important}
+ .hdr nav:has(.ngap) button{text-align:left;justify-self:start}
+ .payl{display:flex;flex-direction:column}
+ .payl .fam.payf{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:13px 0!important;border-top:1px solid var(--ln2)!important;border-bottom:0!important;align-items:baseline;order:2}
+ .payl .fam.payf.un{order:1}
+ .payl .payf .m,.payl .payf .ps{display:contents!important}
+ .payl .payf .m b{grid-column:1;grid-row:1;font-size:17.5px!important}
+ .payl .payf .pn{grid-column:1;grid-row:2;font-size:15px!important;color:var(--soft);margin:0!important}
+ .payl .payf .rm{display:none!important}
+ .payl .payf .pl{grid-column:2;grid-row:1;text-align:right;font-size:16px!important;margin:0!important;padding:0!important}
+ .payl .payf .pa{grid-column:2;grid-row:2;text-align:right;margin:0!important}
+ .payl .payf .plk[data-mk]{grid-column:1;grid-row:3;justify-self:start;text-align:left;padding:8px 0 2px!important}
+ .payl .payf>.ps>.plk[data-rm],.payl .payf .prs{grid-column:2;grid-row:3;justify-self:end;padding:8px 0 2px!important}
+ .payl .fam.un:not(.un ~ .un),.payl:not(:has(.un)) .fam:first-child{border-top:0!important}
+ .pc.tax{margin-top:22px!important}
+ .fin .fl{grid-template-columns:minmax(0,1fr) auto!important;gap:2px 16px!important}
+ .fin .fl>b{grid-column:2;grid-row:1}
+ .fin .fl .fa{grid-column:1;grid-row:2;text-align:left!important}
+ .fin .fl .fa:empty{display:none}
+ .li.clr2.sth{grid-template-columns:104px minmax(0,1fr)!important;padding:12px 0!important;gap:10px}
+ .li.clr2.sth .cld{grid-column:1!important;margin:0!important;font-size:15px;white-space:nowrap}
+ .li.clr2.sth .m span{display:none}
+ .li.clr2.sth .m b{font-size:16px}
+ .enw{display:flex;flex-direction:column}.enw>*{min-width:0}
+ .enq{order:-1;margin-bottom:14px}
+ .segw.s5t{display:grid!important;grid-template-columns:repeat(5,auto);justify-content:space-between;width:100%}
+ .segw.s5t button{padding:6px 0 8px!important;font-size:14.5px!important;line-height:1.25;text-align:center}
+ .segw.s5t .ct5{display:block;font-size:13.5px}
+}
+
+/* 69: payments filters, room left and show right */
+@media (min-width:761px){.pfb{justify-content:space-between!important}}
 </style>
 </body>
 </html>
