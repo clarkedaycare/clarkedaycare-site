@@ -403,6 +403,8 @@ button.gr:active{background:#f7f8fa}
 .dlg label{display:block;text-align:left;font-weight:600;margin:0 0 6px}
 .dlg .fld{margin-bottom:16px}
 .dlg input,.dlg select{width:100%;font:inherit;font-size:19px;min-height:54px;padding:10px 14px;border:1.5px solid #e8cba6;border-radius:14px;background:#fff;color:var(--n)}
+/* date boxes on iPhone are the same height as the boxes beside them */
+.nrow input[type=date],.dce input[type=date],.fr input[type=date]{-webkit-appearance:none;appearance:none;box-sizing:border-box;min-width:0}
 </style>
 <div class="foot" hidden></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
