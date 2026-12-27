@@ -362,7 +362,7 @@ if(!S.evV){[['2027-01-08','Music and movement','Songs, shakers and dancing'],['2
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn\'t save. The attachment may be too big.')}};save();
 let me=null;try{me=JSON.parse(sessionStorage.getItem('clarke-portal-me')||'null')}catch(e){}
 const setMe=m=>{me=m;try{m?sessionStorage.setItem('clarke-portal-me',JSON.stringify(m)):sessionStorage.removeItem('clarke-portal-me')}catch(e){}};
-let payKid=null,tab='home',atab='fam',view=null,payM=ym,calM=ym,payFilter='all';
+let payKid=null,tab='home',atab='home',view=null,payM=ym,calM=ym,payFilter='all';
 
 /* ---------- helpers ---------- */
 /* a new pop-up opens at its top; the same one refreshed stays where it was */
@@ -446,11 +446,14 @@ function yearReceipt(f,y){rcptPage(f,'y'+y)}
 /* ---------- render ---------- */
 const DCOL=['o','g','n','p'];
 /* calendar colours: red closures, navy important dates and tours, gold celebrations, green special days */
-const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g',to:'kt'},KLAB={ev:'Special day',im:'Important date',pa:'Celebration'};
+const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g',to:'kt',due:'o',sa:'kb',st:'kv'},KNAM={cl:'Closed',im:'Important date',pa:'Celebration',ev:'Special day',to:'Tour',due:'Answer due',sa:'Spot available',st:'Spot taken'},
+/* on a busy day, what needs the director shows first */
+KORD=['due','sa','st','cl','pa','im','ev','to'],KLAB={ev:'Special day',im:'Important date',pa:'Celebration'};
 const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valentine|new year|santa|christmas|halloween|easter|diwali|graduation/.test(t)?'pa':/back to|picture|photo|meeting|deadline|due|reopen|interview|registration/.test(t)?'im':'ev'};
-const kindOf=e=>e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
-const kTop=L=>['cl','pa','im','ev','to'].find(k=>L.some(e=>kindOf(e)===k))||'ev';
-const calKey=adm=>`<div class="ckey" aria-label="Colour key">${[['cl','Closed'],['im','Important date'],['pa','Celebration'],['ev','Special day'],...(adm?[['to','Tour (only you see these)']]:[])].map(([k,t])=>`<span${k==='to'?' class="kto"':''}><i class="${KCOL[k]}"></i>${t}</span>`).join('')}</div>`;
+const kindOf=e=>e.k?e.k:e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
+const kTop=L=>KORD.find(k=>L.some(e=>kindOf(e)===k))||'ev';
+/* families always see the same four colours; the director's calendars list what is in the month */
+const calKey=seen=>seen&&!seen.size?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','im','pa','ev'].includes(k)).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}</div>`;
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m.<span class="fdot"> · </span><a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
@@ -468,7 +471,7 @@ function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   $('#sf').onsubmit=e=>{e.preventDefault();const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value.trim();
     if(!em||!pw){$('#er').textContent='Please enter your email and password.';return}
     const bad=()=>{$('#er').textContent='That email and password don\'t match.'};
-    if(em===ADMIN){if(pw!==PW)return bad();setMe({role:'admin'});atab='fam';window.scrollTo(0,0);return render()}
+    if(em===ADMIN){if(pw!==PW)return bad();setMe({role:'admin'});atab='home';calM=ym;window.scrollTo(0,0);return render()}
     const K=live().filter(x=>mailIn(x,em)),f=K.find(x=>pw===(x.pw||PW));if(!f)return bad();
     K.forEach(x=>x.signedIn=true);save();payKid=null;setMe({role:'parent',fam:f.id,em,who:em===f.email2?f.parent2:f.parent});tab='home';view=null;window.scrollTo(0,0);render()}}
 
@@ -487,7 +490,7 @@ function renderParent(r){const K=kidsOf(),f=K.find(k=>k.id===payKid)||K[0];if(!f
 
   $$('[data-xabs]').forEach(b=>b.onclick=()=>{const a=S.abs.find(x=>x.id===b.dataset.xabs);openDlg(`<button class="x" aria-label="Close">×</button><h2>Cancel this absence?</h2><p>${esc((K.find(k=>k.id===a.famId)||f).childFirst)} · ${esc(rng(a.days[0],a.days[a.days.length-1]))}</p><button class="btn fill blk" id="cy">Yes, cancel it</button><button class="btn blk" style="margin-top:12px" id="cn">Keep it</button>`);$('#cn').onclick=closeDlg;$('#cy').onclick=()=>{S.abs=S.abs.filter(x=>x.id!==a.id);save();closeDlg();render();toast('Absence cancelled.')}});
   $$('[data-rc]').forEach(b=>b.onclick=()=>monthReceipt(f,b.dataset.rc));if($('#yr'))$('#yr').onclick=()=>yearReceipt(f,$('#ysel').value);
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});$$('.calm [data-cd]').forEach(b=>b.onclick=()=>calHit(K,b.dataset.cd));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});$$('.pcw [data-cd]').forEach(b=>b.onclick=()=>calHit(K,b.dataset.cd));}
 const mnName=()=>new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
 const myAbs=K=>S.abs.filter(a=>K.some(k=>k.id===a.famId)&&a.days[a.days.length-1]>=today).sort((a,b)=>a.days[0]<b.days[0]?-1:1);
 function absList(K){const L=myAbs(K);return L.length?`<div class="soft absl">${L.map((a,i)=>`<div class="ev">${dTile(a.days[0],3)}<div class="t"><b>${esc(K.find(k=>k.id===a.famId).childFirst)} away · ${esc(a.days.length===1?'1 day':a.days.length+' days')}</b><span>${esc(rng(a.days[0],a.days[a.days.length-1]))}${a.reason?' · '+esc(a.reason):''}</span></div><button class="mini r" data-xabs="${esc(a.id)}">Cancel</button></div>`).join('')}</div>`:''}
@@ -556,11 +559,11 @@ function pHome(K){const ev=upEv(K,4),nl=myNews(K)[0],who=((me.who||K[0].parent)+
   ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}</div>`}
 function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${L.length?`<div class="soft nlist">${L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join('')}</div>`:''}</div>`}
 const famEv=K=>allEv().filter(e=>notPast(e)&&forFam(e,K));
-function pCal(K){const E=famEv(K),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
-  return `<div class="pg nar cpg">${secT('What\'s','coming up.')}${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E)}${calKey(false)}</aside><div class="soft">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<div class="empty">Coming soon!</div>'}</div></div></div>`}
+function pCal(K){if(calM<ym||calM>monAdd(ym,3))calM=ym;const E=famEv(K),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="pg nar cpg">${secT('What\'s','coming up.')}${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="calw pcw"><div class="pbig">${bigCal(calM,E,1)}</div><aside class="calm" aria-label="Month view">${mCells(calM,E)}${calKey(false)}</aside><div class="soft" style="--r:${Math.ceil(L.length/2)||1}">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<div class="empty">Coming soon!</div>'}</div></div></div>`}
 /* tapping a coloured day points to it in the list */
 let hitT=0;function calHit(K,d){const R=onDay(famEv(K),d).map(e=>$$('[data-ev]').find(x=>x.dataset.ev===e.id)).filter(Boolean);if(!R.length)return;
-  clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));const c=document.querySelector(`.calm [data-cd="${d}"]`);[c,...R].forEach(x=>x&&x.classList.add('hit'));
+  clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));[...$$(`.pcw [data-cd="${d}"]`),...R].forEach(x=>x.classList.add('hit'));
   const r=R[0].getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8)R[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   hitT=setTimeout(()=>$$('.hit').forEach(x=>x.classList.remove('hit')),2200)}
 function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id];
@@ -583,9 +586,9 @@ function absDlg(f){const openDays=(a,b)=>weekdays(a,b).filter(d=>!dayInfo(d).cl)
 
 /* ---------- admin ---------- */
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';try{enrInit()}catch(e){console.error(e)}
-  if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='enr')body=aEnr();else body=aAbs();
-  r.innerHTML=`<div class="k">${hdr([['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main></div>`;
-  wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{finEd=false;atab=b.dataset.at;render();window.scrollTo(0,0)});
+  if(atab==='home')body=aHome();else if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='enr')body=aEnr();else body=aAbs();
+  r.innerHTML=`<div class="k${atab==='home'?' ahk':''}">${hdr([['home','Home'],['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main></div>`;
+  wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{finEd=false;atab=b.dataset.at;if(atab==='home')calM=ym;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});$$('[data-prm]').forEach(b=>b.onclick=()=>{payRoom=b.dataset.prm==='all'?'all':+b.dataset.prm;render()});
   $$('.roomsel').forEach(x=>x.onchange=()=>{payRoom=x.value==='all'?'all':+x.value;render()});
@@ -600,9 +603,8 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('.t6 .tr').forEach(b=>b.onclick=()=>{const o=b.classList.toggle('open');b.setAttribute('aria-expanded',o)});if($('#ne'))$('#ne').onclick=()=>eventDlg();
   $$('[data-dn]').forEach(b=>b.onclick=()=>confirmDel('newsletter',()=>{S.news=S.news.filter(x=>x.id!==b.dataset.dn)}));
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
-  $$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));
   $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=nGet(b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button>${n.id==='wel'?welHTML(n):nlHTML(n)}`);$('#dlg').classList.add('dnl');if($('#nf'))$('#nf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(b.dataset.cd2));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();evWire();if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(b.dataset.cd2));}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function smDlg(h,p){openDlg(`<h3 class="dsh">${h}</h3><p class="dsp">${p}</p><div class="dsb"><button class="dsc" id="dn">Cancel</button><button class="dsd" id="dy">Delete</button></div>`);$('#dlg').classList.add('dsm');$('#ov').classList.add('osm')}
 function askDel(h,p,fn,back){smDlg(h,p);$('#dy').onclick=fn;$('#dn').onclick=()=>back?back():closeDlg()}
@@ -876,17 +878,17 @@ const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).g
     c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
   return `<div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}${c}</div>`};
 /* a day with more than one kind of thing shows the main colour, and a dot for the next */
-const dayTop=(L,ord,col)=>{const K=ord.filter(k=>L.some(x=>x===k));return{c:col[K[0]],c2:K[1]?col[K[1]]:''}};
-const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=k<today?[]:onDay(E,k);return D.length?Object.assign(dayTop(D.map(kindOf),['cl','pa','im','ev','to'],KCOL),{t:D.map(e=>e.title)}):null}});
+const dayTop=L=>{const K=KORD.filter(k=>L.includes(k));return{c:KCOL[K[0]],c2:K[1]?KCOL[K[1]]:''}};
+const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=onDay(E,k).filter(e=>k>=today||e.k==='due');return D.length?Object.assign(dayTop(D.map(kindOf)),{t:D.map(e=>e.title)}):null}});
 /* director: a day's events, and a button to add one */
 function calGrid(day){let m=day.slice(0,7),sel=day;
-  const draw=()=>{const E=allEv().concat(tourEvs()).filter(notPast),SE=sel?onDay(E,sel):[];
-    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-3)?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,3)?'disabled':''}>${CHV(1)}</button></div>
+  const draw=()=>{const E=dirEv(),SE=sel?onDay(E,sel):[];
+    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-3)?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,12)?'disabled':''}>${CHV(1)}</button></div>
     ${mCells(m,E,{sel,attr:'data-cd'})}
-    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'?'<span class="trw">Only you see this</span>':''}</div></div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${WK(sel)?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
+    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour','own'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'||e.k?'<span class="trw">Only you see this</span>':''}</div>${evBtn(e)}</div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${WK(sel)?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
     $('#dlg').classList.add('dcal');
     $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('#dlg [data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
-    if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
+    evWire();if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
   draw()}
 function newsDlg(){let photos=[];const mo=today.slice(0,7);
   openDlg(`<button class="x" aria-label="Close">×</button><div id="nform"><h2>Post a newsletter</h2><p>Fill in what you like. Empty sections are skipped. Coming up and Don't forget fill in from your calendar and reminders.</p>
@@ -908,12 +910,32 @@ function newsDlg(){let photos=[];const mo=today.slice(0,7);
 const wdL=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
 /* one row: the title, the day with its detail, and one button; the room only when it isn't every room */
 const wd3=d=>wdL(d).slice(0,3);
-const calRow=e=>{const c=e.cl?closuresAll().find(c=>c.id===e.cid):null,tour=e.to==='tour';
+const evBtn=e=>{const b=(k,v,t)=>`<div class="eva"><button class="mini" data-${k}="${v}">${t}</button></div>`;return e.cl?(e.auto?'':b('ce',e.cid,'Edit')):e.to==='tour'||e.k==='due'?b('eo2',e.enr,'Open'):e.k?'':b('ee',e.id,'Edit')};
+const evWire=()=>{$$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)))};
+const calRow=e=>{if(e.k){const[a,b]=e.title.split(' · '),due=e.k==='due';return `<div class="evi"><div class="t"><b>${due?`<em class="trw">${esc(a)}</em> · ${esc(b)}`:esc(e.title)}</b><span>${esc(wdL(e.date))}</span><span>${esc(e.details)}</span></div>${evBtn(e)}</div>`}
+  const c=e.cl?closuresAll().find(c=>c.id===e.cid):null,tour=e.to==='tour';
   const S1=(c&&c.from!==c.to?`${wd3(c.from)}, ${fShort(c.from)} – ${wd3(c.to)}, ${fShort(c.to)}`:wdL(e.date)+(tour?' · '+e.time:e.details?' · '+e.details:'')).replace(/ ([ap]\.m\.)/g,'\u00a0$1');
   const S2=tour?e.who:e.cl||e.to==='all'?'':toLab(e.to);
-  return `<div class="evi"><div class="t"><b>${tour?'<em class="trw">Tour</em>'+esc(e.title.slice(4)):esc(e.title)}</b><span>${esc(S1)}</span>${S2?`<span>${esc(S2)}</span>`:''}${tour&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${e.cl?(e.auto?'':`<div class="eva"><button class="mini" data-ce="${e.cid}">Edit</button></div>`):`<div class="eva"><button class="mini" ${tour?`data-eo2="${e.enr}">Open`:`data-ee="${e.id}">Edit`}</button></div>`}</div>`};
-function aCal(){const E=allEv().concat(tourEvs()).filter(notPast),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
-  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button>${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E,{attr:'data-cd2'})}<p class="hint">Pick a day to see it or add an event.</p>${calKey(true)}</aside><div class="soft plain calL">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')})()||'<div class="empty">Nothing planned this month.</div>'}</div></div>
+  return `<div class="evi"><div class="t"><b>${tour?'<em class="trw">Tour</em>'+esc(e.title.slice(4)):esc(e.title)}</b><span>${esc(S1)}</span>${S2?`<span>${esc(S2)}</span>`:''}${tour&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${evBtn(e)}</div>`};
+/* rows by date, one date tile a day */
+const calList=(L,none)=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return `<div class="soft plain calL">${G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')||`<div class="empty">${none}</div>`}</div>`};
+/* a month big enough to read: names sit in the days, a break is one bar, and a click opens the day */
+const evLab=e=>e.k==='due'?e.title.split(' · ')[0]:e.k?KNAM[e.k]:e.cl?e.title.replace('Centre closed · ',''):e.to==='tour'?'Tour '+e.time.replace(/ [ap]\.m\.$/,''):e.title;
+function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),f=new Date(y,mo-1,1).getDay();let h='';
+  for(let w=0;w<Math.ceil((f+n)/7);w++){let num='',hit='';const B=[];
+    for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<1||d>n){num+='<span></span>';hit+='<i></i>';continue}
+      const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).filter(e=>k>=today||e.k==='due').sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
+      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
+      D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);l?l.s++:B.push({e,c,s:1})})}
+    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}" style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'Closed · ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
+  return `<div class="bcal"><div class="bhd" aria-hidden="true">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}</div>${h}</div>`}
+/* director's Home: on computers the tabs beside a big month, on phones the month and what's coming up */
+function aHome(){famV3();const E=dirEv(),L=E.filter(e=>inMon(e,calM)),bar=()=>monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12)),G=(t,a)=>`<h3>${t}</h3><ul>${a.map(([k,n])=>`<li><button type="button" data-at="${k}">${n}${GO}</button></li>`).join('')}</ul>`;
+  return `<div class="ahm">${admT('Welcome','back!',esc(fLong(today)))}
+  <div class="ahd"><nav class="aht" aria-label="Pages">${G('Children',[['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar']])}${G('Business',[['pay','Payments'],['staff','Staff'],['fin','Finances'],['enr','Enrolment']])}</nav><div>${bar()}${bigCal(calM,E)}</div></div>
+  <div class="ahp"><div>${bar()}<div class="calm">${mCells(calM,E,{attr:'data-cd2'})}${calKey(new Set(L.map(kindOf)))}</div></div><div class="ahu"><div class="ahh"><h3>Coming <em>up.</em></h3><button type="button" class="lnk2" data-at="cal">See the calendar</button></div>${calList(E.slice().sort((a,b)=>a.date<b.date?-1:1).slice(0,5),'Nothing planned yet.')}</div></div></div>`}
+function aCal(){enrInit();famV3();const E=dirEv(),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
+  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button>${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E,{attr:'data-cd2'})}<p class="hint">Pick a day to see it or add an event.</p>${calKey(new Set(L.map(kindOf)))}<p class="hint own">Families don't see tours, answers due or spots.</p></aside>${calList(L,'Nothing planned this month.')}</div>
   <div class="secgap"></div><div class="tit sm"><h2>Centre <em>closures.</em></h2></div><button class="btn fill addb" id="cadd">+ Add a closure</button>
   ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span class="cldm">${esc(clRange(c))}</span><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><details class="shf"><summary><span class="clg">BC stat holidays</span><span class="shn">${T.length} added for you</span><i class="sha" aria-hidden="true"></i></summary><div class="soft plain">${T.map(row).join('')}</div></details>`})()}
   <p class="note">Closures show on every family's calendar and home screen, and in staff pay periods.</p>`}
@@ -1027,16 +1049,17 @@ const dRow=e=>{const at=e.closedAt||((e.log||[]).find(l=>/^Closed/.test(l.t))||{
 const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small>${e.lastOff&&e.stage==='wait'?`<small class="eoff">${esc(e.lastOff.t)} ${esc(sLabS?sLabS(e.lastOff.d):e.lastOff.d)}${e.lastOff.why?' · '+esc(e.lastOff.why[0].toLowerCase()+e.lastOff.why.slice(1)):''}</small>`:''}${e.sib?'<small class="esib">Sibling at Clarke</small>':''}</span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
   ${cm.length?`<div class="ecms">${cm.slice(0,2).map((c,i)=>`<p class="ec"><span class="ect"><span>${esc(sLab(c.d))}</span> · ${esc(c.t)}</span><button class="cx" data-cxr="${e.id}|${i}" aria-label="Delete comment" title="Delete comment">×</button></p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}</div>`:''}<div class="crow"><span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
 let ecM=today.slice(0,7),ecD='';
-/* enrolment calendar: the same colours as the Calendar page, plus answers due, and spots in blue (soft once a spot is taken) */
-const ECOL=Object.assign({},KCOL,{due:'o',sa:'kb',st:'kv'}),ELAB={cl:'Closed',im:'Important date',pa:'Celebration',ev:'Special day',to:'Tour',due:'Answer due',sa:'Spot available',st:'Spot taken'};
-function calItems(){const L=[],P=spotPlan();S.enr.filter(upTour).forEach(e=>L.push({d:e.tour.date,c:'to',t:e.child,s:'Tour · '+tm12(e.tour.time),id:e.id}));S.enr.filter(e=>e.stage==='offer').forEach(e=>L.push({d:e.offer.deadline,c:'due',t:e.child,s:e.offer.deadline<today?'Answer was due':'Answer due',id:e.id}));
-  P.it.forEach(x=>L.push({d:x.date,c:'sa',t:'Infant & Toddler spot opens',s:x.who+(x.kind==='up'?' moves up':' leaves')}));P.pk.filter(r=>r.kind!=='now').forEach(r=>L.push({d:r.date,c:r.used?'st':'sa',t:'Preschool spot '+(r.used?'taken':'opens'),s:r.who+(r.kind==='k'?' to kindergarten':' leaves')+(r.used?' · goes to '+r.used:'')}));return L}
-function miniCal(){const I=calItems(),V=allEv().filter(notPast),O=['due','sa','st','cl','pa','im','ev','to'],seen=new Set();
-  const its=d=>(d<today?[]:onDay(V,d)).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||ELAB[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>O.indexOf(a.c)-O.indexOf(b.c));
-  const row=x=>{const h=`${dTile(ecD,0).replace(/class="dt [a-z]+"/,`class="dt ${ECOL[x.c]}"`)}<div class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`;return x.id?`<button type="button" class="ev evb" data-eo="${x.id}">${h}${GO}</button>`:`<div class="ev">${h}</div>`};
-  const grid=mGrid(ecM,{sel:ecD,day:k=>{const D=its(k);D.forEach(x=>seen.add(x.c));return D.length?Object.assign(dayTop(D.map(x=>x.c),O,ECOL),{t:D.map(x=>x.t+', '+x.s)}):null}});
+/* tours, answers due and spots: only on the director's two calendars, never on families' pages */
+function calItems(){const L=[],P=spotPlan(),who=e=>GRPL[grpOf(e)]+' · '+joinP(e);S.enr.filter(upTour).forEach(e=>L.push({d:e.tour.date,c:'to',t:e.child,s:'Tour · '+tm12(e.tour.time),id:e.id}));S.enr.filter(e=>e.stage==='offer').forEach(e=>L.push({d:e.offer.deadline,c:'due',t:e.child,s:e.offer.deadline<today?'Answer was due':'Answer due',w:who(e),id:e.id}));
+  P.it.forEach(x=>L.push({d:x.date,c:'sa',t:'Infant & Toddler spot opens',s:x.who+(x.kind==='up'?' moves up':' leaves')}));P.pk.filter(r=>r.kind!=='now').forEach(r=>L.push({d:r.date,c:r.used?'st':'sa',t:'Preschool spot '+(r.used?'taken':'opens'),s:r.who+(r.kind==='k'?' to kindergarten':' leaves')+(r.used?' · goes to '+r.used:'')}));return L.filter(x=>x.d>=today||x.c==='due')}
+const enrEvs=()=>calItems().filter(x=>x.c!=='to').map((x,i)=>({id:'en'+i,date:x.d,title:x.c==='due'?x.s+' · '+x.t:x.t,details:x.c==='due'?x.w:x.s,to:'own',k:x.c,enr:x.id}));
+const dirEv=()=>allEv().concat(tourEvs()).filter(notPast).concat(enrEvs());
+function miniCal(){const I=calItems(),V=allEv().filter(notPast),seen=new Set();
+  const its=d=>(d<today?[]:onDay(V,d)).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||KNAM[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>KORD.indexOf(a.c)-KORD.indexOf(b.c));
+  const row=x=>{const h=`${dTile(ecD,0).replace(/class="dt [a-z]+"/,`class="dt ${KCOL[x.c]}"`)}<div class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`;return x.id?`<button type="button" class="ev evb" data-eo="${x.id}">${h}${GO}</button>`:`<div class="ev">${h}</div>`};
+  const grid=mGrid(ecM,{sel:ecD,day:k=>{const D=its(k);D.forEach(x=>seen.add(x.c));return D.length?Object.assign(dayTop(D.map(x=>x.c)),{t:D.map(x=>x.t+', '+x.s)}):null}});
   return `<div class="rhead"><h3>Calendar</h3></div><div class="soft mcal"><div class="cgh"><b>${esc(mLab(ecM+'-01'))}</b><button type="button" data-cm="-1" aria-label="Previous month">${CHV(-1)}</button><button type="button" data-cm="1" aria-label="Next month">${CHV(1)}</button></div>
-  ${grid}${seen.size?`<div class="ckey" aria-label="Colour key">${Object.keys(ELAB).filter(k=>seen.has(k)).map(k=>`<span><i class="${ECOL[k]}"></i>${ELAB[k]}</span>`).join('')}</div>`:''}${ecD&&its(ecD).length?`<div class="cgd"><b class="cgt">${esc(fLong(ecD))}</b>${its(ecD).map(row).join('')}</div>`:''}</div>`}
+  ${grid}${calKey(seen)}${ecD&&its(ecD).length?`<div class="cgd"><b class="cgt">${esc(fLong(ecD))}</b>${its(ecD).map(row).join('')}</div>`:''}</div>`}
 function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.date>=today).sort((a,b)=>(a.tour.date+a.tour.time)<(b.tour.date+b.tour.time)?-1:1);
   const cnt=k=>E.filter(e=>e.stage===k).length,F=[['wait','Waitlist'],['inq','Inquiries'],['offer','Offered'],['enr','Enrolled'],['dec','Closed']];
   let list;
@@ -2465,6 +2488,35 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .scn .sav,.scn .sof,.scn .stk{display:inline-flex;align-items:center;gap:8px;font-style:normal;font-weight:600;color:var(--n)}
 .scn em::before{content:'';width:14px;height:14px;border-radius:4px;flex:none}.scn .sav::before{background:#4676b0}.scn .stk::before{background:#dfe7f5;box-shadow:inset 0 0 0 1.5px #8ea6cf}.scn .sof::before{background:var(--o)}.scn .sav{color:#2f5f9a}
 .ckey i.kv{box-shadow:inset 0 0 0 1.5px #8ea6cf}
+.calm .own{margin-top:10px}
+/* 128: director's Home */
+.hdr.hasm.mopen nav button[data-at=home]{order:-1}.hdr.hasm.mopen .mgh.a{margin-top:6px;border-top:1px solid var(--ln2);padding-top:14px}
+.ahd{display:none}.ahp{margin-top:-6px}.ahp .cmb{margin-top:0}
+.ahh{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:26px 0 10px}.ahh h3{margin:0;text-transform:capitalize;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--n)}.ahh h3 em{font-style:normal;color:var(--g)}.ahh .lnk2{flex:none;margin:0!important;font-size:16px;font-weight:450!important;color:var(--gd)}
+.ahu .calL.calL{border-top:2px solid var(--n)!important}
+@media (min-width:761px){.ahp{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:0 40px;align-items:start}.ahp .ahh{margin-top:12px}}
+@media (min-width:1001px){
+ .ahp{display:none}.ahd{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 56px;align-items:start;margin-top:22px}
+ .k.ahk .hdr.hasm .mbtn{display:none!important}.k.ahk .hdr.hasm #so{display:inline-flex!important;position:static!important;margin:0 0 0 auto!important;align-self:center!important}
+ .aht h3{margin:0;padding:0 0 9px;border-bottom:2px solid var(--n);font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--n)}.aht ul{list-style:none;margin:0 0 28px;padding:0}.aht li{border-bottom:1px solid var(--ln2)}
+ .aht button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:11px 0;border:0;background:none;font-size:18px;font-weight:450;text-align:left;color:var(--n)}.aht .go{color:var(--gd);width:9px;height:14px}.aht button:hover .go{transform:translateX(4px)}
+ .ahd .cmb{margin:-8px 0 8px}.ahd .cmb .ppm{min-width:200px;font-size:26px}
+}
+.bhd,.bht,.bgr{display:grid;grid-template-columns:.68fr repeat(5,minmax(0,1fr)) .68fr;column-gap:8px}.bhd span{padding:0 0 7px 6px;font-size:14.5px;color:var(--soft)}
+.bwk{position:relative;border-bottom:1px solid var(--ln2)}.bhd+.bwk{border-top:2px solid var(--n)}.bwk:last-child{border-bottom:0}
+.bht{position:absolute;inset:0;column-gap:0}.bht button{border:0;background:none;padding:0;cursor:pointer}.bht button:hover{background:#f3f7ed}.bht button:focus-visible{outline-offset:-3px}
+.bgr{position:relative;pointer-events:none;grid-auto-flow:row dense;row-gap:4px;align-content:start;min-height:86px;padding:6px 0 9px}
+.bgr span{padding:0 0 0 6px;font-size:16px;font-weight:540;line-height:26px;color:var(--n)}.bgr span.we{color:#8f9bb1;font-weight:450}.bgr span.td{justify-self:start;min-width:32px;margin-left:1px;padding:0 5px;border-radius:9px;text-align:center;box-shadow:inset 0 0 0 2px var(--g);line-height:28px;margin-bottom:-2px}
+.bgr i{align-self:start;min-width:0;padding:3px 8px 4px;border-radius:8px;font-style:normal;font-size:13.5px;font-weight:540;line-height:1.25;color:#fff;overflow-wrap:break-word}
+.bgr i.n{background:var(--n)}.bgr i.g{background:var(--g)}.bgr i.o{background:var(--o)}.bgr i.kb{background:#4676b0}.bgr i.kv{background:#dfe7f5;color:var(--n)}.bgr i.kt{background:#fde4cb;color:#a34a06}.bgr i.ky{color:var(--n)}
+#dlg.dcal .cgd .ev{align-items:flex-start}#dlg.dcal .cgd .ev .t{flex:1}#dlg.dcal .cgd .eva{margin-left:auto}
+/* 129: families' calendar: the phone view, and from tablets up the same with a big month you can read */
+.pbig{display:none}
+@media (min-width:761px){
+ .calw.pcw{display:block}.pbig{display:block}.pcw>.calm.calm{position:static;margin:0;padding:0;border:0}.pcw .calm .cg{display:none}.pcw .calm .ckey.ckey{display:flex;flex-wrap:wrap;gap:6px 28px;margin:16px 0 30px;font-size:16px}
+ .pcw .bgr{min-height:98px}.pcw .bgr i{font-size:14.5px;padding:4px 10px 5px}.bht button.hit{background:#edf4e4}
+ .k.par .pg.nar .pcw .soft.soft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:0 64px;border-top:2px solid var(--n)!important}.k.par .pg.nar .pcw .soft.soft>.ev.ev{border-top:0!important;border-bottom:1px solid var(--ln2)}.k.par .pg.nar .pcw .soft.soft>.empty.empty{grid-column:1/-1;border:0!important}
+}
 </style>
 </body>
 </html>
