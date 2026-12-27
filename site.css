@@ -210,3 +210,26 @@ body .hero .lictop.lictop{margin:14px auto 0;max-width:520px;font-size:17px;font
 /* Room under the last Apply button */
 @media (min-width:761px){body section.close.close.close:has(.cbtns){padding-bottom:26px!important}}
 @media (max-width:760px){body section.close.close.close:has(.cbtns){padding-bottom:36px!important}}
+
+/* Bottom of every page: one thin line, then the tabs */
+body nav.fnav.fnav.fnav.fnav.fnav.fnav{max-width:1180px!important;border-top:1px solid #d5dbe6!important;margin-top:24px!important;padding:20px 0 34px!important}
+body nav.fnav.fnav.fnav.fnav.fnav.fnav a{padding:10px 0!important;border-bottom:0!important}
+@media (max-width:1244px){body nav.fnav.fnav.fnav.fnav.fnav.fnav{margin-left:32px!important;margin-right:32px!important}}
+@media (max-width:760px){body nav.fnav.fnav.fnav.fnav.fnav.fnav{margin:12px 18px 0!important;padding:14px 0 30px!important}}
+
+/* Apply on small phones: keep the title and intro inside the screen */
+@media (max-width:389px){body section.hero:has(.lictop) p.lead .ln{font-size:calc((100vw - 36px)/16.95)}}
+@media (max-width:359px){body section.hero.hero:has(.lictop) h1.h1.h1{font-size:calc((100vw - 36px)/7.35)!important}}
+@media (max-width:760px){body section.close.close.close:has(.cb){margin-bottom:48px!important}}
+
+/* Apply: sibling laid out like the first child, and date boxes always wide enough */
+body form.card:has(#sibWrap){grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important}
+body #sibWrap#sibWrap>div{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important;gap:20px!important}
+body #sibWrap .fld:has(>input[type=text]){grid-column:1/-1}
+@media (max-width:359px){body .fld .dob3.dob3.dob3{display:grid!important;grid-template-columns:1fr 1fr!important}body .fld .dob3.dob3.dob3 select:first-of-type{grid-column:1/-1}}
+@media (min-width:360px) and (max-width:389px){body .fld .dob3.dob3.dob3{grid-template-columns:118fr 67fr 75fr!important}body .fld .dob3.dob3.dob3 select{padding-right:22px!important;background-position:right 7px center!important}}
+
+/* Contact Us: the address, above the form */
+body .hero .caddr.caddr{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;font-size:18px;font-weight:600;line-height:1.35;color:#102a5c}
+body .hero .caddr svg{flex:none}
+@media (max-width:760px){body .hero .caddr.caddr{margin-top:16px;font-size:min(17px,5vw)}}
