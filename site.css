@@ -45,15 +45,15 @@ body .pg-note{margin:16px 0 0;font-size:17px;line-height:1.45;color:#43557d;max-
 }
 
 /* Apply form: small words beside a label */
-body .fld .opt{font-weight:500;color:#43557d}
+body .fld .opt{font-weight:400;color:#43557d}
 
 /* Thank you and page-not-found cards */
 body .msgcard{text-align:center;padding:48px 36px 44px!important;border-radius:22px}
 body .msgcard img{width:120px;height:auto;display:block;margin:0 auto}
 body .msgcard .mlinks{text-wrap:balance}
-body .msgcard h1{margin:14px 0 8px;font-weight:800;font-size:40px;line-height:1.1;letter-spacing:-.02em}
+body .msgcard h1{margin:14px 0 8px;font-weight:700;font-size:40px;line-height:1.1;letter-spacing:-.02em}
 body .msgcard p{margin:0 auto;max-width:460px;font-size:20px;text-wrap:balance}
-body .msgcard .mlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:20px;font-size:18px;font-weight:700}
+body .msgcard .mlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:20px;font-size:18px;font-weight:600}
 body .msgcard .mlinks a{color:#4f7a2a!important;text-decoration:none}
 body .msgcard .mlinks a:hover{text-decoration:underline}
 @media (max-width:760px){body .msgcard{padding:34px 20px 32px!important}body .msgcard h1{font-size:34px}body .msgcard p{font-size:18px}}
@@ -66,13 +66,13 @@ body .msgcard .mlinks a:hover{text-decoration:underline}
 
 /* Home */
 body section.hero:has(.opens) .h1.h1{margin-top:0!important}
-body .hero .opens{margin:18px 0 0;font-size:19px;font-weight:700;line-height:1.3;color:#4f7a2a}
-body .hero .opens span{display:block;margin-top:3px;font-size:16px;font-weight:500;color:#43557d}
+body .hero .opens{margin:18px 0 0;font-size:19px;font-weight:600;line-height:1.3;color:#4f7a2a}
+body .hero .opens span{display:block;margin-top:3px;font-size:16px;font-weight:400;color:#43557d}
 body .hero .frame .chip.chip{display:none}
 body .hero .frame img.ph.ph{border-radius:22px}
 body .progs.progs{gap:22px}
 body .progs .pc.pc.pc{display:flex;flex-direction:column;border:var(--bx);border-radius:22px;padding:36px 28px 26px;transform:none!important;box-shadow:none!important}
-body .progs .pc.pc h3{font-size:26px;font-weight:800;letter-spacing:-.02em}
+body .progs .pc.pc h3{font-size:26px;font-weight:700;letter-spacing:-.02em}
 body .progs .pc.pc .age{margin-bottom:10px;font-size:17px}
 body .progs .pc.pc p{font-size:17px;line-height:1.45;color:#43557d}
 body .progs .pc .pmore.pmore{margin-top:auto;padding:16px 0 0;border:0}
@@ -80,7 +80,7 @@ body .progs .pc .pmore.pmore span{display:none}
 body .progs .pc:hover .pmore{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 body .why .wg.wg{gap:0 48px;padding:4px 28px;border:var(--bx);border-radius:22px;background:#fff}
 body .why .wq.wq.wq{padding:20px 0!important;border:0;border-top:var(--tl);border-radius:0;box-shadow:none;background:none}
-body .why .wq.wq h3{font-weight:700;font-size:20px}
+body .why .wq.wq h3{font-weight:600;font-size:20px}
 body .why .wq.wq p{font-size:17px!important;line-height:1.45!important;color:#43557d}
 body .why .wq.wq.wq:first-child{border-top:0}
 @media (min-width:761px){body .why .wq.wq.wq:nth-child(2){border-top:0}}
@@ -96,7 +96,7 @@ body .pelf.pelf div.c{padding:20px 0;border-top:var(--tl);border-radius:0;backgr
 body .pelf.pelf div.c:first-child{border-top:0}
 body .pelf.pelf div.c strong{color:#102a5c}
 body .pelf.pelf div.c .pd{color:#43557d}
-body .pelf.pelf .n{display:block;margin:0 0 4px;color:#4f7a2a;font-weight:700;font-size:15px;letter-spacing:0;text-transform:none}
+body .pelf.pelf .n{display:block;margin:0 0 4px;color:#4f7a2a;font-weight:600;font-size:15px;letter-spacing:0;text-transform:none}
 body .pday.pday li::before{left:2px;top:7px;width:12px;height:12px;box-shadow:none}
 body .pday.pday li::after{background:#d5dbe6;top:26px}
 body .ptr.ptr{gap:0;border:var(--bx);border-radius:22px;background:#fff}
@@ -110,7 +110,7 @@ body .ptr.ptr div.c{border:0;border-radius:0;padding:24px 28px;background:none}
 body .root .photo.photo,body .root .pimg.pimg{box-shadow:none!important;border-radius:22px!important}
 body section.days .acards.acards{gap:0;border:var(--bx);border-radius:22px;background:#fff;overflow:hidden}
 body section.days .acard.acard.acard{padding:22px 20px;border-radius:0;background:none!important}
-body section.days .acard.acard h3{color:#102a5c!important;font-weight:700!important}
+body section.days .acard.acard h3{color:#102a5c!important;font-weight:600!important}
 body section.days .acard.acard svg[stroke="#102a5c"],body section.days .acard.acard svg [stroke="#102a5c"]{stroke:#102a5c!important}body section.days .acard.acard svg[fill="#102a5c"],body section.days .acard.acard svg [fill="#102a5c"]{fill:#102a5c!important}body section.days .acard.acard svg [fill="#fff"]{fill:#fff!important}body section.days .acard.acard svg [fill="#fffaf3"]{fill:#fffaf3!important}
 body section.days .acard.acard svg [stroke="#8cba5c"]{stroke:#66993a}body section.days .acard.acard svg [fill="#8cba5c"]{fill:#66993a}
 body section.days .acard.acard svg [stroke="#a0642a"]{stroke:#a0642a}body section.days .acard.acard svg [fill="#e06c0a"]{fill:#e06c0a}body section.days .acard.acard svg [stroke="#e06c0a"]{stroke:#e06c0a}
@@ -121,7 +121,7 @@ body .root div:has(>details.faq){gap:0!important;padding:4px 28px;border:var(--b
 body .root details.faq.faq{border:0!important;border-top:var(--tl)!important;border-radius:0!important;box-shadow:none!important;background:none!important}
 body .root details.faq.faq:first-child{border-top:0!important}
 body .root .faq.faq summary{padding:19px 0!important;font-size:20px!important}
-body .root .faq.faq .plus{width:28px!important;height:28px!important;background:none!important;color:#4f7a2a!important;font-size:30px!important;font-weight:500}
+body .root .faq.faq .plus{width:28px!important;height:28px!important;background:none!important;color:#4f7a2a!important;font-size:30px!important;font-weight:400}
 body .root .faq.faq p{padding:0 44px 22px 0!important;color:#43557d}
 
 /* Forms, thank you and page not found */
@@ -161,8 +161,8 @@ body .pmx{padding:4px 28px;border:var(--bx);border-radius:22px;background:#fff}
 body .pmx details{border-top:var(--tl)}body .pmx details:first-child{border-top:0}
 body .pmx summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 0;cursor:pointer;list-style:none}
 body .pmx summary::-webkit-details-marker{display:none}
-body .pmx summary h3{margin:0;font-size:20px;font-weight:700;line-height:1.3;color:#102a5c}
-body .pmx .plus{flex:none;width:28px;text-align:center;font-size:30px;font-weight:500;line-height:1;color:#4f7a2a;transition:transform .2s}
+body .pmx summary h3{margin:0;font-size:20px;font-weight:600;line-height:1.3;color:#102a5c}
+body .pmx .plus{flex:none;width:28px;text-align:center;font-size:30px;font-weight:400;line-height:1;color:#4f7a2a;transition:transform .2s}
 body .pmx details[open] .plus{transform:rotate(45deg)}
 body .pmx .pmb{padding:2px 0 26px}
 body .pmx .psub{margin:0 0 20px;font-size:17px;max-width:none}
@@ -179,7 +179,7 @@ body form.card .fld.grp{padding-top:22px;border-top:var(--tl)}
 body .progf{grid-column:1/-1;margin-top:-6px}
 body .progf select{display:none}
 body .progf:has(.aghint:empty){display:none}
-body .aghint{margin:0;font-size:16px;font-weight:600;line-height:1.45;text-wrap:pretty}
+body .aghint{margin:0;font-size:16px;font-weight:500;line-height:1.45;text-wrap:pretty}
 body #addSibWrap{margin:-10px 0 -8px}
 body form.card .priv.priv,body form.card .licnote.licnote{font-size:14px!important;line-height:1.5!important;text-wrap:balance}
 body form.card .priv+.licnote{margin-top:-14px!important}
@@ -204,7 +204,7 @@ body form.card .priv.priv,body form.card .licnote.licnote{font-weight:400!import
 }
 
 /* Apply: licensing line above the form */
-body .hero .lictop.lictop{margin:14px auto 0;max-width:520px;font-size:17px;font-weight:600;line-height:1.45;color:#4f7a2a;text-align:center;text-wrap:balance}
+body .hero .lictop.lictop{margin:14px auto 0;max-width:520px;font-size:17px;font-weight:500;line-height:1.45;color:#4f7a2a;text-align:center;text-wrap:balance}
 @media (max-width:760px){body .hero .lictop.lictop{margin-top:12px;font-size:16px}}
 
 /* Room under the last Apply button */
@@ -230,6 +230,30 @@ body #sibWrap .fld:has(>input[type=text]){grid-column:1/-1}
 @media (min-width:360px) and (max-width:389px){body .fld .dob3.dob3.dob3{grid-template-columns:118fr 67fr 75fr!important}body .fld .dob3.dob3.dob3 select{padding-right:22px!important;background-position:right 7px center!important}}
 
 /* Contact Us: the address, above the form */
-body .hero .caddr.caddr{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;font-size:18px;font-weight:600;line-height:1.35;color:#102a5c}
+body .hero .caddr.caddr{display:flex;align-items:center;justify-content:center;gap:7px;margin:18px auto 0;font-size:18px;font-weight:500;line-height:1.35;color:#102a5c}
 body .hero .caddr svg{flex:none}
 @media (max-width:760px){body .hero .caddr.caddr{margin-top:16px;font-size:min(17px,5vw)}}
+
+/* Lighter text: only page titles stay bold */
+body h1.h1{font-weight:800!important}
+body .tit.tit h2,body .why.why h2{font-weight:700!important}
+
+/* The Clarke difference: thin lines only, no outline */
+body .why .wg.wg.wg{padding:0;border:0;border-radius:0;background:none}
+body .why .wq.wq.wq:first-child{border-top:var(--tl)}
+@media (min-width:761px){body .why .wq.wq.wq:nth-child(2){border-top:var(--tl)}}
+body .pc .pmore.pmore{font-weight:500}
+
+/* Lists without outlines everywhere: thin lines only */
+body .plist.plist.plist,body .pmx.pmx,body .root.root div:has(>details.faq){padding:0;border:0;border-radius:0;background:none}
+body .pmx.pmx details:first-child{border-top:var(--tl)}
+body .root.root details.faq.faq:first-child{border-top:var(--tl)!important}
+body .plist.plist.plist li:first-child{border-top:var(--tl)}
+@media (min-width:761px){
+ body .plist.plist.plist{column-gap:48px}body .plist.plist.plist li:nth-child(2){border-top:var(--tl)}
+}
+/* the + sits at the end of its line */
+body .pmx .plus.plus,body .root .faq.faq .plus.plus{width:18px!important;justify-content:center;text-align:center}
+
+/* Messages (page not found, thank you) are not something to fill in, so no outline */
+body .root .card.card.card.msgcard,body .root #thanks>.card.card.card{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
