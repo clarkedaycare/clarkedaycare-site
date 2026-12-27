@@ -65,7 +65,9 @@ body .msgcard .mlinks a:hover{text-decoration:underline}
 :root{--bx:2px solid #102a5c;--tl:1px solid #d5dbe6}
 
 /* Home */
-body .hero .tag.tag{background:none;padding:0;border-radius:0;transform:none;letter-spacing:.01em;text-transform:none;font-size:20px;font-weight:700;line-height:1.3;color:#4f7a2a}
+body section.hero:has(.opens) .h1.h1{margin-top:0!important}
+body .hero .opens{margin:18px 0 0;font-size:19px;font-weight:700;line-height:1.3;color:#4f7a2a}
+body .hero .opens span{display:block;margin-top:3px;font-size:16px;font-weight:500;color:#43557d}
 body .hero .frame .chip.chip{display:none}
 body .hero .frame img.ph.ph{border-radius:22px}
 body .progs.progs{gap:22px}
@@ -134,7 +136,7 @@ body #sibWrap#sibWrap>div{padding:18px 0 0!important;border:0!important;border-t
 body nav.fnav.fnav.fnav.fnav{border-top-color:#d5dbe6!important}
 
 @media (max-width:760px){
- body .hero .tag.tag{font-size:17px}
+ body .hero .opens{margin-top:16px;font-size:17px}
  body .progs.progs{gap:16px}
  body .progs .pc.pc.pc{padding:32px 22px 24px}body .progs .pc.pc h3{font-size:24px}
  body .why .wg.wg,body .plist.plist,body .pelf.pelf{padding:2px 18px}
@@ -185,3 +187,26 @@ body form.card>h2{font-size:28px!important}
 body form.card .priv.priv,body form.card .licnote.licnote{font-weight:400!important;color:#43557d!important}
 /* Phones: headings, photos and boxes share the same left and right edge */
 @media (max-width:760px){body .root section.sec.sec.sec.sec{padding-left:18px!important;padding-right:18px!important}}
+
+/* Home on phones: program name beside its bear, and smaller gaps */
+@media (max-width:760px){
+ body section.hero.hero.hero:has(.frame){padding-top:38px!important;padding-bottom:0!important}
+ body section.hero.hero .in.in{gap:28px!important}
+ body .w .tit.tit{margin-top:44px!important}
+ body .progs.progs{margin-top:20px}
+ body .progs .pc.pc.pc{display:grid;grid-template-columns:112px minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:16px;padding:22px 20px 20px}
+ body .progs .pc.pc .pbear{grid-column:1;grid-row:1/6;width:112px;height:112px;margin:8px 0 0;align-self:center}
+ body .progs .pc.pc .pbear img{width:126px;max-width:none}
+ body .progs .pc.pc h3{grid-column:2;grid-row:2;margin:0;font-size:23px;line-height:1.15}
+ body .progs .pc.pc .age{grid-column:2;grid-row:3;margin:4px 0 0}
+ body .progs .pc.pc p{grid-column:1/-1;grid-row:6;margin-top:16px;font-size:16.5px}
+ body .progs .pc.pc .pmore.pmore{grid-column:1/-1;grid-row:7;padding:12px 0 0;margin:0}
+}
+
+/* Apply: licensing line above the form */
+body .hero .lictop.lictop{margin:14px auto 0;max-width:520px;font-size:17px;font-weight:600;line-height:1.45;color:#4f7a2a;text-align:center;text-wrap:balance}
+@media (max-width:760px){body .hero .lictop.lictop{margin-top:12px;font-size:16px}}
+
+/* Room under the last Apply button */
+@media (min-width:761px){body section.close.close.close:has(.cbtns){padding-bottom:26px!important}}
+@media (max-width:760px){body section.close.close.close:has(.cbtns){padding-bottom:36px!important}}
