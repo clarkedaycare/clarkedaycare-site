@@ -453,11 +453,11 @@ function yearReceipt(f,y){rcptPage(f,'y'+y)}
 /* ---------- render ---------- */
 const DCOL=['o','g','n','p'];
 /* calendar colours: red closures, navy important dates and tours, gold celebrations, green special days */
-const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g'},KLAB={ev:'Special day',im:'Important date',pa:'Celebration'};
+const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g',to:'kt'},KLAB={ev:'Special day',im:'Important date',pa:'Celebration'};
 const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valentine|new year|santa|christmas|halloween|easter|diwali|graduation/.test(t)?'pa':/back to|picture|photo|meeting|deadline|due|reopen|interview|registration/.test(t)?'im':'ev'};
-const kindOf=e=>e.cl?'cl':e.to==='tour'?'im':KLAB[e.kind]?e.kind:kGuess(e.title);
-const kTop=L=>['cl','pa','im','ev'].find(k=>L.some(e=>kindOf(e)===k))||'ev';
-const calKey=adm=>`<div class="ckey" aria-label="Colour key">${[['cl','Closures'],['im',adm?'Important dates and tours':'Important dates'],['pa','Celebrations'],['ev','Special days']].map(([k,t])=>`<span><i class="${KCOL[k]}"></i>${t}</span>`).join('')}</div>`;
+const kindOf=e=>e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
+const kTop=L=>['cl','pa','im','ev','to'].find(k=>L.some(e=>kindOf(e)===k))||'ev';
+const calKey=adm=>`<div class="ckey" aria-label="Colour key">${[['cl','Closures'],['im','Important dates'],['pa','Celebrations'],['ev','Special days'],...(adm?[['to','Tours (only you see these)']]:[])].map(([k,t])=>`<span${k==='to'?' class="kto"':''}><i class="${KCOL[k]}"></i>${t}</span>`).join('')}</div>`;
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m.<span class="fdot"> · </span><a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
@@ -467,8 +467,8 @@ function wireTop(){const mb=$('#mbtn');if(mb){const h=mb.closest('.hdr'),set=o=>
   $('#so').onclick=()=>{setMe(null);closeDlg();render();window.scrollTo(0,0)}}
 function renderSignIn(r){document.title='Clarke Family Portal (Demo)';
   r.innerHTML=`<div class="k"><header class="hdr"><a href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a></header>
-  <main class="w"><section class="hero sin"><div class="in"><div><h1 class="h1">Welcome to the <em>Clarke family.</em></h1></div><div class="mbear"><span class="hi">Hi there!<br>Please sign in to access<br>the parent portal.</span><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div>
-  <div class="pc form"><h2 class="sr">Sign in</h2><form id="sf" novalidate><div class="fld"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></div><div class="fld"><label for="pw">Password</label><div class="pwr"><input class="inp" id="pw" type="password" autocomplete="current-password"><button type="button" class="pwt" id="pwt" aria-label="Show password" aria-pressed="false">Show</button></div></div><p class="err" id="er" role="alert"></p><div class="sfr"><button class="btn fill">Sign in</button><button type="button" class="link" id="fp">Forgot password?</button></div></form></div></div></section></main>${FOOT}</div>`;
+  <main class="w"><section class="hero sin"><div class="in"><div class="sgt"><div class="mbear"><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div><h1 class="h1">Welcome to the <em>Clarke family.</em></h1></div>
+  <div class="pc form"><h2 class="sgh">Sign in</h2><form id="sf" novalidate><div class="fld"><label for="em">Email</label><input class="inp" id="em" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></div><div class="fld"><label for="pw">Password</label><div class="pwr"><input class="inp" id="pw" type="password" autocomplete="current-password"><button type="button" class="pwt" id="pwt" aria-label="Show password" aria-pressed="false">Show</button></div></div><p class="err" id="er" role="alert"></p><div class="sfr"><button class="btn fill blk">Sign in</button><button type="button" class="link" id="fp">Forgot password?</button></div></form></div></div></section></main></div>`;
   
   $('#fp').onclick=()=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>Forgot password?</h2><p>In the real portal, we'd email you a link to choose a new password. In this demo, every password is ${PW}.</p><button class="btn fill blk" id="fok">OK</button>`);$('#fok').onclick=closeDlg};
   $('#pwt').onclick=()=>{const i=$('#pw'),sh=i.type==='password';i.type=sh?'text':'password';$('#pwt').textContent=sh?'Hide':'Show';$('#pwt').setAttribute('aria-pressed',sh);$('#pwt').setAttribute('aria-label',sh?'Hide password':'Show password');i.focus()};
@@ -484,7 +484,7 @@ function renderParent(r){const K=kidsOf(),f=K.find(k=>k.id===payKid)||K[0];if(!f
   let body='';
   if(view&&view.news){const n=S.news.find(x=>x.id===view.news);body=`<div class="pg"><button class="back" id="bk">‹ All newsletters</button>${nlHTML(n,K)}</div>`}
   else if(tab==='home')body=pHome(K);else if(tab==='news')body=pNews(K);else if(tab==='cal')body=pCal(K);else body=pPay(f,K);
-  r.innerHTML=`<div class="k par">${hdr([['home','Home'],['news','Newsletters'],['cal','Calendar'],['pay','Payments']],view?'news':tab,'data-tab')}<main class="w">${body}</main>${FOOT}</div>`;
+  r.innerHTML=`<div class="k par">${hdr([['home','Home'],['news','Newsletters'],['cal','Calendar'],['pay','Payments']],view?'news':tab,'data-tab')}<main class="w">${body}</main>${tab==='home'&&!view?FOOT:''}</div>`;
   wireTop();$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;view=null;render();window.scrollTo(0,0)});
   $$('[data-news]').forEach(b=>b.onclick=()=>{view={news:b.dataset.news};render();window.scrollTo(0,0)});
   $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.kid)payKid=b.dataset.kid;tab=b.dataset.go;view=null;render();window.scrollTo(0,0)});
@@ -515,7 +515,8 @@ nlHTML=(n,f)=>{const up=n.noUp?[]:nlUp(n,f),rm=n.noRem?[]:nlRem(n,f),hello=n.hel
 nlFirst=n=>(n.hello!=null?n.hello:n.body||n.upto||'').split('\n').find(x=>x.trim())||'',
 nlShort=n=>{const s=nlFirst(n);if(s.length<166)return s;const c=s.slice(0,166),k=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));return k>60?c.slice(0,k+1):s},
 nlMini=n=>`<span class="cnmini"><img src="/img/bear-waving.png" alt=""><span><small>The Clarke Newsletter</small><b>${esc(mLab(nlMon(n)+'-01'))}</b><em>${esc(nlShort(n))}<i>${esc(nlFirst(n).slice(nlShort(n).length))}</i></em></span></span>`;
-const nlCard=(n,i)=>`<button class="cncard hil" data-news="${esc(n.id)}">${nlMini(n)}<span class="pmore">Read it</span>${nlHill}</button>`;
+const GO='<svg class="go" viewBox="0 0 10 16" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
+const nlCard=(n,i)=>`<button class="cncard hil" data-news="${esc(n.id)}">${nlMini(n)}<span class="nlr">${GO}</span>${nlHill}</button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
 function remNotes(f){return Object.keys(S.rem||{}).sort().filter(m=>(S.rem[m]||{})[f.id]&&!(S.pay[m]||{})[f.id]).map(m=>`<div class="remn" role="status"><b>Payment reminder</b><span>${esc(f.childFirst)}'s ${esc(fMon(m))} fee of ${esc(money(f.fee))} was due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}. If you've already paid, thank you, we'll update this soon.</span></div>`).join('')}
 /* a paid fee stays on the Payments page; Home only shows one that is still owing */
@@ -526,14 +527,14 @@ const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
 /* only the reminders added under Newsletters; events are in Coming up */
 function todoCard(K){const cu=myTodo(K);if(!cu.length)return '';
   const li=(ic,h,n)=>`<li><span class="ti" aria-hidden="true">${ic}</span><div><b>${h}</b>${n?`<span>${n}</span>`:''}</div></li>`;
-  return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${cu.map(t=>li('',esc(t.text),(t.until?'Until '+esc(fShort(t.until)):'Every day')+(forWho(t,K)?' · '+esc(forWho(t,K)):''))).join('')}</ul></div>`}
+  return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${cu.map(t=>li('',esc(t.text),[t.until?'Until '+fShort(t.until):'',forWho(t,K)].filter(Boolean).map(esc).join(' · '))).join('')}</ul></div>`}
 function pHome(K){const ev=upEv(K,4),nl=myNews(K)[0],who=((me.who||K[0].parent)+'').split(' ')[0],td=todoCard(K),R=K.map(remNotes).join('')+K.map(f=>payQuiet(f,K)).join('');
   return `<div class="home"><section class="hello"><h1 class="h1" style="--nl:${who.length}">Hi, <em>${esc(who)}!</em></h1>
   <div class="kids">${K.map(k=>`<div class="kidr"><p class="kid"><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" class="kabs" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}"><span class="kic">${CAL}</span><span><b>Report an absence</b><i>Click here to notify us</i></span></button></div>`).join('')}</div>${absList(K)}</section>
   <div class="g2 hg"><div class="hnews">${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(K).length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters"><span>See all<span class="wl"> newsletters</span></span></button>':''}</div>
   <div class="hcome">${secT('Coming','up.')}<div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
   ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}</div>`}
-function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.','<p class="es">Stories, reminders and what we\'re up to at Clarke.</p>')}<div class="soft nlist">${L.length?L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">Read it</span></button>`).join(''):'<div class="empty">No newsletters yet.</div>'}</div></div>`}
+function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.','<p class="es">Stories, reminders and what we\'re up to at Clarke.</p>')}<div class="soft nlist">${L.length?L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join(''):'<div class="empty">No newsletters yet.</div>'}</div></div>`}
 function pCal(K){const L=allEv().filter(e=>notPast(e)&&e.date.startsWith(calM)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);
   return `<div class="pg nar">${secT('What\'s','coming up.')}<div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>${calKey(false)}<div class="soft">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div></div>`}
 function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id];
@@ -557,7 +558,7 @@ function absDlg(f){const openDays=(a,b)=>weekdays(a,b).filter(d=>!dayInfo(d).cl)
 /* ---------- admin ---------- */
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';try{enrInit()}catch(e){console.error(e)}
   if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='enr')body=aEnr();else body=aAbs();
-  r.innerHTML=`<div class="k">${hdr([['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main>${FOOT}</div>`;
+  r.innerHTML=`<div class="k">${hdr([['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main></div>`;
   wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{finEd=false;atab=b.dataset.at;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});$$('[data-prm]').forEach(b=>b.onclick=()=>{payRoom=b.dataset.prm==='all'?'all':+b.dataset.prm;render()});
@@ -576,7 +577,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
   $$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));
   $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=S.news.find(x=>x.id===b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button>${nlHTML(n)}`);$('#dlg').classList.add('dnl');if($('#nf'))$('#nf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(true,null,b.dataset.cd2));}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function smDlg(h,p){openDlg(`<h3 class="dsh">${h}</h3><p class="dsp">${p}</p><div class="dsb"><button class="dsc" id="dn">Cancel</button><button class="dsd" id="dy">Delete</button></div>`);$('#dlg').classList.add('dsm');$('#ov').classList.add('osm')}
 function askDel(h,p,fn,back){smDlg(h,p);$('#dy').onclick=fn;$('#dn').onclick=()=>back?back():closeDlg()}
@@ -765,10 +766,10 @@ function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==
   const list=L=>{const M=L.filter(f=>payFilter==='un'?!P[f.id]:payFilter==='paid'?!!P[f.id]:true).sort(byC);return M.length?M.map(row).join(''):'<div class="empty">No one here.</div>'};
   const rooms=payRoom==='all'?[1,2,3]:[payRoom];
   return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
+  <div class="payt"><div class="fgrp grm"><span class="flab">Room</span><div class="segw" role="group" aria-label="Room">${[['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']].map(([k,t])=>`<button data-prm="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div></div>
   <div class="stats sb"><div class="st n"><b>${paid.length} / ${F.length}</b><span>Paid</span></div><div class="st n"><b>${esc(c0(tot/100))}</b><span>Received</span></div><div class="st n"><b class="${un.length?'neg':''}">${esc(c0(un.reduce((s,f)=>s+f.fee,0)/100))}</b><span>Outstanding · ${un.length} ${un.length===1?'family':'families'}</span></div></div>
-  <div class="pfb"><div class="fgrp"><span class="flab">Room</span><div class="segw" role="group" aria-label="Room">${[['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']].map(([k,t])=>`<button data-prm="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div></div><div class="fgrp"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
-  ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}
-  ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rcard"><div class="rhead rh2 rband"><h3>${esc(ROOMFULL(r))}</h3><div class="rc2"><b>${n} / ${L.length} paid</b>${n<L.length?`<small>${esc(c0(L.filter(f=>!P[f.id]).reduce((s,f)=>s+f.fee,0)/100))} outstanding</small>`:''}</div></div><div class="soft payl">${list(L)}</div></div>`}).join('')}
+  ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}<div class="fgrp gsh"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
+  ${rooms.map(r=>{const L=live().filter(f=>f.room===r),n=L.filter(f=>P[f.id]).length;return `<div class="rcard"><div class="rhead rh2 rband"><h3>${esc(ROOMFULL(r))}</h3><div class="rc2${payRoom==='all'?'':' one'}"><b>${n} / ${L.length} paid</b>${n<L.length?`<small>${esc(c0(L.filter(f=>!P[f.id]).reduce((s,f)=>s+f.fee,0)/100))} outstanding</small>`:''}</div></div><div class="soft payl">${list(L)}</div></div>`}).join('')}
   <p class="note">Parents see their payment as received and can download a receipt as soon as you mark it paid.</p>`}
 function remind(ids){const fs=ids.map(id=>S.fam.find(x=>x.id===id)).filter(Boolean);if(!fs.length)return;
   const one=fs.length===1,f0=fs[0];
@@ -837,15 +838,16 @@ function wireWho(set){$$('[data-to]').forEach(b=>b.onclick=()=>{$$('[data-to]').
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 const phGrid=n=>(n.photos&&n.photos.length)?`<div class="phg">${n.photos.map((ph,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${ph}" alt="Newsletter photo ${i+1}"></button>`).join('')}</div>`:'';
 function phView(id,i){const n=S.news.find(x=>x.id===id);if(!n)return;openDlg(`<button class="x" aria-label="Close">×</button><img class="phbig" src="${n.photos[i]}" alt="Newsletter photo ${i+1}">`)}
-function calGrid(adm,f){let m=calM,sel=null;
+const mCells=(m,E,sel,o={})=>{const[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),cells=[];for(let i=0;i<first.getDay();i++)cells.push('<i></i>');
+  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),de=E.filter(e=>e.date===k),we=WK(k);cells.push(`<button class="cd${k===today?' td':''}${we?' we':''}${k===sel?' sl':''}${de.length?' has':''}${o.shut&&!we&&k>=today&&dayInfo(k).cl?' shut':''}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k))}${de.length?', '+de.length+' event'+(de.length>1?'s':''):''}"><span>${d}</span>${de.length?`<em>${de.slice(0,3).map(e=>`<i class="${KCOL[kindOf(e)]}"></i>`).join('')}</em>`:''}</button>`)}
+  return `<div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((x,i)=>`<span class="${i%6?'':'we'}">${x}</span>`).join('')}${cells.join('')}</div>`};
+function calGrid(adm,f,day){let m=calM,sel=day||null;
   const evs=()=>(adm?allEv().concat(tourEvs()):allEv().filter(e=>forFam(e,f))).filter(notPast);
-  const draw=()=>{const[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),E=evs().filter(e=>e.date.startsWith(m)).sort((a,b)=>a.date<b.date?-1:1);
-    const cells=[];for(let i=0;i<first.getDay();i++)cells.push('<i></i>');
-    for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),de=E.filter(e=>e.date===k),we=WK(k);cells.push(`<button class="cd${k===today?' td':''}${we?' we':''}${k===sel?' sl':''}${de.length?' has':''}" data-cd="${k}" aria-label="${esc(fLong(k))}${de.length?', '+de.length+' event'+(de.length>1?'s':''):''}"><span>${d}</span>${de.length?`<em>${de.slice(0,3).map(e=>`<i class="${KCOL[kindOf(e)]}"></i>`).join('')}</em>`:''}</button>`)}
+  const draw=()=>{const E=evs().filter(e=>e.date.startsWith(m)).sort((a,b)=>a.date<b.date?-1:1);
     const SE=sel?E.filter(e=>e.date===sel):null;
     openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-3)?'disabled':''}>‹</button><h2>${esc(fMon(m))}</h2><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,3)?'disabled':''}>›</button></div>
-    <div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((x,i)=>`<span class="${i%6?'':'we'}">${x}</span>`).join('')}${cells.join('')}</div>
-    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(e.date,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${adm?esc(toLab(e.to))+(e.details?' · ':''):''}${esc(e.details||'')}</span></div></div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${adm&&!WK(sel)?`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`:''}`:`<p class="empty">${E.length?'Tap a day to see what\'s happening.':'Coming soon!'}</p>`}</div>`);
+    ${mCells(m,E,sel)}
+    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(e.date,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([adm&&!['all','tour'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${adm&&e.to==='tour'?'<span class="trw">Only you see this</span>':''}</div></div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${adm&&!WK(sel)?`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`:''}`:`<p class="empty">${E.length?'Tap a day to see what\'s happening.':'Coming soon!'}</p>`}</div>`);
     $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('[data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
     if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
   draw()}
@@ -867,12 +869,18 @@ function newsDlg(){let photos=[];const mo=today.slice(0,7);
   $('#np').onclick=()=>{const n=get();if(empty(n)){$('#nprev').hidden=true;$('#nform').hidden=false;$('#ne2').textContent='Please write at least one section first.';return}
     S.news.push(n);save();closeDlg();render();toast('Newsletter posted!')}}
 const wdL=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
+/* one row: the title, the day with its detail, and one button; the room only when it isn't every room */
+const wd3=d=>wdL(d).slice(0,3);
+const calRow=e=>{const c=e.cl?closuresAll().find(c=>c.id===e.cid):null,tour=e.to==='tour';
+  const S1=(c&&c.from!==c.to?`${wd3(c.from)}, ${fShort(c.from)} – ${wd3(c.to)}, ${fShort(c.to)}`:wdL(e.date)+(tour?' · '+e.time:e.details?' · '+e.details:'')).replace(/ ([ap]\.m\.)/g,'\u00a0$1');
+  const S2=tour?e.who:e.cl||e.to==='all'?'':toLab(e.to);
+  return `<div class="evi"><div class="t"><b>${tour?'<em class="trw">Tour</em>'+esc(e.title.slice(4)):esc(e.title)}</b><span>${esc(S1)}</span>${S2?`<span>${esc(S2)}</span>`:''}${tour&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${e.cl?(e.auto?'':`<div class="eva"><button class="mini" data-ce="${e.cid}">Edit</button></div>`):`<div class="eva"><button class="mini" ${tour?`data-eo2="${e.enr}">Open`:`data-ee="${e.id}">Edit`}</button></div>`}</div>`};
 function aCal(){const L=allEv().concat(tourEvs()).filter(e=>notPast(e)&&e.date.startsWith(calM)).sort((a,b)=>a.date<b.date?-1:1);
-  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button><div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>${calKey(true)}
-  <div class="soft plain">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(e=>`<div class="evi"><div class="t"><b>${esc(e.title)}</b>${((l)=>[wdL(e.date)+(l[0]?' · '+l[0]:'')].concat(l.slice(1)))(e.l?e.l.filter(Boolean):[e.details||toLab(e.to),e.details?toLab(e.to):''].filter(Boolean)).map((x,j,a)=>`<span${e.to==='tour'&&j===a.length-1?' class="pv"':''}>${esc(x)}</span>`).join('')}</div><div class="eva">${e.cl?(e.auto?'<span class="tx mut">Stat holiday</span>':`<button class="mini" data-ce="${e.cid}">Edit</button>`):e.enr?`<button class="mini" data-eo2="${e.enr}">Open</button>`:`<button class="mini" data-ee="${e.id}">Edit</button><button class="mini r" data-de="${e.id}">Delete</button>`}</div></div>`).join('')}</div></div>`).join('')})()||'<div class="empty">Coming soon!</div>'}</div>
+  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button><div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div><div class="calw"><div class="calk">${calKey(true)}
+  <div class="soft plain calL">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')})()||'<div class="empty">Nothing planned this month.</div>'}</div></div><aside class="calm" aria-label="Month view">${mCells(calM,L,null,{attr:'data-cd2',shut:1})}<p class="hint">Click a day to see it or add an event.</p></aside></div>
   <div class="secgap"></div><div class="tit sm"><h2>Centre <em>closures.</em></h2></div><button class="btn fill addb" id="cadd">+ Add a closure</button>
-  ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><p class="clg">BC stat holidays<span class="mo"> · staff paid if eligible</span></p><div class="soft plain">${T.map(row).join('')}</div>`})()}
-  <p class="note">Closures show on every family's calendar and home screen, and in staff pay periods. BC stat holidays are added automatically.</p>`}
+  ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span class="cldm">${esc(clRange(c))}</span><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><details class="shf"><summary><span class="clg">BC stat holidays</span><span class="shn">${T.length} added for you</span><i class="sha" aria-hidden="true"></i></summary><div class="soft plain">${T.map(row).join('')}</div></details>`})()}
+  <p class="note">Closures show on every family's calendar and home screen, and in staff pay periods.</p>`}
 function closDlg(c){const x=c||{},pay=x.pay||'vac';
   openDlg(`<button class="x" aria-label="Close">×</button><h2>${c?'Edit closure':'Add a closure'}</h2><p>For breaks like Christmas or summer. BC stat holidays are already added.</p>
   <div class="fld"><label for="cln">Name</label><input class="inp" id="cln" maxlength="60" placeholder="e.g. Summer break" value="${esc(x.name||'')}"></div>
@@ -883,7 +891,8 @@ function closDlg(c){const x=c||{},pay=x.pay||'vac';
     const d={name:n,from:f,to:t,pay:radVal('clp')||'vac'};S.closures=S.closures||[];if(c)Object.assign(c,d);else S.closures.push(Object.assign({id:'c'+Date.now()},d));save();closeDlg();render();toast(c?'Closure saved.':'Closure added. Families will see it on their calendar.')};
   if($('#cld'))$('#cld').onclick=()=>askDel('Delete this closure?','It will be removed from the calendar, families\' home screens and staff pay periods.',()=>{S.closures=S.closures.filter(y=>y!==c);save();closeDlg();render();toast('Closure deleted.')},()=>closDlg(c))}
 function eventDlg(ev,dDef){let to=ev?ev.to:'all';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':'Add an event'}</h2><p>Families see it on their calendar and home screen.</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(ev?ev.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" value="${esc(ev?ev.date:(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(ev?ev.details:'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(ev?kindOf(ev):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Program</label>${whoPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>`);
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':'Add an event'}</h2><p>Families see it on their calendar and home screen.</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(ev?ev.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" value="${esc(ev?ev.date:(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(ev?ev.details:'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(ev?kindOf(ev):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Program</label>${whoPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>${ev?'<button class="rmlink" id="edl">Delete this event</button>':''}`);
+  if(ev)$('#edl').onclick=()=>askDel('Delete this event?','Families won\'t see it anymore.',()=>{S.events=S.events.filter(x=>x!==ev);save();closeDlg();render();toast('Event deleted.')},()=>eventDlg(ev));
   wireWho(v=>to=v);let kSet=!!ev;$$('[name=ekd]').forEach(r=>r.onchange=()=>{kSet=true});$('#et').addEventListener('input',()=>{if(!kSet){const r=document.querySelector(`[name=ekd][value=${kGuess($('#et').value)}]`);if(r)r.checked=true}});
   $('#es').onclick=()=>{const t=$('#et').value.trim(),d=$('#ed').value;if(!t){$('#ee2').textContent='Please add a name for the event.';return}if(!d){$('#ee2').textContent='Please choose a date.';return}
     if(ev)Object.assign(ev,{title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});else S.events.push({id:'e'+Date.now(),title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});calM=d.slice(0,7);save();closeDlg();render();toast(ev?'Event saved.':'Added to the calendar!')}}
@@ -897,6 +906,8 @@ const grpOf=e=>{if(e.prog)return e.prog;const m=ageM(e.bday,e.start&&e.start>tod
 const GRPL={inf:'Infant',tod:'Toddler',pk:'Preschool'};
 const itpk=e=>grpOf(e)==='pk'?'pk':'it';
 const eParents=e=>[[e.p1,e.e1,e.ph1],[e.p2,e.e2,e.ph2]].filter(x=>x[0]);
+/* Jenny & Daniel Kim when they share a last name */
+const joinP=e=>{const N=eParents(e).map(x=>x[0].trim()),L=N.map(n=>n.split(' ').slice(1).join(' '));return N.length===2&&L[0]&&L[0]===L[1]?N[0].split(' ')[0]+' & '+N[1]:N.join(' & ')};
 const ePN=e=>eParents(e).map(x=>x[0]).join(' & ');
 const eHi=e=>eParents(e).map(x=>x[0].split(' ')[0]).join(' and ');
 const eFirst=e=>e.child.split(' ')[0];
@@ -915,7 +926,8 @@ function enrMig(){S.enr.forEach(e=>{if(e.stage==='tour')e.stage='inq';if(e.stage
 function cmFix(){if(S.cmV===2)return;const bad=['hello','nice family','great family'];const ago=n=>addD(today,-n);S.enr.forEach(e=>{e.cm=(e.cm||[]).filter(c=>!bad.includes((c.t||'').trim().toLowerCase()))});
   const add=(id,d,t)=>{const e=S.enr.find(x=>x.id===id);if(e&&!e.cm.some(c=>c.t===t))e.cm.unshift({d,t})};
   add('q8',ago(9),'Toured with both parents. Very keen on the outdoor play space and flexible on start date.');add('q6',ago(4),'Mom returns to work in January. Asked about part-time days for the first month.');add('q9',ago(6),'Starts kindergarten Sept 2028, so would stay about 20 months.');S.cmV=2;save()}
-function enrInit(){if(S.enr){if(S.enrV!==2){enrMig();save()}cmFix();return}const mo=n=>addD(today,-Math.round(n*30.44)),fw=n=>bizAdd(today,n),ago=n=>addD(today,-n),st=n=>m1(addD(today,n));
+function tourFix(){if(S.tourV)return;['q1','q2'].forEach((id,i)=>{const e=S.enr.find(x=>x.id===id);if(e&&upTour(e)&&e.tour.date>=today&&dayInfo(e.tour.date).cl)e.tour.date=bizAdd(e.tour.date,i?4:2)});S.tourV=1;save()}
+function enrInit(){if(S.enr){if(S.enrV!==2){enrMig();save()}cmFix();tourFix();return}const mo=n=>addD(today,-Math.round(n*30.44)),fw=n=>bizAdd(today,n),ago=n=>addD(today,-n),st=n=>m1(addD(today,n));
   const P=(c,b,p1,p2,ln)=>{const l=c.split(' ')[1];return{child:c,bday:b,p1:p1+' '+l,e1:(p1+'.'+l).toLowerCase()+'@example.com',ph1:'604-555-0'+(100+ln),p2:p2?p2+' '+l:'',e2:p2?(p2+'.'+l).toLowerCase()+'@example.com':'',ph2:p2?'604-555-0'+(200+ln):'',cm:[],prio:false}};
   const L=[
     Object.assign(P('Noah Kim',mo(10),'Jenny','Daniel',1),{id:'q1',stage:'inq',start:st(75),days:'Mon–Fri',tour:{date:fw(2),time:'10:00'},log:[{d:ago(3),t:'Tour booked · confirmation emailed'},{d:ago(4),t:'Inquiry from the website'}]}),
@@ -931,7 +943,7 @@ function enrInit(){if(S.enr){if(S.enrV!==2){enrMig();save()}cmFix();return}const
     Object.assign(P('Theo Murphy',mo(37),'Kate','Sean',11),{id:'q11',stage:'offer',toured:true,waitAt:ago(70),start:st(14),days:'Mon–Fri',offer:{room:3,at:ago(8),deadline:ago(1)},log:[{d:ago(8),t:'Spot offered in Preschool Program · Room 3 · email sent'}]}),
     Object.assign(P('Ruby Evans',mo(16),'Hannah','Josh',12),{id:'q12',stage:'dec',toured:true,waitAt:ago(90),start:st(10),days:'Mon–Fri',closed:'Chose a centre closer to work',log:[{d:ago(20),t:'Closed · Chose a centre closer to work'}]})];
   S.enr=L;S.enrV=2;S.cmV=0;S.opens=[{id:'o1',room:3,date:addD(today,62),note:'Family moving away'}];const IT=live().filter(f=>f.room!==3&&f.band==='tod'&&!f.bday);[[1,58],[2,118]].forEach(([r,n])=>{const f=IT.find(x=>x.room===r);if(f){const d=addD(today,n);f.bday=(+d.slice(0,4)-3)+d.slice(4)}});cmFix();save()}
-const tourEvs=()=>(S.enr||[]).filter(e=>upTour(e)&&e.tour.date>=today).map(e=>({id:'tour-'+e.id,enr:e.id,date:e.tour.date,title:'Tour · '+e.child,details:tm12(e.tour.time)+' · '+GRPL[grpOf(e)]+' program · '+ePN(e),l:[tm12(e.tour.time)+' · '+GRPL[grpOf(e)]+' program',ePN(e),dayInfo(e.tour.date).cl?'The centre is closed this day':'','Only you see this'].filter(Boolean),to:'tour'}));
+const tourEvs=()=>(S.enr||[]).filter(e=>upTour(e)&&e.tour.date>=today).map(e=>({id:'tour-'+e.id,enr:e.id,date:e.tour.date,title:'Tour · '+e.child,details:tm12(e.tour.time)+' · '+GRPL[grpOf(e)]+' · '+joinP(e),time:tm12(e.tour.time),who:GRPL[grpOf(e)]+' · '+joinP(e),shut:dayInfo(e.tour.date).cl,to:'tour'}));
 const KDATE=b=>(+b.slice(0,4)+5)+'-09-01';
 function famV3(){if(S.famV3)return;const L=live();let a=0,b=0,c=0;L.forEach(f=>{if(f.bday)return;let m;if(f.room===3){m=37+(c*5)%23;c++}else if(f.band==='inf'){m=8+(a*3)%10;a++}else{m=18+(b*4)%17;b++}const d=addD(today,-Math.round(m*30.44)-((a+b+c)*3)%25);f.bday=d});
   const pk=L.find(f=>f.room===3&&!f.lastDay);if(pk&&!L.some(f=>f.lastDay))pk.lastDay=addD(today,62);S.famV3=1;save()}
@@ -2317,13 +2329,69 @@ body:has(.k.par) #ov{--ln2:#b3bdd0}
 .bdiv{justify-content:center;gap:14px;margin-top:44px}.bdiv span{flex:none;width:64px;height:1.5px}.bdiv img{width:36px}
 .foot{padding:10px 24px 28px}.foot p{font-size:14px;line-height:1.5;margin:0 0 1px!important}
 @media (max-width:760px){.bdiv{margin-top:36px;gap:12px}.bdiv span{width:52px}.bdiv img{width:34px}}
-/* 105: a smaller, simpler sign-in box: shorter fields, a short button with Forgot password beside it */
+/* 105: sign-in: on phones and tablets a smaller box, shorter fields, a short button with Forgot password beside it; computers keep the roomier box */
+@media (max-width:1000px){
+.sgh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sin .form{padding:22px 22px 24px!important;max-width:400px}
 #sf .fld{margin-bottom:14px}#sf .fld label{font-size:16px;margin-bottom:5px}
 #sf .inp{height:46px;min-height:0;padding:8px 14px;font-size:17px;border-width:1.5px!important;border-radius:14px}
-.sfr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}#sf .err:not(:empty){margin:-2px 0 0;font-size:16px;line-height:1.35}#sf .err:not(:empty)+.sfr{margin-top:14px}.sfr .btn{width:auto;min-height:44px;padding:9px 28px;font-size:17px}.sfr .link{margin:0!important;font-size:16px}
+.sfr{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px}#sf .err:not(:empty){margin:-2px 0 0;font-size:16px;line-height:1.35}#sf .err:not(:empty)+.sfr{margin-top:14px}
+.sfr .btn.btn.blk{width:auto!important;min-height:44px;margin:0;padding:9px 28px;font-size:17px}.sfr .link{margin:0!important;font-size:16px}
+}
 @media (max-width:760px){.sin .form{padding:20px 18px 22px!important;max-width:none}}
-@media (min-width:1001px){.sin.sin{padding-top:64px!important}.sin .in{grid-template-columns:1fr 132px minmax(0,370px)!important;gap:36px!important}.sin .mbear.mbear{width:132px!important;margin-bottom:6px!important}}
+@media (min-width:1001px){.sfr{padding-top:8px}}
+/* 107: the Clarke signature shows on parents' Home only; other pages keep a little room under the last item */
+.k>main.w:last-child{padding-bottom:64px}
+/* 108: director's calendar: tours have their own colour, short rows, one button each, stat holidays folded away */
+.dt.kt{background:#fde4cb!important;color:#a34a06!important}.dt.kt small,.dt.kt b{color:#a34a06}
+.ckey i.kt{background:#fde4cb;box-shadow:inset 0 0 0 1.5px #e06c0a}.cd em i.kt{background:var(--o)}.ckey i.kr{background:#b5524a}
+.ckey .kto{color:#a34a06}.trw{color:#a34a06!important;font-style:normal}
+.calL .evi .t span{display:block}.calL .eva{padding-top:1px}
+.cldm{display:none}
+.shf{margin:0}.shf summary{display:flex;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:18px 0;border-bottom:1px solid var(--ln2)}.shf summary::-webkit-details-marker{display:none}
+.shf .clg{margin:0}.shn{color:var(--soft);font-size:16px}.sha{margin-left:auto;margin-right:6px;width:10px;height:10px;border-right:2.5px solid var(--gd);border-bottom:2.5px solid var(--gd);transform:rotate(45deg) translate(-2px,-2px)}.shf[open] .sha{transform:rotate(225deg) translate(-2px,-2px)}
+.shf[open] summary{border-bottom:0}
+@media (max-width:760px){.ckey .kto{grid-column:1/-1}.secgap{height:8px}
+ .li.clr2:not(.sth) .cld{display:none}.li.clr2:not(.sth) .cldm{display:block}.li.clr2:not(.sth){grid-template-columns:minmax(0,1fr) auto!important}.li.clr2:not(.sth) .m{grid-column:1!important;grid-row:1!important}.li.clr2:not(.sth) .mini{grid-column:2!important;grid-row:1!important;align-self:start}}
+.calm{display:none}
+@media (min-width:1001px){.calw{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 56px;align-items:start}.calm{display:block;position:sticky;top:24px;padding-top:2px}.calm .hint{margin:12px 0 0;text-align:center}.k:not(.par) .mbar .calb{display:none}
+ .calm .cd.shut:not(.td):not(.sl){background:#f8e7e4!important}.calm .cd:hover:not(.td){box-shadow:inset 0 0 0 1.5px var(--g)!important}}
+/* 109: Payments on phones: rooms sit under the month because they change the totals; Show sits right above the names. Computers keep the earlier order */
+.payt{display:grid;grid-template-columns:auto auto;justify-content:space-between;grid-template-areas:'st st' 'rm sh' 'rl rl'}.payt .stats{grid-area:st}.payt .grm{grid-area:rm}.payt .gsh{grid-area:sh}.payt .rallw{grid-area:rl}
+@media (min-width:761px){.payt .rallw{margin-bottom:0!important}.payt .fgrp{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;align-self:end}}
+@media (max-width:760px){
+ .payt{display:block}.payt .grm{margin:0 0 6px}
+ .payt .fgrp .segw{display:flex!important;width:100%!important;justify-content:space-between}.payt .segw button{padding-left:0!important;padding-right:0!important;font-size:16px!important}
+ .payt .rallw{margin:2px 0 0!important}.payt .rallw span{display:none}.payt .gsh{margin-top:34px}.rc2.one{display:none!important}
+}
+/* 110: pop-ups: titles and buttons no heavier than the page around them */
+#dlg h2,#dlg .dsh{font-weight:600;letter-spacing:-.015em}
+#dlg .btn,#dlg .dsc,#dlg .dsd,#dlg .rmlink{font-weight:600}
+/* 111: small password dots (the site font has none, so phones drew big ones), and no yellow when a phone or browser fills the fields in */
+@font-face{font-family:'Clarke Dots';src:url(data:font/woff;base64,d09GRgABAAAAAAKMAAoAAAAAAqQAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAABPUy8yAAABZAAAADMAAABghgXqd2NtYXAAAAGgAAAANgAAADwrjhrRZ2x5ZgAAAeAAAAA1AAAAOFMNTtdoZWFkAAAA9AAAADYAAAA2MEMAIGhoZWEAAAEsAAAAIAAAACQGagHnaG10eAAAAZgAAAAGAAAABgLpAABsb2NhAAAB2AAAAAYAAAAGABwAAG1heHAAAAFMAAAAFgAAACAABAASbmFtZQAAAhgAAABZAAAAbG5E8QRwb3N0AAACdAAAABUAAAAqcHoDZAABAAAAAQAAa2wG/18PPPUAAwPoAAAAAOdWXkAAAAAA51ZeQABpAIkCFwI3AAAAAwACAAAAAAAAeJxjYGRgYH7x7w8DA1MDQyZDJpM4AyMDKmAEAHe+BFZ4nGNgZGBgYGIQYADRIBYaAAACPgAXAAB4nGNgZmpgnMDAysDCQAA0gEkFON/e3t6egUFBSfU884t/fxgYmF8wopuhwMAAAC+AB+cAAoAAAABpAAB4nCXKuQnAIAAAwPMhE2QAEQRr998hfRpHUdDqmkNEwisJx6zjkQWx1PatxXXOf5yFDaSuCZ4AAAAAAAAAHAAAeJxjYGTIZOhkEmcyZ+BnYFBlU1ZSVzM1MTczNhIXExVhvGEfGWlvbw8mT0BpEMkAAAMhC34AAAB4nC2JuwmAMBQA70VBJGBhYW3pBC6QTJANUoQUBoR89peoVxwHB4ycCB1Bv+4oJjQDMs4IG+vfioXDJJ+vsNu7FhdiSz5jSHgyF4Edy02l4AhE2vce8I4OnAAAAHicY2BiwA+YGBgYmZhT8ksAAygBUgAAAA==) format('woff');unicode-range:U+2022,U+25CF}
+input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
+.inp:-webkit-autofill,.inp:-webkit-autofill:hover,.inp:-webkit-autofill:focus{-webkit-text-fill-color:var(--n);-webkit-box-shadow:0 0 0 60px #fff inset!important;caret-color:var(--n)}
+.inp:autofill{-webkit-text-fill-color:var(--n);box-shadow:0 0 0 60px #fff inset!important}
+/* 112: parents' Home: more room above the signature */
+.k.par .bdiv{margin-top:96px}
+@media (max-width:760px){.k.par .bdiv{margin-top:84px}}
+/* 113: parents' Payments: the year sits in the same column as the amounts below it */
+.rcl .ysel.ysel{border:0!important;border-radius:0!important;background-color:transparent!important;background-size:13px!important;background-position:right center!important;padding:8px 17px 8px 0!important;font-size:18px!important;font-weight:540}
+@media (min-width:761px){.rcl .ysel.ysel{margin-right:-12px}}
+/* 114: newsletters open with an arrow instead of "Read it" */
+.nlr{display:grid;place-items:center;width:22px;height:32px}.go{display:block;transition:transform .15s}
+@media (hover:hover){.nli:hover .go,.cncard:hover .go{transform:translateX(4px)}}
+.cncard.hil .nlr{position:absolute;right:16px;top:calc(50% - 38px)}.cncard.hil .cnmini{padding-right:26px}
+/* 115: login: no speech bubble. Computers: Clarke beside the welcome. Phones: Clarke standing on the sign-in box */
+.hero.sin .form{position:relative}
+.hero.sin .h1 em{display:block}
+.hero.sin .sgt{position:relative;display:flex;align-items:center;gap:30px;padding:0!important}
+.hero.sin .mbear{display:block!important;position:static!important;flex:none;margin:0!important;width:150px!important;pointer-events:none}
+@media (min-width:1001px){.hero.sin{padding-top:clamp(30px,calc((100vh - 548px)/2 - 45px),240px)!important}.hero.sin .in{grid-template-columns:1fr minmax(0,400px)!important;column-gap:30px!important;align-items:center!important}.hero.sin .sgt{align-self:center!important}}
+@media (min-width:1001px) and (max-width:1179px){.hero.sin .sgt{gap:20px}.hero.sin .mbear{width:110px!important}.hero.sin .h1{font-size:52px}}
+@media (min-width:761px) and (max-width:1000px){.hero.sin .sgt{gap:24px}.hero.sin .mbear{width:120px!important}}
+@media (max-width:760px){.hero.sin .in{gap:42px!important}.hero.sin .sgt{display:block}.hero.sin .mbear{position:absolute!important;right:10px;left:auto!important;bottom:-47px;width:64px!important;z-index:2}}
+@media (max-width:359px){.hero.sin .h1{font-size:34px}.hero.sin .in{gap:54px!important}.hero.sin .mbear{bottom:-59px}}
 </style>
 </body>
 </html>
