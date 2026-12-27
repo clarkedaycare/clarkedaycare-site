@@ -286,13 +286,6 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 .orow2 .emain{flex:1}.orow2 .ti-ch{display:none}.ost{color:var(--n)!important;font-weight:600;margin-top:4px!important}.ost.bad{color:var(--red)!important}.ohint{font-style:italic}
 .obar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;flex:none;max-width:52%}.obar .btn[disabled]{opacity:.45;cursor:not-allowed}
 .tcg{display:grid;grid-template-columns:1.4fr 1fr;gap:22px;align-items:start}
-.mcal{padding:14px 16px!important}.mch{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mch b{font-size:17px;color:var(--n)}.mch .lnkb{font-size:24px;padding:0 8px}
-.mcw,.mcg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.mcw span{font-size:12px;font-weight:700;color:var(--soft)}
-.mcd{border:0;background:none;font:inherit;border-radius:10px;padding:5px 0 4px;cursor:pointer;color:var(--n);display:flex;flex-direction:column;align-items:center;gap:2px}.mcd span{font-size:14.5px;font-weight:600}.mcd[disabled]{cursor:default;color:#9aa3b5}.mcd[disabled] span{font-weight:450}
-.mcd i{display:flex;gap:2px;height:6px}.mcd em,.mcl em{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}.kd-t{background:var(--n)}.kd-o{background:var(--o)}.kd-s{background:var(--red)}.kd-g{background:var(--g)}
-.mcd.tdy span{background:var(--n);color:#fff;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.mcd.sel{background:#eef3fa}.mcd:not([disabled]):hover{background:#f1f4f9}
-.mcl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:10px}.mcl span{display:flex;align-items:center;gap:5px}
-.mcs{border-top:1px solid var(--ln2);margin-top:10px;padding-top:8px}.mcs b{color:var(--n);font-size:15px}.mcs p{margin:4px 0 0;font-size:14.5px;color:var(--soft)}.mcs .lnkb{font-size:14.5px;text-align:left;padding:0}
 .rads{display:grid;gap:8px}.rad{display:flex;gap:10px;align-items:center;border:1.5px solid #d7dce6;border-radius:14px;padding:10px 14px;cursor:pointer}.rad input,.radl input,.dck input,.ck1 input{width:19px;height:19px;accent-color:var(--n);margin:0}.rad b{display:block;color:var(--n)}.rad small{color:var(--soft)}.rad:has(input:checked){border-color:var(--n);background:#f6f8fb}
 .radl{display:flex;flex-wrap:wrap;gap:8px 22px}.radl.col{flex-direction:column;gap:8px}.radl label,.dck label,.ck1{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--n);cursor:pointer;font-size:16px}
 .dck{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 0 28px}
@@ -457,7 +450,7 @@ const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g',to:'kt'},KLAB={ev:'Special day',im:'Im
 const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valentine|new year|santa|christmas|halloween|easter|diwali|graduation/.test(t)?'pa':/back to|picture|photo|meeting|deadline|due|reopen|interview|registration/.test(t)?'im':'ev'};
 const kindOf=e=>e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
 const kTop=L=>['cl','pa','im','ev','to'].find(k=>L.some(e=>kindOf(e)===k))||'ev';
-const calKey=adm=>`<div class="ckey" aria-label="Colour key">${[['cl','Closures'],['im','Important dates'],['pa','Celebrations'],['ev','Special days'],...(adm?[['to','Tours (only you see these)']]:[])].map(([k,t])=>`<span${k==='to'?' class="kto"':''}><i class="${KCOL[k]}"></i>${t}</span>`).join('')}</div>`;
+const calKey=adm=>`<div class="ckey" aria-label="Colour key">${[['cl','Closed'],['im','Important date'],['pa','Celebration'],['ev','Special day'],...(adm?[['to','Tour (only you see these)']]:[])].map(([k,t])=>`<span${k==='to'?' class="kto"':''}><i class="${KCOL[k]}"></i>${t}</span>`).join('')}</div>`;
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 const FOOT=`<div class="bdiv" aria-hidden="true"><span></span><img src="/img/bear-face.png" alt=""><span></span></div><footer class="foot"><p class="fn">Clarke Daycare Centre</p><p>101 – 511 Clarke Road, Coquitlam</p><p>Mon–Fri · 7:30 a.m. – 5:30 p.m.<span class="fdot"> · </span><a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></p></footer>`;
@@ -494,7 +487,7 @@ function renderParent(r){const K=kidsOf(),f=K.find(k=>k.id===payKid)||K[0];if(!f
 
   $$('[data-xabs]').forEach(b=>b.onclick=()=>{const a=S.abs.find(x=>x.id===b.dataset.xabs);openDlg(`<button class="x" aria-label="Close">×</button><h2>Cancel this absence?</h2><p>${esc((K.find(k=>k.id===a.famId)||f).childFirst)} · ${esc(rng(a.days[0],a.days[a.days.length-1]))}</p><button class="btn fill blk" id="cy">Yes, cancel it</button><button class="btn blk" style="margin-top:12px" id="cn">Keep it</button>`);$('#cn').onclick=closeDlg;$('#cy').onclick=()=>{S.abs=S.abs.filter(x=>x.id!==a.id);save();closeDlg();render();toast('Absence cancelled.')}});
   $$('[data-rc]').forEach(b=>b.onclick=()=>monthReceipt(f,b.dataset.rc));if($('#yr'))$('#yr').onclick=()=>yearReceipt(f,$('#ysel').value);
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});$$('[data-cal]').forEach(b=>b.onclick=()=>calGrid(false,K));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});$$('.calm [data-cd]').forEach(b=>b.onclick=()=>calHit(K,b.dataset.cd));}
 const mnName=()=>new Date(today+'T12:00').toLocaleDateString('en-CA',{month:'long'});
 const myAbs=K=>S.abs.filter(a=>K.some(k=>k.id===a.famId)&&a.days[a.days.length-1]>=today).sort((a,b)=>a.days[0]<b.days[0]?-1:1);
 function absList(K){const L=myAbs(K);return L.length?`<div class="soft absl">${L.map((a,i)=>`<div class="ev">${dTile(a.days[0],3)}<div class="t"><b>${esc(K.find(k=>k.id===a.famId).childFirst)} away · ${esc(a.days.length===1?'1 day':a.days.length+' days')}</b><span>${esc(rng(a.days[0],a.days[a.days.length-1]))}${a.reason?' · '+esc(a.reason):''}</span></div><button class="mini r" data-xabs="${esc(a.id)}">Cancel</button></div>`).join('')}</div>`:''}
@@ -532,6 +525,16 @@ function welDlg(){const w=welN();openDlg(`<button class="x" aria-label="Close">�
   $('#wh').value=w.hello;$('#ww').value=w.week;$('#wp').value=w.pack;
   $('#wsv').onclick=()=>{S.wel={hello:$('#wh').value.trim(),week:$('#ww').value.trim(),pack:$('#wp').value.trim()};save();closeDlg();render();toast('Welcome saved!')}}
 const CHV=n=>`<svg viewBox="0 0 10 16" width="11" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${n<0?'M8 2L2 8l6 6':'M2 2l6 6-6 6'}"/></svg>`;
+const pickL=(id,name,cur,L)=>`<div class="ddl" id="${id}"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="${name}, ${esc(cur)}"><span>${esc(cur)}</span><svg viewBox="0 0 16 10" width="15" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></button><ul class="ddm" role="listbox" aria-label="${name}" tabindex="-1" hidden>${L.map((o,i)=>`<li role="option" id="${id}-${i}" data-v="${o.v}" aria-selected="${!!o.on}"><span>${esc(o.t)}</span>${o.s?`<small class="${o.c}">${esc(o.s)}</small>`:''}</li>`).join('')}</ul></div>`;
+function pickW(id,fn){const w=$('#'+id);if(!w)return;const b=w.querySelector('.ddb'),m=w.querySelector('.ddm'),L=[...m.children];let i=0;
+  const at=(n,sc)=>{i=Math.max(0,Math.min(L.length-1,n));L.forEach((x,j)=>x.classList.toggle('at',j===i));m.setAttribute('aria-activedescendant',L[i].id);if(sc)L[i].scrollIntoView({block:'nearest'})},
+  out=e=>{if(!w.contains(e.target))off()},off=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out,true)},
+  on=()=>{m.hidden=false;b.setAttribute('aria-expanded','true');at(Math.max(0,L.findIndex(x=>x.getAttribute('aria-selected')==='true')));m.scrollTop=L[i].offsetTop-(m.clientHeight-L[i].offsetHeight)/2;m.focus({preventScroll:true});document.addEventListener('pointerdown',out,true)},
+  go=x=>{off();fn(x.dataset.v);const n=$('#'+id+' .ddb');if(n)n.focus({preventScroll:true})};
+  b.onclick=()=>m.hidden?on():off();b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();on()}};
+  L.forEach((x,j)=>{x.onclick=()=>go(x);x.onpointermove=()=>{if(i!==j)at(j)}});
+  m.onkeydown=e=>{const k=e.key,n={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:L.length-1}[k];if(n!=null){e.preventDefault();at(n,1)}else if(k==='Enter'||k===' '){e.preventDefault();go(L[i])}else if(k==='Escape'||k==='Tab'){e.stopPropagation();off();b.focus({preventScroll:true})}}}
+const monBar=(k,m,lo,hi)=>`<div class="ppt cmb"><div class="ppw"><button data-${k}="-1" aria-label="Previous month" ${lo?'disabled':''}>${CHV(-1)}</button><b class="ppm">${esc(fMon(m))}</b><button data-${k}="1" aria-label="Next month" ${hi?'disabled':''}>${CHV(1)}</button></div></div>`;
 const GO='<svg class="go" viewBox="0 0 10 16" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const nlCard=(n,i)=>`<button class="cncard hil" data-news="${esc(n.id)}">${nlMini(n)}<span class="nlr">${GO}</span>${nlHill}</button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
@@ -552,8 +555,14 @@ function pHome(K){const ev=upEv(K,4),nl=myNews(K)[0],who=((me.who||K[0].parent)+
   <div class="hcome">${secT('Coming','up.')}<div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
   ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}</div>`}
 function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${L.length?`<div class="soft nlist">${L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join('')}</div>`:''}</div>`}
-function pCal(K){const L=allEv().filter(e=>notPast(e)&&e.date.startsWith(calM)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);
-  return `<div class="pg nar">${secT('What\'s','coming up.')}<div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>${calKey(false)}<div class="soft">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div></div>`}
+const famEv=K=>allEv().filter(e=>notPast(e)&&forFam(e,K));
+function pCal(K){const E=famEv(K),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="pg nar cpg">${secT('What\'s','coming up.')}${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E)}${calKey(false)}</aside><div class="soft">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<div class="empty">Coming soon!</div>'}</div></div></div>`}
+/* tapping a coloured day points to it in the list */
+let hitT=0;function calHit(K,d){const R=onDay(famEv(K),d).map(e=>$$('[data-ev]').find(x=>x.dataset.ev===e.id)).filter(Boolean);if(!R.length)return;
+  clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));const c=document.querySelector(`.calm [data-cd="${d}"]`);[c,...R].forEach(x=>x&&x.classList.add('hit'));
+  const r=R[0].getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8)R[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  hitT=setTimeout(()=>$$('.hit').forEach(x=>x.classList.remove('hit')),2200)}
 function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id];
   let ys=[...new Set(ms.filter(m=>(S.pay[m]||{})[f.id]).map(m=>m.slice(0,4)))];if(!ys.length)ys=[today.slice(0,4)];
   return `<div class="pg nar">${secT('Your','payments.')}${K.length>1?`<div class="segw kidt" role="group" aria-label="Child">${K.map(k=>`<button data-pk="${k.id}" aria-pressed="${k.id===f.id}">${esc(k.childFirst)}</button>`).join('')}</div>`:''}
@@ -583,7 +592,6 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-rm]').forEach(b=>b.onclick=()=>remind([b.dataset.rm]));if($('#rall'))$('#rall').onclick=()=>remind(JSON.parse($('#rall').dataset.ids));
   if($('#fadd'))$('#fadd').onclick=()=>famDlg();$$('[data-fe]').forEach(b=>b.onclick=()=>famDlg(S.fam.find(x=>x.id===b.dataset.fe)));
   $$('[data-fi]').forEach(b=>b.onclick=()=>invite(S.fam.find(x=>x.id===b.dataset.fi)));$$('[data-fp]').forEach(b=>b.onclick=()=>resetPw(S.fam.find(x=>x.id===b.dataset.fp)));
-  $$('[data-cal]').forEach(b=>b.onclick=()=>calGrid(true));
   $$('[data-mk]').forEach(b=>b.onclick=()=>markPaid(b.dataset.mk));$$('[data-pe]').forEach(b=>b.onclick=()=>editPaid(b.dataset.pe));
   $$('[data-un]').forEach(b=>b.onclick=()=>{const f=S.fam.find(x=>x.id===b.dataset.un);openDlg(`<button class="x" aria-label="Close">×</button><h2>Undo this payment?</h2><p>${esc(f.child)} · ${esc(fMon(payM))} will show as not paid.</p><button class="btn fill blk" id="uy">Yes, undo</button>`);$('#uy').onclick=()=>{delete S.pay[payM][f.id];save();closeDlg();render();toast('Payment removed.')}});
   if($('#nn'))$('#nn').onclick=()=>newsDlg();if($('#wled'))$('#wled').onclick=welDlg;if($('#tdn'))$('#tdn').onclick=()=>todoDlg();
@@ -594,7 +602,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
   $$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));
   $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=nGet(b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button>${n.id==='wel'?welHTML(n):nlHTML(n)}`);$('#dlg').classList.add('dnl');if($('#nf'))$('#nf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(true,null,b.dataset.cd2));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)));$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(b.dataset.cd2));}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function smDlg(h,p){openDlg(`<h3 class="dsh">${h}</h3><p class="dsp">${p}</p><div class="dsb"><button class="dsc" id="dn">Cancel</button><button class="dsd" id="dy">Delete</button></div>`);$('#dlg').classList.add('dsm');$('#ov').classList.add('osm')}
 function askDel(h,p,fn,back){smDlg(h,p);$('#dy').onclick=fn;$('#dn').onclick=()=>back?back():closeDlg()}
@@ -700,7 +708,7 @@ function aStaff(){finInit();const W=S.weSet;
     pp?past.unshift(h):toPay.push(h)}
   const hol=Object.entries(statHols(+ppEnd(ppK).slice(0,4))).filter(([d])=>d>=ppStart(ppK)&&d<=ppEnd(ppK));
   return `${admT('Staff','pay.','Paid every second Friday, one week after each pay period ends.')}${seg}
-  <div class="ppt"><div class="ppw"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>${CHV(-1)}</button><label class="sr" for="ppsel">Pay period</label><select id="ppsel" class="ppsel">${(()=>{const o=[];for(let k=kn+3;k>=kn-8;k--){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k);o.push(`<option value="${k}" ${k===ppK?'selected':''}>${esc(pRange(k))}${pp?' ✓':''}</option>`)}return o.join('')})()}</select><button data-pp="1" aria-label="Later pay period" ${ppK>=kn+3?'disabled':''}>${CHV(1)}</button></div><div class="ppa"><button class="btn sm" id="ppd">Download hours</button>${P?`<button class="lnkb" id="ppu">Mark as not paid</button>`:ended?`<button class="btn fill sm" id="ppm">Mark as paid</button>`:''}</div></div>
+  <div class="ppt"><div class="ppw"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>${CHV(-1)}</button>${pickL('ppsel','Pay period',pRange(ppK),(()=>{const o=[];for(let k=kn+3;k>=kn-8;k--){const e=ppEnd(k),pp=(S.pr||{})[e];o.push({v:k,on:k===ppK,t:pRange(k).replace(/, \d{4}$/,''),s:pp?'Paid':e<today?'To pay':ppStart(k)<=today?'Now':'',c:pp?'ok':'due'})}return o})())}<button data-pp="1" aria-label="Later pay period" ${ppK>=kn+3?'disabled':''}>${CHV(1)}</button></div><div class="ppa"><button class="btn sm" id="ppd">Download hours</button>${P?`<button class="lnkb" id="ppu">Mark as not paid</button>`:ended?`<button class="btn fill sm" id="ppm">Mark as paid</button>`:''}</div></div>
   ${(()=>{const C=ppClosed(ppK);return `<div class="pp3"><div><span>${P?'Paid':'Payday'}</span><b${P?' class="okc"':''}>${P?'✓ '+esc(SDN(P.at)):esc(SDN(pd))}</b>${!P&&pd!==addD(ppEnd(ppK),7)?'<small>Moved for the holiday</small>':''}</div><div><span>${ended&&P?'Hours were due':'Send hours by'}</span><b>${esc(SDN(sb))}</b><small>Period ${ended?'ended':'ends'} ${esc(SDN(ppEnd(ppK))).replace(/ /g,'\u00a0')}</small></div><div class="pcld${C.length?'':' no'}"><span>Closed days</span>${C.length?`<dl>${C.map(c=>`<dt>${esc(fShort(c.f)+(c.t!==c.f?' – '+fShort(c.t):''))}</dt><dd>${esc(c.n)}<small>${esc(c.s)}</small></dd>`).join('')}</dl>`:'<b>None</b>'}</div></div>`})()}
   <div class="soft tbl t6">${thead}${[1,2,3].map(n=>{const L=R.filter(r=>r.p.room===n);return L.length?`<div class="trm">${esc(ROOMFULL(n))}</div>${L.map(row).join('')}`:''}).join('')}${tot}</div>
   <p class="note">Vacation pay is 4%, paid on each cheque. ${W.payStat!==false?' Stat holidays are paid as an average day\'s pay to staff employed 30+ days who worked 15 of the 30 days before.':' Stat holidays are not paid.'} ${fut?'This pay period hasn\'t started, so these amounts are estimates from planned shifts.':ended?'':'Hours count up to yesterday.'}</p>
@@ -727,7 +735,7 @@ function aTimeOff(seg){const hs0=STAFF.map(hireOf),hireAll=hs0.every(h=>h===hs0[
 function stWire(){
   $$('[data-sv]').forEach(b=>b.onclick=()=>{stV=b.dataset.sv;render()});
   $$('[data-sm]').forEach(b=>b.onclick=()=>{stM=monAdd(stM,+b.dataset.sm);render()});
-  $$('[data-pp]').forEach(b=>b.onclick=()=>{ppK+=+b.dataset.pp;render()});if($('#ppsel'))$('#ppsel').onchange=()=>{ppK=+$('#ppsel').value;render()};
+  $$('[data-pp]').forEach(b=>b.onclick=()=>{ppK+=+b.dataset.pp;render()});pickW('ppsel',v=>{ppK=+v;render()});
   $$('[data-pk]').forEach(b=>b.onclick=()=>{ppK=+b.dataset.pk;render();window.scrollTo(0,0)});
   if($('#ppd'))$('#ppd').onclick=()=>{ppCsv(ppK);toast('Hours downloaded for your accountant.')};
   if($('#ppm'))$('#ppm').onclick=()=>{const pd=payday(ppK);openDlg(`<button class="x" aria-label="Close">×</button><h2>Mark as paid?</h2><p>${esc(pRange(ppK))}.</p><div class="fld"><label for="pdd">Paid on</label><input class="inp" id="pdd" type="date" value="${pd<today?pd:today}"></div><button class="btn fill blk" id="pdy">Mark as paid</button>`);$('#pdy').onclick=()=>{S.pr[ppEnd(ppK)]={at:$('#pdd').value||today};save();closeDlg();render();toast('Pay period marked as paid.')}};
@@ -749,7 +757,7 @@ function finMonth(m){finInit();if(S.fin&&!S.fin.expV){const smp=['x1','x2','x3',
 let finEd=false;
 function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub,act)=>`<div class="fl ${cls||''}"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b><span class="fa">${act||''}</span></div>`;
   return `${admT('Our','finances.','')}
-  <div class="mbar big"><button data-fm="-1" aria-label="Previous month" ${finM<=monAdd(ym,-3)?'disabled':''}>‹</button><b>${esc(fMon(finM))}</b><button data-fm="1" aria-label="Next month" ${finM>=ym?'disabled':''}>›</button></div>
+  <div class="mbar big"><button data-fm="-1" aria-label="Previous month" ${finM<=monAdd(ym,-3)?'disabled':''}>${CHV(-1)}</button><b>${esc(fMon(finM))}</b><button data-fm="1" aria-label="Next month" ${finM>=ym?'disabled':''}>${CHV(1)}</button></div>
   ${finM===ym?'<p class="note sm2 ctr">This month is still in progress, so payroll and profit are partial.</p>':''}
   ${(()=>{const xo=F.exT+F.contrib,tin=F.fees+F.opf+F.reimb,tout=F.gross+xo;return `<div class="fio"><div class="fgr"><span class="fgl">Money in <b>${esc(c0(tin))}</b></span><div class="fgp p3"><div class="st n"><b>${esc(c0(F.fees))}</b><span>Parent fees</span></div><div class="st n"><b>${esc(c0(F.opf))}</b><span>Government funding</span></div><div class="st n"><b>${esc(c0(F.reimb))}</b><span>Wage enhancement</span></div></div></div><span class="fsep" aria-hidden="true"></span><div class="fgr out"><span class="fgl">Money out <b>${esc(c0(tout))}</b></span><div class="fgp p2"><div class="st n"><b>${esc(c0(F.gross))}</b><span>To educators</span><small class="pmx">incl. ${esc(c0(F.M.we))} ECEWE</small></div><div class="st n"><b>${esc(c0(xo))}</b><span>Expenses</span></div></div></div><span class="feq" aria-hidden="true">=</span><div class="fgr lo1"><span class="fgl">&nbsp;</span><div class="st lo ${F.profit<0?'r':'g'}"><b>${esc(c0(F.profit))}</b><span>Left over</span></div></div></div><p class="note sm2 fion">Wage enhancement is what the government pays back for hours actually worked (up to the max, plus statutory benefits). Expenses are your operating expenses plus employer payroll contributions.</p>`})()}
   <div class="soft fin">
@@ -785,7 +793,7 @@ function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},inR=f=>payRoom==
   const row=f=>{const p=P[f.id],r=R[f.id];return `<div class="fam payf${p?'':' un'}"><div class="m"><b>${esc(f.child)}</b><span class="pn"><span class="mh">Parent(s): </span>${esc(parentsTxt(f))}</span><span class="rm">${esc(ROOMFULL(f.room))}</span></div><div class="ps pst2">${p?`<button class="pl ok" data-pe="${f.id}" title="Change or remove this payment">✓ Paid ${esc(fShort(p.at))}</button><span class="pa">${esc(money(p.amt))}</span>`:`<span class="pl bad">Not paid</span><span class="pa">${esc(money(f.fee))} due</span><button class="plk g" data-mk="${f.id}">Mark as paid</button>${r?`<span class="prs">Reminder sent ${esc(fShort(r))} · <button class="plk" data-rm="${f.id}">Send again</button></span>`:`<button class="plk" data-rm="${f.id}">Send reminder</button>`}`}</div></div>`};
   const list=L=>{const M=L.filter(f=>payFilter==='un'?!P[f.id]:payFilter==='paid'?!!P[f.id]:true).sort(byC);return M.length?M.map(row).join(''):'<div class="empty">No one here.</div>'};
   const rooms=payRoom==='all'?[1,2,3]:[payRoom];
-  return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>‹</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>›</button></div>
+  return `${admT('Payments','received.')}<div class="mbar big"><button data-pm="-1" aria-label="Previous month" ${payM<=Object.keys(S.pay).sort()[0]?'disabled':''}>${CHV(-1)}</button><b>${esc(fMon(payM))}</b><button data-pm="1" aria-label="Next month" ${payM>=ym?'disabled':''}>${CHV(1)}</button></div>
   <div class="payt"><div class="fgrp grm"><span class="flab">Room</span><div class="segw" role="group" aria-label="Room">${[['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']].map(([k,t])=>`<button data-prm="${k}" aria-pressed="${String(payRoom)===String(k)}">${t}</button>`).join('')}</div></div>
   <div class="stats sb"><div class="st n"><b>${paid.length} / ${F.length}</b><span>Paid</span></div><div class="st n"><b>${esc(c0(tot/100))}</b><span>Received</span></div><div class="st n"><b class="${un.length?'neg':''}">${esc(c0(un.reduce((s,f)=>s+f.fee,0)/100))}</b><span>Outstanding · ${un.length} ${un.length===1?'family':'families'}</span></div></div>
   ${un.length?`<div class="rallw"><button class="tlk" id="rall" data-ids='${JSON.stringify(un.map(f=>f.id))}'>Remind all not paid (${un.length})</button><span>Sends an email and posts a reminder in their portal.</span></div>`:''}<div class="fgrp gsh"><span class="flab">Show</span><div class="segw" role="group" aria-label="Show">${[['all','All'],['paid','Paid'],['un','Not paid']].map(([k,t])=>`<button data-pf="${k}" aria-pressed="${payFilter===k}">${t}</button>`).join('')}</div></div></div>
@@ -858,17 +866,26 @@ function wireWho(set){$$('[data-to]').forEach(b=>b.onclick=()=>{$$('[data-to]').
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 const phGrid=n=>(n.photos&&n.photos.length)?`<div class="phg">${n.photos.map((ph,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${ph}" alt="Newsletter photo ${i+1}"></button>`).join('')}</div>`:'';
 function phView(id,i){const n=S.news.find(x=>x.id===id);if(!n)return;openDlg(`<button class="x" aria-label="Close">×</button><img class="phbig" src="${n.photos[i]}" alt="Newsletter photo ${i+1}">`)}
-const mCells=(m,E,sel,o={})=>{const[y,mo]=m.split('-').map(Number),first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),cells=[];for(let i=0;i<first.getDay();i++)cells.push('<i></i>');
-  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),de=E.filter(e=>e.date===k),we=WK(k);cells.push(`<button class="cd${k===today?' td':''}${we?' we':''}${k===sel?' sl':''}${de.length?' has':''}${o.shut&&!we&&k>=today&&dayInfo(k).cl?' shut':''}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k))}${de.length?', '+de.length+' event'+(de.length>1?'s':''):''}"><span>${d}</span>${de.length?`<em>${de.slice(0,3).map(e=>`<i class="${KCOL[kindOf(e)]}"></i>`).join('')}</em>`:''}</button>`)}
-  return `<div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map((x,i)=>`<span class="${i%6?'':'we'}">${x}</span>`).join('')}${cells.join('')}</div>`};
-function calGrid(adm,f,day){let m=calM,sel=day||null;
-  const evs=()=>(adm?allEv().concat(tourEvs()):allEv().filter(e=>forFam(e,f))).filter(notPast);
-  const draw=()=>{const E=evs().filter(e=>e.date.startsWith(m)).sort((a,b)=>a.date<b.date?-1:1);
-    const SE=sel?E.filter(e=>e.date===sel):null;
-    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-3)?'disabled':''}>‹</button><h2>${esc(fMon(m))}</h2><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,3)?'disabled':''}>›</button></div>
-    ${mCells(m,E,sel)}
-    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(e.date,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([adm&&!['all','tour'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${adm&&e.to==='tour'?'<span class="trw">Only you see this</span>':''}</div></div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${adm&&!WK(sel)?`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`:''}`:`<p class="empty">${E.length?'Tap a day to see what\'s happening.':'Coming soon!'}</p>`}</div>`);
-    $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('[data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
+/* the month: a day takes the colour of its date in the list, every closed day of a break is marked, days gone by are quiet */
+const shutOn=(e,d)=>e.date<=d&&(e.end||e.date)>=d&&(!!e.auto||(!WK(d)&&!holName(d)));
+const onDay=(E,d)=>E.filter(e=>e.cl?shutOn(e,d):e.date===d);
+/* a break that started in an earlier month is listed again while it still closes days here */
+const inMon=(e,m)=>{if(e.date.startsWith(m))return true;if(!e.cl||e.auto||e.date>m)return false;for(let d=m+'-01';d<=e.end&&d.startsWith(m);d=addD(d,1))if(shutOn(e,d))return true;return false};
+const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
+  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
+    c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
+  return `<div class="cg">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}${c}</div>`};
+/* a day with more than one kind of thing shows the main colour, and a dot for the next */
+const dayTop=(L,ord,col)=>{const K=ord.filter(k=>L.some(x=>x===k));return{c:col[K[0]],c2:K[1]?col[K[1]]:''}};
+const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=k<today?[]:onDay(E,k);return D.length?Object.assign(dayTop(D.map(kindOf),['cl','pa','im','ev','to'],KCOL),{t:D.map(e=>e.title)}):null}});
+/* director: a day's events, and a button to add one */
+function calGrid(day){let m=day.slice(0,7),sel=day;
+  const draw=()=>{const E=allEv().concat(tourEvs()).filter(notPast),SE=sel?onDay(E,sel):[];
+    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-3)?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,3)?'disabled':''}>${CHV(1)}</button></div>
+    ${mCells(m,E,{sel,attr:'data-cd'})}
+    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'?'<span class="trw">Only you see this</span>':''}</div></div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${WK(sel)?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
+    $('#dlg').classList.add('dcal');
+    $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('#dlg [data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
     if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
   draw()}
 function newsDlg(){let photos=[];const mo=today.slice(0,7);
@@ -895,9 +912,8 @@ const calRow=e=>{const c=e.cl?closuresAll().find(c=>c.id===e.cid):null,tour=e.to
   const S1=(c&&c.from!==c.to?`${wd3(c.from)}, ${fShort(c.from)} – ${wd3(c.to)}, ${fShort(c.to)}`:wdL(e.date)+(tour?' · '+e.time:e.details?' · '+e.details:'')).replace(/ ([ap]\.m\.)/g,'\u00a0$1');
   const S2=tour?e.who:e.cl||e.to==='all'?'':toLab(e.to);
   return `<div class="evi"><div class="t"><b>${tour?'<em class="trw">Tour</em>'+esc(e.title.slice(4)):esc(e.title)}</b><span>${esc(S1)}</span>${S2?`<span>${esc(S2)}</span>`:''}${tour&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${e.cl?(e.auto?'':`<div class="eva"><button class="mini" data-ce="${e.cid}">Edit</button></div>`):`<div class="eva"><button class="mini" ${tour?`data-eo2="${e.enr}">Open`:`data-ee="${e.id}">Edit`}</button></div>`}</div>`};
-function aCal(){const L=allEv().concat(tourEvs()).filter(e=>notPast(e)&&e.date.startsWith(calM)).sort((a,b)=>a.date<b.date?-1:1);
-  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button><div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div><div class="calw"><div class="calk">${calKey(true)}
-  <div class="soft plain calL">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')})()||'<div class="empty">Nothing planned this month.</div>'}</div></div><aside class="calm" aria-label="Month view">${mCells(calM,L,null,{attr:'data-cd2',shut:1})}<p class="hint">Click a day to see it or add an event.</p></aside></div>
+function aCal(){const E=allEv().concat(tourEvs()).filter(notPast),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
+  return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button>${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E,{attr:'data-cd2'})}<p class="hint">Pick a day to see it or add an event.</p>${calKey(true)}</aside><div class="soft plain calL">${(()=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')})()||'<div class="empty">Nothing planned this month.</div>'}</div></div>
   <div class="secgap"></div><div class="tit sm"><h2>Centre <em>closures.</em></h2></div><button class="btn fill addb" id="cadd">+ Add a closure</button>
   ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span class="cldm">${esc(clRange(c))}</span><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><details class="shf"><summary><span class="clg">BC stat holidays</span><span class="shn">${T.length} added for you</span><i class="sha" aria-hidden="true"></i></summary><div class="soft plain">${T.map(row).join('')}</div></details>`})()}
   <p class="note">Closures show on every family's calendar and home screen, and in staff pay periods.</p>`}
@@ -995,7 +1011,7 @@ function spotCard(g){const P=spotPlan(),rooms=g==='pk'?[3]:[1,2],n=rooms.reduce(
   {let pend=of;rows.forEach(r=>{const t=Math.min(pend,r.free);r.free-=t;r.offd=t;pend-=t})}const fr0=rows.find(r=>r.free>0);first=fr0?{date:fr0.d,room:fr0.room}:null;
   const room=first&&first.room?first.room:rooms[0],st=first?(first.date.slice(8)==='01'?first.date:nextM(first.date.slice(0,7)+'-01')):'';
   return `<div class="spc"><div class="sph"><h4>${g==='pk'?'Preschool':'Infant & Toddler'}</h4><span class="tx ${n>cap?'bad':open?'ok':'mut'}">${n>cap?`Over capacity (${n}/${cap})`:open?`${open} open now (${n}/${cap})`:`Full (${n}/${cap})`}</span></div>
-  <div class="spm">${rows.map(r=>`<div class="smr"><div class="smt"><b>${esc(mLab(r.k+'-01'))}</b><span class="scn">${r.free?`<em class="sred">${pl(r.free,'spot')} available</em>`:''}${r.offd?`<em class="sorg">${pl(r.offd,'spot')} offered</em>`:''}${r.taken?`<em class="sgrn">${pl(r.taken,'spot')} taken</em>`:''}</span></div><span class="why">${esc(r.why)}</span></div>`).join('')||`<div class="smr"><span class="why">No spots opening in the next 12 months</span></div>`}</div>
+  <div class="spm">${rows.map(r=>`<div class="smr"><div class="smt"><b>${esc(mLab(r.k+'-01'))}</b><span class="scn">${r.free?`<em class="sav">${pl(r.free,'spot')} available</em>`:''}${r.offd?`<em class="sof">${pl(r.offd,'spot')} offered</em>`:''}${r.taken?`<em class="stk">${pl(r.taken,'spot')} taken</em>`:''}</span></div><span class="why">${esc(r.why)}</span></div>`).join('')||`<div class="smr"><span class="why">No spots opening in the next 12 months</span></div>`}</div>
   <div class="spn"><span class="spl1">${nx?`Next: <b>${esc(nx.child)}</b>${nx.prio?' ★':''} · prefers ${esc(nx.start?sLab(nx.start):'any time')}`:'No one on the waitlist'}</span><span class="spl2">${nx&&(first||open)?`<button class="tlk g spa" data-ta="offer" data-tid="${nx.id}" data-troom="${room}" data-tst="${open?'':st}">Offer ${open?'open':esc(mShort(first.date))} spot</button>`:`<span class="spa">${nx?'No open spots yet':''}</span>`}</span></div></div>`}
 function eRight(e){const s=e.stage;
   if(s==='wait')return `<span class="tx">Preferred start: ${e.start?esc(sLab(e.start)):'not sure'}</span>`;
@@ -1011,11 +1027,16 @@ const dRow=e=>{const at=e.closedAt||((e.log||[]).find(l=>/^Closed/.test(l.t))||{
 const eRow=e=>{const cm=e.cm||[],act=['inq','wait','offer'].includes(e.stage);return `<div class="erow">${act?`<button type="button" class="star" data-pr="${e.id}" aria-pressed="${!!e.prio}" aria-label="${e.prio?'Remove priority':'Mark as priority'}" title="${e.prio?'Priority':'Mark as priority'}">${e.prio?'★':'☆'}</button>`:'<span class="star sp"></span>'}<div class="ebody"><button type="button" class="emain" data-eo="${e.id}"><span class="em"><b>${esc(e.child)}</b><small>${eSub(e)}</small><small class="ep">${esc(ePN(e))}</small>${e.lastOff&&e.stage==='wait'?`<small class="eoff">${esc(e.lastOff.t)} ${esc(sLabS?sLabS(e.lastOff.d):e.lastOff.d)}${e.lastOff.why?' · '+esc(e.lastOff.why[0].toLowerCase()+e.lastOff.why.slice(1)):''}</small>`:''}${e.sib?'<small class="esib">Sibling at Clarke</small>':''}</span>${eRight(e)}<i class="ti-ch" aria-hidden="true">›</i></button>
   ${cm.length?`<div class="ecms">${cm.slice(0,2).map((c,i)=>`<p class="ec"><span class="ect"><span>${esc(sLab(c.d))}</span> · ${esc(c.t)}</span><button class="cx" data-cxr="${e.id}|${i}" aria-label="Delete comment" title="Delete comment">×</button></p>`).join('')}${cm.length>2?`<button class="lnkb" data-eo="${e.id}">${cm.length-2} more</button>`:''}</div>`:''}<div class="crow"><span class="cslot" data-cs="${e.id}"><button class="lnkb cadd" data-ca="${e.id}">+ Add comment</button></span></div></div>${e.stage==='wait'?`<label class="tchk"><input type="checkbox" data-tc="${e.id}" ${e.toured?'checked':''}><span>Toured</span></label>`:''}</div>`};
 let ecM=today.slice(0,7),ecD='';
-function calItems(){const L=[],P=spotPlan();S.enr.filter(upTour).forEach(e=>L.push({d:e.tour.date,c:'t',t:`Tour · ${e.child}, ${tm12(e.tour.time)}`,id:e.id}));S.enr.filter(e=>e.stage==='offer').forEach(e=>L.push({d:e.offer.deadline,c:'o',t:`Answer due · ${e.child}`,id:e.id}));
-  P.it.forEach(x=>L.push({d:x.date,c:'s',t:`Infant & Toddler spot opens (${x.kind==='up'?x.who+' moves up':x.who+' leaves'})`}));P.pk.filter(r=>r.kind!=='now').forEach(r=>L.push({d:r.date,c:r.used?'g':'s',t:`Preschool spot opens (${r.kind==='k'?r.who+' to kindergarten':r.who+' leaves'})${r.used?' · goes to '+r.used:''}`}));return L}
-function miniCal(){const L=calItems(),[y,m]=ecM.split('-').map(Number),f=new Date(y,m-1,1),off=(f.getDay()+6)%7,dim=new Date(y,m,0).getDate(),k=d=>ecM+'-'+String(d).padStart(2,'0');let c='';for(let i=0;i<off;i++)c+='<span></span>';
-  for(let d=1;d<=dim;d++){const it=L.filter(x=>x.d===k(d)),cl=[...new Set(it.map(x=>x.c))],I=dayInfo(k(d)),wk=WK(k(d));c+=`<button type="button" class="mcd${k(d)===today?' tdy':''}${k(d)===ecD?' sel':''}${I.cl&&!wk?' mclo':''}${I.ev.length?' mev':''}" data-cd="${k(d)}" ${it.length||(I.cl&&!wk)||I.ev.length?'':'disabled'}><span>${d}</span><i>${cl.map(x=>`<em class="kd-${x}"></em>`).join('')}</i></button>`}
-  const sel=L.filter(x=>x.d===ecD);return `<div class="rhead"><h3>Calendar</h3></div><div class="soft mcal"><div class="mch"><button class="lnkb" data-cm="-1" aria-label="Previous month">‹</button><b>${esc(mLab(ecM+'-01'))}</b><button class="lnkb" data-cm="1" aria-label="Next month">›</button></div><div class="mcw">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mcg">${c}</div><div class="mcl"><span><em class="kd-t"></em>Tour</span><span><em class="kd-o"></em>Answer due</span><span><em class="kd-s"></em>Spot available</span><span><em class="kd-g"></em>Spot taken</span><span><em class="kd-ev"></em>Event</span><span><em class="kd-cl"></em>Closed</span></div>${ecD?`<div class="mcs"><b class="mcdh">${esc(fLong(ecD))}</b>${(()=>{const I=dayInfo(ecD);return (I.cl?`<p class="mci"><span class="mck">Centre closed</span><span>${esc(I.cl.name)}</span></p>`:'')+I.ev.map(x=>`<p class="mci"><span class="mck">Event</span><span>${esc(x.title)}${x.to?' · '+esc(toLab(x.to)):''}</span></p>`).join('')})()}${sel.map(x=>{const m=x.t.match(/^(Tour|Answer due) · (.*)$/),lab=m?m[1]:x.c==='g'?'Spot taken':'Spot opens',tx=m?m[2]:x.t.replace(' spot opens','');return `<p class="mci"><span class="mck">${lab}</span>${x.id?`<button class="lnkb" data-eo="${x.id}">${esc(tx)}</button>`:`<span>${esc(tx)}</span>`}</p>`}).join('')}</div>`:''}</div>`}
+/* enrolment calendar: the same colours as the Calendar page, plus answers due, and spots in blue (soft once a spot is taken) */
+const ECOL=Object.assign({},KCOL,{due:'o',sa:'kb',st:'kv'}),ELAB={cl:'Closed',im:'Important date',pa:'Celebration',ev:'Special day',to:'Tour',due:'Answer due',sa:'Spot available',st:'Spot taken'};
+function calItems(){const L=[],P=spotPlan();S.enr.filter(upTour).forEach(e=>L.push({d:e.tour.date,c:'to',t:e.child,s:'Tour · '+tm12(e.tour.time),id:e.id}));S.enr.filter(e=>e.stage==='offer').forEach(e=>L.push({d:e.offer.deadline,c:'due',t:e.child,s:e.offer.deadline<today?'Answer was due':'Answer due',id:e.id}));
+  P.it.forEach(x=>L.push({d:x.date,c:'sa',t:'Infant & Toddler spot opens',s:x.who+(x.kind==='up'?' moves up':' leaves')}));P.pk.filter(r=>r.kind!=='now').forEach(r=>L.push({d:r.date,c:r.used?'st':'sa',t:'Preschool spot '+(r.used?'taken':'opens'),s:r.who+(r.kind==='k'?' to kindergarten':' leaves')+(r.used?' · goes to '+r.used:'')}));return L}
+function miniCal(){const I=calItems(),V=allEv().filter(notPast),O=['due','sa','st','cl','pa','im','ev','to'],seen=new Set();
+  const its=d=>(d<today?[]:onDay(V,d)).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||ELAB[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>O.indexOf(a.c)-O.indexOf(b.c));
+  const row=x=>{const h=`${dTile(ecD,0).replace(/class="dt [a-z]+"/,`class="dt ${ECOL[x.c]}"`)}<div class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`;return x.id?`<button type="button" class="ev evb" data-eo="${x.id}">${h}${GO}</button>`:`<div class="ev">${h}</div>`};
+  const grid=mGrid(ecM,{sel:ecD,day:k=>{const D=its(k);D.forEach(x=>seen.add(x.c));return D.length?Object.assign(dayTop(D.map(x=>x.c),O,ECOL),{t:D.map(x=>x.t+', '+x.s)}):null}});
+  return `<div class="rhead"><h3>Calendar</h3></div><div class="soft mcal"><div class="cgh"><b>${esc(mLab(ecM+'-01'))}</b><button type="button" data-cm="-1" aria-label="Previous month">${CHV(-1)}</button><button type="button" data-cm="1" aria-label="Next month">${CHV(1)}</button></div>
+  ${grid}${seen.size?`<div class="ckey" aria-label="Colour key">${Object.keys(ELAB).filter(k=>seen.has(k)).map(k=>`<span><i class="${ECOL[k]}"></i>${ELAB[k]}</span>`).join('')}</div>`:''}${ecD&&its(ecD).length?`<div class="cgd"><b class="cgt">${esc(fLong(ecD))}</b>${its(ecD).map(row).join('')}</div>`:''}</div>`}
 function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.date>=today).sort((a,b)=>(a.tour.date+a.tour.time)<(b.tour.date+b.tour.time)?-1:1);
   const cnt=k=>E.filter(e=>e.stage===k).length,F=[['wait','Waitlist'],['inq','Inquiries'],['offer','Offered'],['enr','Enrolled'],['dec','Closed']];
   let list;
@@ -1024,7 +1045,7 @@ function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.
     list=`<div class="soft famL enl">${L.map(enrF==='offer'?oRow:enrF==='dec'?dRow:eRow).join('')||'<div class="empty">No one here yet.</div>'}</div>`}
   return `${admT('Our','enrolment.','')}<button class="btn fill addb" id="eadd">+ Add a child</button>
   <div class="rhead"><h3>Upcoming spots</h3></div><div class="spg">${spotCard('it')}${spotCard('pk')}</div>
-  <div class="enw"><div class="tcg"><div><div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i,'im')}<div class="t"><b>${esc(e.child)}</b><span>${esc(wdL(e.tour.date))} · ${esc(tm12(e.tour.time))}</span><span><strong>${esc(GRPL[grpOf(e)])} program</strong></span><span>${esc(ePN(e))}</span>${dayInfo(e.tour.date).cl?'<span class="tcl">The centre is closed this day</span>':''}</div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div></div><div>${miniCal()}</div></div>
+  <div class="enw"><div class="tcg"><div><div class="rhead"><h3>Upcoming tours</h3><button class="lnkb" id="tadd">+ Book a tour</button></div><div class="soft tours">${T.map((e,i)=>`<button type="button" class="ev evb" data-eo="${e.id}">${dTile(e.tour.date,i,'to')}<div class="t"><b>${esc(e.child)}</b><span>${esc(wdL(e.tour.date))} · ${esc(tm12(e.tour.time))}</span><span><strong>${esc(GRPL[grpOf(e)])} program</strong></span><span>${esc(ePN(e))}</span>${dayInfo(e.tour.date).cl?'<span class="tcl">The centre is closed this day</span>':''}</div>${e.tour.rem?'<span class="rsent">✓ Reminder sent</span>':''}</button>`).join('')||'<div class="empty">No tours booked.</div>'}</div></div><div>${miniCal()}</div></div>
   <div class="enq"><div class="efil"><div class="segw s5t" role="group" aria-label="Show">${F.map(([k,t])=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${t} <span class="ct5">(${cnt(k)})</span></button>`).join('')}</div></div>
   ${list}</div></div>`}
 /* email templates */
@@ -1270,20 +1291,12 @@ document.addEventListener('DOMContentLoaded',tcAll);
 .phbig{display:block;width:100%;height:auto;border-radius:18px;margin-top:30px}
 .nlimg{display:block;width:100%;height:180px;object-fit:cover;border-radius:18px;margin:0 0 14px}
 /* 5: calendar grid */
-.mlab{display:flex;align-items:center;gap:10px}
-.calb{width:44px!important;height:44px!important;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--g)!important;color:var(--gd);background:#fff;padding:0!important}
-.cgh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 46px 14px 0}.cgh h2{margin:0!important}.cgh button{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--n);font-size:24px;font-weight:700;display:grid;place-items:center;padding-bottom:3px}.cgh button:disabled{opacity:.25}
-.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cg>span{text-align:center;font-size:13px;font-weight:700;color:var(--soft);padding:4px 0}.cg>span.we{color:#b5bccb}
-.cd{position:relative;aspect-ratio:1;border-radius:14px;background:#f4f5f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:17px}
-.cd.we{background:#fff;color:#b5bccb}.cd.td{box-shadow:inset 0 0 0 2px var(--g)}.cd.sl{background:var(--n);color:#fff}.cd.has{background:#fff;box-shadow:inset 0 0 0 1.5px var(--pe)}.cd.has.td{box-shadow:inset 0 0 0 2px var(--g)}.cd.has.sl{background:var(--n)}
-.cd em{display:flex;gap:3px}.cd em i{width:7px;height:7px;border-radius:50%}.cd em i.o{background:var(--o)}.cd em i.g{background:var(--g)}.cd em i.n{background:var(--n)}.cd em i.p{background:var(--p)}.cd.sl em i{box-shadow:0 0 0 1.5px #fff}
-.cgd{margin-top:16px}.cgt{display:block;font-size:18px;margin-bottom:4px}.cgd .btn{margin-top:12px}
 </style>
 <style>.toast{font-family:Outfit,system-ui,sans-serif}</style>
 <style id="u13">
 /* 1: navy outer borders */
 .soft,.fbar{border-color:var(--n)!important;box-shadow:none!important}
-.att{box-shadow:inset 0 0 0 1.5px var(--n)!important}.cd.has{box-shadow:inset 0 0 0 1.5px var(--n)}
+.att{box-shadow:inset 0 0 0 1.5px var(--n)!important}
 /* 2: no orange on menu hover */
 @media(hover:hover){.hdr nav button:hover{color:var(--n)!important}.hdr nav button:not(.on):hover{border-bottom-color:rgba(102,153,58,.45)}}
 /* 3: tappable paid tag */
@@ -1468,8 +1481,7 @@ button.tr{cursor:default}
 <style id="u20">
 .tbl .tr.tot{background:#fff!important;border-top:2px solid var(--n);color:var(--n);font-weight:600}
 .tbl .tr.tot .tn b{font-size:18px}.tbl .tr.tot .tg{font-size:20px}
-.ppsel{font:inherit;font-weight:700;font-size:22px;color:var(--n);border:2px solid var(--n)!important;border-radius:999px;padding:8px 44px 8px 20px;background:#fff;-webkit-appearance:none;appearance:none;max-width:100%;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102a5c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-@media (max-width:760px){.ppsel{font-size:16px;padding:7px 36px 7px 14px;background-position:right 12px center}
+@media (max-width:760px){
 .tbl.t6 .tr.tot{cursor:default}.tbl.t6 .tr.tot>span:not(.tn):not(.tg){display:none}}
 </style>
 <style id="u21">
@@ -1487,7 +1499,6 @@ button.tr{cursor:default}
 .feeb p{grid-column:1/-1;margin:0;padding:10px 18px;border-top:1px solid var(--ln2);font-size:14px;color:var(--soft)}
 .who.w3 small{font-weight:450;font-size:12.5px}
 /* 34: pay period picker and arrows without pills */
-.ppsel{border:0!important;box-shadow:none!important;background-color:transparent!important;padding:4px 34px 4px 6px!important;font-size:26px!important;letter-spacing:-.02em;text-align:center;text-align-last:center}
 .mbar button{box-shadow:none!important;background:none!important;width:40px!important;height:40px!important;font-size:34px!important;color:var(--n)}
 
 /* 35: underlined tabs instead of pill switches */
@@ -1504,7 +1515,7 @@ button.tr{cursor:default}
 .mini{box-shadow:none!important;background:none!important;padding:4px 2px!important;min-height:0!important;color:var(--n)}
 .mini.r{color:var(--red)!important}
 #so{box-shadow:none!important;background:none!important;padding:4px 0!important;min-height:0!important;width:auto!important;font-weight:600!important;color:var(--n)}
-@media (max-width:760px){.ppsel{font-size:18px!important}.segw{gap:16px;display:flex}.segw button{font-size:15px!important;white-space:normal!important}.feeb{grid-template-columns:1fr}.feeb>div{border-left:0;border-top:1px solid var(--ln2)}.feeb>div:first-child{border-top:0}}
+@media (max-width:760px){.segw{gap:16px;display:flex}.segw button{font-size:15px!important;white-space:normal!important}.feeb{grid-template-columns:1fr}.feeb>div{border-left:0;border-top:1px solid var(--ln2)}.feeb>div:first-child{border-top:0}}
 </style>
 <style id="u25">
 .rh2{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -1543,11 +1554,10 @@ button.tr{cursor:default}
 #so{position:absolute;top:12px;right:32px;border:1.5px solid var(--n)!important;border-radius:999px!important;padding:5px 16px!important;font-size:15px!important;color:var(--n)!important;background:#fff!important}
 @media (max-width:760px){.hdr{padding-top:12px}#so{position:static;margin-left:auto}.hdr nav .ngap{width:10px;margin:0}}
 /* 52: visible dropdowns */
-.roomsel,.ysel,.ppsel{border:2px solid var(--n)!important;border-radius:12px!important;background-color:#fff!important;padding:9px 42px 9px 14px!important;width:auto!important;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102a5c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important}
+.roomsel,.ysel{border:2px solid var(--n)!important;border-radius:12px!important;background-color:#fff!important;padding:9px 42px 9px 14px!important;width:auto!important;max-width:100%;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102a5c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:16px!important}
 .roomsel,.ysel{font-size:17px!important;min-height:46px}
-.ppsel{font-size:20px!important;text-align:left;text-align-last:left}
 .fgrp{align-items:flex-start}
-@media (max-width:760px){.roomsel{width:100%!important}.ppsel{font-size:16px!important}}
+@media (max-width:760px){.roomsel{width:100%!important}}
 </style>
 <style id="u28">
 /* 53: thin divider between tab groups */
@@ -1564,7 +1574,6 @@ button.tr{cursor:default}
 .evl .t span{display:block;line-height:1.45}
 .evl .t span.pv{font-style:italic;font-size:14.5px}
 #cadd{background:none!important;box-shadow:none!important;border:0!important;padding:4px 0!important;min-height:0!important;width:auto!important;color:var(--gd)!important;font-size:17px!important;font-weight:700!important}
-.ppsel{border:0!important;background-color:transparent!important;padding:4px 30px 4px 4px!important;font-size:24px!important;text-align:center!important;text-align-last:center!important}
 .clm{border:0!important;border-radius:0!important;background:none!important;padding:4px 0 16px!important;border-bottom:1px solid var(--ln2)!important}
 .pfb{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;margin:0 0 14px}
 .pfb .fgrp{display:flex;flex-direction:column;gap:6px}
@@ -1604,7 +1613,6 @@ button.tr{cursor:default}
  .rhead{padding-left:0!important;padding-right:0!important;gap:10px}
  .rhead h3{font-size:18px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
  .rhead span{white-space:nowrap;font-size:14px}
- .ppsel{font-size:19px!important}
  .wcl>div{flex-direction:column!important;align-items:flex-start!important;gap:4px}
  .fio .st,.stats.sb .st,.fio .st.lo{display:grid!important;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline;height:auto!important;min-height:0!important;padding:10px 0!important;border:0!important;border-bottom:1px solid var(--ln2)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
  .fio .st b,.stats.sb .st b{grid-column:2;grid-row:1;font-size:19px!important;text-align:right}
@@ -1636,8 +1644,6 @@ button.tr{cursor:default}
 .eva{display:flex;gap:6px;flex:none;align-items:center}
 .edot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;position:relative;top:-1px}
 .edot.tour{background:var(--n)}.edot.evt{background:var(--g)}.edot.clo{background:var(--o)}
-.mcs p{padding:7px 0;margin:0!important}
-.mcs p+p{border-top:1px solid var(--ln2)}
 .rhead{margin-top:34px!important}
 .rhead h3::after{content:'';display:block;width:38px;height:3px;border-radius:2px;background:var(--g);margin-top:6px}
 .erow{padding:6px 0}
@@ -1664,12 +1670,6 @@ button.tr{cursor:default}
 .soft.plain.bul .li{border-top:0!important;padding:10px 0 10px 22px!important;position:relative}
 .soft.plain.bul .li::before{content:'';position:absolute;left:4px;top:19px;width:7px;height:7px;border-radius:50%;background:var(--n)}
 .fio .st{justify-content:flex-start!important;padding-top:18px!important}
-.mcs .mcdh{display:block;font-size:17px!important;font-weight:700;color:var(--n);padding-bottom:8px;margin-bottom:4px;border-bottom:1.5px solid var(--n)}
-.mcs p.mci{padding:8px 0 8px 10px!important;display:flex;flex-direction:column;gap:2px}
-.mcs p.mci+p.mci{border-top:1px solid var(--ln2)}
-.mck{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--n)}
-.mci .lnkb,.mci>span:not(.mck){font-size:15px!important;font-weight:450;color:var(--soft)}
-.mci .lnkb{text-decoration:underline;text-underline-offset:3px}
 .dcn{display:block;margin:12px auto 0!important;color:var(--n)!important}
 .spc{padding:0 0 16px!important;overflow:hidden}
 .spc>*:not(.sph){margin-left:20px;margin-right:20px}
@@ -1697,11 +1697,6 @@ button.tr{cursor:default}
 @media (max-width:760px){.rcard .rband{padding:12px 16px!important}.rcard .rband.rh2{flex-direction:column!important;align-items:flex-start!important;gap:2px}.rcard .rband.rh2 .rc2{display:flex!important;flex-direction:row!important;gap:8px;align-items:baseline;text-align:left!important}.rcard .rband.rh2 .rc2 small{white-space:nowrap}.rcard .rband h3{font-size:17px!important}.clr2{grid-template-columns:1fr auto}.clr2 .cld{grid-column:1/-1;margin-bottom:-8px}}
 
 /* 67 */
-.mcd.mev>span{box-shadow:0 0 0 1.5px var(--n);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}
-.mcd.mclo{background:#f1ede6!important;border-radius:10px}
-.mcd.mclo>span{color:#7a6a55}
-.kd-ev{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px var(--n);background:#fff!important;margin-right:5px}
-.kd-cl{display:inline-block;width:11px;height:11px;border-radius:3px;background:#e6dfd3!important;margin-right:5px}
 .tnote{margin:-4px 0 12px;font-size:14.5px;color:var(--n);background:#f6f8fc;border-radius:10px;padding:8px 12px}
 .tnote.bad{color:var(--red);background:#fbeeec}
 
@@ -1936,7 +1931,6 @@ button.tr{cursor:default}
  .famL .orow2 .oacts{padding:0 0 6px!important;gap:12px 22px;justify-content:flex-start}
 }
 /* small calendar: today is readable on a closed day too */
-.mcd.tdy>span,.mcd.tdy.mclo>span{background:var(--n)!important;color:#fff!important}
 /* staff pay: gross runs to the edge of the table */
 @media (min-width:761px){
  .tbl.t6{padding-top:0!important;padding-bottom:0!important}
@@ -2152,8 +2146,6 @@ button.pc:hover,.btn:hover{transform:none}
 .dlg .fi>div{border:0;border-top:1px solid var(--ln2);border-radius:0;padding:12px 0;background:none}.dlg .fi>div:first-child{border-top:0}
 .dlg .rmlink{margin:14px 0 0}
 .fld label.rad{display:flex;margin:0}
-.cgh h2{font-size:22px;white-space:nowrap}.cgh button{width:36px;height:36px;box-shadow:none;font-size:28px}
-.cg{gap:2px}.cd:not(.td):not(.sl){background:none!important;box-shadow:none!important}
 @media (max-width:760px){
  .dlg{padding:22px 20px 22px}.dlg h2{font-size:24px}.x{top:12px;right:10px}
  .row2.two{grid-template-columns:1fr 1fr;gap:0 12px}.row2.two .inp{padding-left:12px;padding-right:12px;font-size:17px}
@@ -2200,7 +2192,6 @@ button.pc:hover,.btn:hover{transform:none}
 .k.par .hello .kid span,.k.par .cnmini em,.k.par .ev .t span,.k.par .todo li span,.k.par .payq .pqt span,.k.par .pnt span,.k.par .pnt b+span,.k.par .nlt span,.k.par .tit .es,.k.par .pnf dt,.k.par .ckey span{font-weight:450}
 .k.par .cnmini small{font-weight:600}
 .k.par .dt small{font-weight:600!important}.k.par .dt b{font-weight:700!important}
-.k.par .mbar .mlab b{font-weight:700}.k.par .mbar>button{font-weight:540}
 .k.par .rcl .m span.bad{font-weight:600}
 
 /* 92: director's pages: the same lighter text */
@@ -2227,7 +2218,6 @@ button.pc:hover,.btn:hover{transform:none}
 /* 95: parents' lists without outlines: thin lines only */
 .k.par .pg.nar .soft:not(.pnow){border:0!important;border-radius:0!important;padding:0!important;background:none!important}
 .k.par .pg.nar .soft:not(.pnow)>:first-child{border-top:1px solid var(--ln2)}
-.mbar>button{line-height:31px!important;align-content:start!important;padding:0!important}
 @media (max-width:1000px){
  .k.par .home .hcome .soft,.k.par .home .todo,.k.par .home .payq,.k.par .home .absl{border:0!important;border-radius:0!important;background:none!important}
  .k.par .home .hcome .soft,.k.par .home .todo,.k.par .home .absl{padding:0!important}.k.par .home .absl{margin-top:6px}
@@ -2358,9 +2348,6 @@ body:has(.k.par) #ov{--ln2:#b3bdd0}
 .shf[open] summary{border-bottom:0}
 @media (max-width:760px){.ckey .kto{grid-column:1/-1}.secgap{height:8px}
  .li.clr2:not(.sth) .cld{display:none}.li.clr2:not(.sth) .cldm{display:block}.li.clr2:not(.sth){grid-template-columns:minmax(0,1fr) auto!important}.li.clr2:not(.sth) .m{grid-column:1!important;grid-row:1!important}.li.clr2:not(.sth) .mini{grid-column:2!important;grid-row:1!important;align-self:start}}
-.calm{display:none}
-@media (min-width:1001px){.calw{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 56px;align-items:start}.calm{display:block;position:sticky;top:24px;padding-top:2px}.calm .hint{margin:12px 0 0;text-align:center}.k:not(.par) .mbar .calb{display:none}
- .calm .cd.shut:not(.td):not(.sl){background:#f8e7e4!important}.calm .cd:hover:not(.td){box-shadow:inset 0 0 0 1.5px var(--g)!important}}
 /* 109: Payments on phones: rooms sit under the month because they change the totals; Show sits right above the names. Computers keep the earlier order */
 .payt{display:grid;grid-template-columns:auto auto;justify-content:space-between;grid-template-areas:'st st' 'rm sh' 'rl rl'}.payt .stats{grid-area:st}.payt .grm{grid-area:rm}.payt .gsh{grid-area:sh}.payt .rallw{grid-area:rl}
 @media (min-width:761px){.payt .rallw{margin-bottom:0!important}.payt .fgrp{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;align-self:end}}
@@ -2442,6 +2429,42 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .pcld dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0;font-size:17px;line-height:1.5;color:var(--n)}.pcld dt{font-weight:600;white-space:nowrap}.pcld dd{margin:0}.pcld dd small{margin:0}
 @media (min-width:1001px){.pcld dl{grid-template-columns:max-content max-content minmax(0,1fr)}.pcld dd{display:contents}.pcld dd small{align-self:baseline;line-height:25.5px}}
 @media (max-width:760px){.ppt{flex-direction:column;align-items:stretch;gap:12px;margin-top:20px}.ppw{justify-content:space-between}.ppw>button:last-child{margin-right:-14px}.pp3{grid-template-columns:1fr 1fr;gap:16px 14px;padding:16px 0 18px}.pp3 b{font-size:18px}.pp3 span,.pp3 small{font-size:15px}.pcld{grid-column:1/-1}.pcld.no{display:none}.pcld dl{font-size:16px;line-height:1.4;gap:7px 12px}}
+/* 124: calendars: the month sits on the page, beside the list on computers and above it on phones; a day has the same colour as its date in the list */
+.cpg.cpg{max-width:none}
+.cmb{margin:6px 0 14px}.cmb .ppm{min-width:224px;font-size:28px}
+.mbar>button{display:grid!important;place-items:center!important;align-content:center!important;padding:0!important;color:var(--gd)!important}
+.calw{display:flex;flex-direction:column;gap:22px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 0}.cg>span{padding:0 0 3px;text-align:center;font-size:14.5px;font-weight:450;color:var(--soft)}
+.cd{display:grid;place-items:center;width:100%;height:44px;padding:0;border:0;background:none;font-size:17px;font-weight:450;color:var(--n)}.cd.we{color:#8f9bb1}.cd.td{color:var(--n);font-weight:600}
+.cd>span{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:13px}.cd.td>span{box-shadow:inset 0 0 0 2px var(--g)}
+.cd .ek{color:#fff;font-weight:600}.ek.n{background:var(--n)}.ek.g{background:var(--g)}.cd .ek.ky{color:var(--n)}.cd .ek.kt{background:#fde4cb;color:#a34a06}
+.cd.td>.ek{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--g)}.cd.sl>span,.cd.hit>span{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--n)}
+.ek em{position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;border:2px solid #fff}.ek em.n{background:var(--n)}.ek em.g{background:var(--g)}.ek em.kt{background:var(--o)}
+@media (hover:hover){button.cd:hover>span:not(.ek){background:#eef3e7}}
+.calw>.calL.calL{border-top:2px solid var(--n)!important}.calm .hint{margin:14px 0 0;font-size:15px}.calm .ckey{display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px 30px;margin:16px 0 0;font-size:15px}.calm .ckey .kto{grid-column:1/-1}
+.ev[data-ev]{transition:background .35s,box-shadow .35s}.ev.hit{background:#edf4e4;box-shadow:-12px 0 0 #edf4e4,12px 0 0 #edf4e4}
+#dlg.dcal{max-width:470px}.cgh{display:flex;align-items:center;gap:4px;margin:0 46px 14px 0}#dlg .cgh h2,.cgh>b{margin:0 12px 0 4px!important;font-size:25px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;color:var(--n)}.cgh button{width:38px;height:38px;display:grid;place-items:center;flex:none;background:none;border:0;color:var(--gd)}.cgh button:disabled{opacity:.25}
+.cgd .t span{display:block}.cgd .cgt+.ev{border-top:0}.cgd{margin-top:18px;padding-top:16px;border-top:2px solid var(--n)}.cgt{display:block;margin-bottom:4px;font-size:18px;font-weight:600}.cgd .btn{margin-top:12px}
+@media (min-width:761px){.calw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 36px;align-items:start}.calw>.calm{grid-column:2;grid-row:1;padding-top:18px;border-top:2px solid var(--n)}.calw>.soft{grid-column:1;grid-row:1;min-width:0}}
+@media (min-width:1001px){.calw{grid-template-columns:minmax(0,1fr) 364px;gap:0 64px}.calw>.calm{position:sticky;top:24px}}
+@media (max-width:760px){.cmb{margin:0 0 8px}.cmb .ppm{min-width:0;font-size:22px}.calm .ckey{gap:5px 30px;margin-top:12px;font-size:14.5px}#dlg .cgh h2{font-size:23px}}
+/* 125: a small Clarke list to pick a pay period, instead of the browser's own */
+.ddl{position:relative}.ddb{display:flex;align-items:center;gap:12px;padding:6px 6px;border:0;background:none;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--n);white-space:nowrap}.ddb span{min-width:206px;text-align:center}.ddb svg{flex:none;color:var(--gd);transition:transform .15s}.ddb[aria-expanded=true] svg{transform:rotate(180deg)}
+.ddm{position:absolute;z-index:30;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:244px;max-height:304px;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain;list-style:none;background:#fff;border:1.5px solid var(--n);border-radius:16px;box-shadow:0 14px 34px rgba(16,42,92,.14);outline:0;scrollbar-width:thin}
+.ddm li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 12px;border-radius:10px;font-size:16px;font-weight:450;line-height:1.45;color:var(--n);cursor:pointer}.ddm li.at{background:#f1f5ea}.ddm li[aria-selected=true]{font-weight:600;background:#e6efd9}
+.ddm small{font-size:14px;font-weight:450;color:var(--soft)}.ddm small.ok{color:var(--gd)}.ddm small.due{color:#a34a06}
+@media (max-width:760px){.ddb{font-size:18px;gap:10px}.ddb span{min-width:176px}}
+/* 126: Enrolment: the same calendar as the rest of the portal */
+.mcal.mcal{padding:18px 22px 20px!important}.mcal .cgh{margin:0 0 10px}.mcal .cgh>b{font-size:22px}
+.cd .ek.o,.ek em.o,.ckey i.o{background:var(--o)}.ek.kb,.ek em.kb,.dt.kb,.ckey i.kb{background:#4676b0}.cd .ek.kv,.dt.kv,.ckey i.kv{background:#dfe7f5;color:var(--n)}.dt.kv small,.dt.kv b{color:var(--n)}.ek em.kv{background:#8ea6cf}
+.mcal .ckey{display:grid;grid-template-columns:auto auto;justify-content:start;gap:6px 30px;margin:14px 0 0;font-size:15px}.mcal .evb{width:100%;text-align:left}.mcal .evb .t{flex:1}.mcal .evb .go{flex:none;color:var(--gd)}.mcal .cgh>b{margin-left:0!important}.mcal .cgd .ev:last-child{padding-bottom:0}
+.mcal .cd{height:39px;font-size:16px}.mcal .cd>span{width:38px;height:38px;border-radius:12px}.mcal .cg{gap:4px 0}
+@media (min-width:761px){.enw .tcg.tcg{align-items:start!important}}
+@media (max-width:760px){.mcal.mcal{padding:14px 16px 18px!important}.mcal .cgh>b{font-size:20px}.mcal .ckey{gap:5px 30px;font-size:14.5px}}
+/* 127: Upcoming spots: the same blues as the calendar below (strong while a spot is available, soft once it's taken) */
+.scn .sav,.scn .sof,.scn .stk{display:inline-flex;align-items:center;gap:8px;font-style:normal;font-weight:600;color:var(--n)}
+.scn em::before{content:'';width:14px;height:14px;border-radius:4px;flex:none}.scn .sav::before{background:#4676b0}.scn .stk::before{background:#dfe7f5;box-shadow:inset 0 0 0 1.5px #8ea6cf}.scn .sof::before{background:var(--o)}.scn .sav{color:#2f5f9a}
+.ckey i.kv{box-shadow:inset 0 0 0 1.5px #8ea6cf}
 </style>
 </body>
 </html>
