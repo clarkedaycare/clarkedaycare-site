@@ -531,6 +531,7 @@ function welDlg(){const w=welN();openDlg(`<button class="x" aria-label="Close">�
   <div class="fld"><label for="wh">Hello message</label><textarea class="inp" id="wh"></textarea></div><div class="fld"><label for="ww">Your first week</label><textarea class="inp" id="ww"></textarea></div><div class="fld"><label for="wp">What to pack <span class="opt">(one on each line)</span></label><textarea class="inp" id="wp"></textarea></div><button class="btn fill blk" id="wsv">Save</button>`);
   $('#wh').value=w.hello;$('#ww').value=w.week;$('#wp').value=w.pack;
   $('#wsv').onclick=()=>{S.wel={hello:$('#wh').value.trim(),week:$('#ww').value.trim(),pack:$('#wp').value.trim()};save();closeDlg();render();toast('Welcome saved!')}}
+const CHV=n=>`<svg viewBox="0 0 10 16" width="11" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${n<0?'M8 2L2 8l6 6':'M2 2l6 6-6 6'}"/></svg>`;
 const GO='<svg class="go" viewBox="0 0 10 16" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const nlCard=(n,i)=>`<button class="cncard hil" data-news="${esc(n.id)}">${nlMini(n)}<span class="nlr">${GO}</span>${nlHill}</button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
@@ -557,7 +558,7 @@ function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f
   let ys=[...new Set(ms.filter(m=>(S.pay[m]||{})[f.id]).map(m=>m.slice(0,4)))];if(!ys.length)ys=[today.slice(0,4)];
   return `<div class="pg nar">${secT('Your','payments.')}${K.length>1?`<div class="segw kidt" role="group" aria-label="Child">${K.map(k=>`<button data-pk="${k.id}" aria-pressed="${k.id===f.id}">${esc(k.childFirst)}</button>`).join('')}</div>`:''}
   <div class="soft pnow${p?'':' due'}"><div class="pnt"><span class="pqi">${p?CHK:BANG}</span><div><b>${esc(mnName())} fee ${p?'received':'not received yet'}</b><span>${p?`${esc(money(p.amt))} · received ${esc(fShort(p.at))}`:`${esc(money(f.fee))} · we'll update this as soon as it arrives`}</span></div></div>
-  <dl class="pnf"><div><dt>Full monthly fee</dt><dd>${esc(money(FB.full))}</dd></div><div><dt>BC fee reduction</dt><dd>− ${esc(money(FB.red))}</dd></div><div><dt>Your monthly fee</dt><dd>${esc(money(FB.full-FB.red))}</dd></div></dl></div>
+  <dl class="pnf"><div><dt>Full monthly fee</dt><dd>${esc(money(FB.full))}</dd></div><div><dt>CCFRI</dt><dd>− ${esc(money(FB.red))}</dd></div><div><dt>Your monthly fee</dt><dd>${esc(money(FB.full-FB.red))}</dd></div></dl></div>
   <div class="tit sm"><h2>Your <em>receipts.</em></h2></div>
   <div class="soft rcl"><div class="pr yrr"><div class="m"><b>Yearly receipt for taxes</b><span>Every fee paid in the year, with one total</span></div><label class="sr" for="ysel">Year</label><select id="ysel" class="ysel">${ys.map(v=>`<option>${v}</option>`).join('')}</select><button class="mini" id="yr">Download</button></div>
   ${ms.map(m=>{const q=(S.pay[m]||{})[f.id];return `<div class="pr"><div class="m"><b>${esc(fMon(m))}</b><span${q?'':' class="bad"'}>${q?'Received '+esc(fShort(q.at)):'Not received yet'}</span></div><div class="a">${esc(money(q?q.amt:f.fee))}</div>${q?`<button class="mini" data-rc="${m}">Receipt</button>`:''}</div>`}).join('')}</div></div>`}
@@ -664,6 +665,9 @@ function outstanding(){return Object.values(S.wec||{}).reduce((s,c)=>s+(c.claimA
 function ppCsv(k){const R=ppRows(k),q=v=>'"'+String(v).replace(/"/g,'""')+'"';const head=['Educator','Role','Hourly rate','Regular hours','Stat holiday hours','Paid sick hours','Vacation days','Base pay','Stat and sick pay','ECE wage enhancement','Vacation pay %','Vacation pay','Vacation pay on this cheque','Gross pay'];
   const rows=R.map(r=>[r.p.name,r.p.role,r.p.rate.toFixed(2),r.h.r,r.h.st,r.h.sk,r.h.vd,r.base.toFixed(2),r.ss.toFixed(2),r.we.toFixed(2),r.pct+'%',r.vac.toFixed(2),vacMode(r.p)==='cheque'?'Yes':'No, saved up',r.gross.toFixed(2)]);
   const blob=new Blob(['﻿'+[q('Clarke Daycare payroll · '+pRange(k)+' · payday '+SDN(payday(k))),head.map(q).join(','),...rows.map(x=>x.map(q).join(','))].join('\n')],{type:'text/csv'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='Clarke payroll '+ppStart(k)+' to '+ppEnd(k)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function ppClosed(k){const a=ppStart(k),b=ppEnd(k),o=[];closuresAll().filter(c=>c.from<=b&&c.to>=a).forEach(c=>{if(c.type==='stat')return o.push({f:c.from,t:c.to,n:c.name,s:S.weSet.payStat===false?'Stat holiday, not paid':'Stat holiday, paid if eligible'});
+  let r=null;for(let d=c.from<a?a:c.from;d<=b&&d<=c.to;d=addD(d,1)){if(!wkday(d))continue;if(holName(d)){r=null;continue}if(r)r.t=d;else o.push(r={f:d,t:d,n:c.name,v:c.pay==='vac'})}});
+  o.forEach(x=>{if(!x.s)x.s=x.v?`Vacation ${x.f===x.t?'day':'days'}, or unpaid`:'Unpaid'});return o.sort((x,y)=>x.f<y.f?-1:1)}
 function aStaff(){finInit();const W=S.weSet;
   const seg=`<div class="segw vseg" role="group" aria-label="View">${[['pp','Pay periods'],['we','Wage enhancement'],['to','Time off']].map(([k,t])=>`<button data-sv="${k}" aria-pressed="${stV===k}">${t}</button>`).join('')}</div>`;
   if(stV==='to')return aTimeOff(seg);
@@ -671,7 +675,7 @@ function aStaff(){finInit();const W=S.weSet;
     const row=r=>`<div class="tr"><span class="tn"><b>${esc(r.p.name)}</b><small>${esc(r.p.role)}<span class="mh"> · ${esc(ROOMFULL(r.p.room))}</span>${r.p.ok?'':' · not eligible, no valid ECE certificate'}</small></span><span data-l="Hours">${r.h}</span><span data-l="Eligible">${r.p.ok?r.el:'<i class="dz">—</i>'}</span><span class="tg" data-l="Wage enh.">${r.p.ok?esc(c$(r.we)):'<i class="dz">—</i>'}</span></div>`;
     const status=!done?`<span class="tx mut">Claim after ${esc(fShort(mEnd(stM)))}</span>`:!c.claimAt?`<button class="btn fill sm" id="wcl">Mark as claimed</button>`:c.recvAt?`<span class="tx ok">✓ Received ${esc(fShort(c.recvAt))}</span>`:`<span class="tx bad">Claimed ${esc(fShort(c.claimAt))} · not received</span><button class="btn fill sm" id="wrc">Record payment</button>`;
     return `${admT('Staff','pay.','Wage enhancement is reported by calendar month, after the month ends.')}${seg}
-    <div class="mbar big"><button data-sm="-1" aria-label="Previous month" ${stM<=monAdd(ym,-5)?'disabled':''}>‹</button><b>${esc(fMon(stM))}</b><button data-sm="1" aria-label="Next month" ${stM>=ym?'disabled':''}>›</button></div>
+    <div class="ppt"><div class="ppw"><button data-sm="-1" aria-label="Previous month" ${stM<=monAdd(ym,-5)?'disabled':''}>${CHV(-1)}</button><b class="ppm">${esc(fMon(stM))}</b><button data-sm="1" aria-label="Next month" ${stM>=ym?'disabled':''}>${CHV(1)}</button></div></div>
     <div class="stats sb"><div class="st n"><b>${esc(c0(M.we))}</b><span>Paid to educators ($6/hr)</span></div><div class="st n"><b>${esc(c0(M.stat))}</b><span>Your employer costs on it</span></div><div class="st n"><b>${esc(c0(M.claim))}</b><span>Total to claim</span></div></div>
     <p class="note sm2">Educators get $6 an hour. The rest covers your CPP, EI, WorkSafeBC and vacation pay on that $6.${stM===ym?(()=>{let d=0;for(let x=today;x<=mEnd(stM);x=addD(x,1))if(wkday(x)&&!holName(x))d++;const add=STAFF.filter(p=>p.ok).length*d*8*W.rate;return ` <b>So far: ${esc(c0(M.we))} · Full month estimate: about ${esc(c0(M.we+add))}</b>`})():''}</p>
     <div class="clm wcl"><div><span class="ct">Government claim for ${esc(fMon(stM))}</span>${status}</div>${c.claimAt?`<div class="clr"><span>Claimed ${esc(c$(c.claimAmt||0))}</span><span>Received ${esc(c$(c.recvAmt||0))}</span><span>Outstanding <b class="${(c.claimAmt||0)-(c.recvAmt||0)>0?'neg':''}">${esc(c$((c.claimAmt||0)-(c.recvAmt||0)))}</b></span></div>`:''}</div>
@@ -696,8 +700,8 @@ function aStaff(){finInit();const W=S.weSet;
     pp?past.unshift(h):toPay.push(h)}
   const hol=Object.entries(statHols(+ppEnd(ppK).slice(0,4))).filter(([d])=>d>=ppStart(ppK)&&d<=ppEnd(ppK));
   return `${admT('Staff','pay.','Paid every second Friday, one week after each pay period ends.')}${seg}
-  <div class="mbar big"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>‹</button><label class="sr" for="ppsel">Pay period</label><select id="ppsel" class="ppsel">${(()=>{const o=[];for(let k=kn+3;k>=kn-8;k--){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k);o.push(`<option value="${k}" ${k===ppK?'selected':''}>${esc(pRange(k))}${pp?' ✓':''}</option>`)}return o.join('')})()}</select><button data-pp="1" aria-label="Later pay period" ${ppK>=kn+3?'disabled':''}>›</button></div>
-  <div class="clm ppc"><div class="ppi"><div class="ppr"><span class="pl">${P?'Paid':'Payday'}</span><span class="pv">${P?`<b class="okc">✓ ${esc(SDN(P.at))}</b>`:`<b>${esc(SDN(pd))}</b>${pd!==addD(ppEnd(ppK),7)?' <small>(moved for the holiday)</small>':''}`}</span></div><div class="ppr"><span class="pl">${ended&&P?'Hours were due':'Send hours by'}</span><span class="pv"><b>${esc(SDN(sb))}</b> <small>(pay period ends ${esc(SDN(ppEnd(ppK)))})</small></span></div>${(()=>{const a=ppStart(ppK),b=ppEnd(ppK),C=closuresAll().filter(c=>c.from<=b&&c.to>=a);return C.length?`<div class="ppr"><span class="pl">Closures</span><span class="pv">${C.map(c=>`<span class="clz">${esc(c.to!==c.from?fShort(c.from<a?a:c.from)+' – '+fShort(c.to>b?b:c.to):fShort(c.from))} · ${esc(c.name)} · ${c.type==='stat'?'stat holiday, paid to eligible staff':c.pay==='vac'?'vacation days (unpaid without vacation days)':'unpaid'}</span>`).join('')}</span></div>`:''})()}</div><span class="cbtns"><button class="btn sm" id="ppd">Download hours</button>${P?`<button class="lnkb" id="ppu">Mark as not paid</button>`:ended?`<button class="btn fill sm" id="ppm">Mark as paid</button>`:''}</span></div>
+  <div class="ppt"><div class="ppw"><button data-pp="-1" aria-label="Earlier pay period" ${ppK<=kn-8?'disabled':''}>${CHV(-1)}</button><label class="sr" for="ppsel">Pay period</label><select id="ppsel" class="ppsel">${(()=>{const o=[];for(let k=kn+3;k>=kn-8;k--){const e=ppEnd(k),pp=(S.pr||{})[e],d=payday(k);o.push(`<option value="${k}" ${k===ppK?'selected':''}>${esc(pRange(k))}${pp?' ✓':''}</option>`)}return o.join('')})()}</select><button data-pp="1" aria-label="Later pay period" ${ppK>=kn+3?'disabled':''}>${CHV(1)}</button></div><div class="ppa"><button class="btn sm" id="ppd">Download hours</button>${P?`<button class="lnkb" id="ppu">Mark as not paid</button>`:ended?`<button class="btn fill sm" id="ppm">Mark as paid</button>`:''}</div></div>
+  ${(()=>{const C=ppClosed(ppK);return `<div class="pp3"><div><span>${P?'Paid':'Payday'}</span><b${P?' class="okc"':''}>${P?'✓ '+esc(SDN(P.at)):esc(SDN(pd))}</b>${!P&&pd!==addD(ppEnd(ppK),7)?'<small>Moved for the holiday</small>':''}</div><div><span>${ended&&P?'Hours were due':'Send hours by'}</span><b>${esc(SDN(sb))}</b><small>Period ${ended?'ended':'ends'} ${esc(SDN(ppEnd(ppK))).replace(/ /g,'\u00a0')}</small></div><div class="pcld${C.length?'':' no'}"><span>Closed days</span>${C.length?`<dl>${C.map(c=>`<dt>${esc(fShort(c.f)+(c.t!==c.f?' – '+fShort(c.t):''))}</dt><dd>${esc(c.n)}<small>${esc(c.s)}</small></dd>`).join('')}</dl>`:'<b>None</b>'}</div></div>`})()}
   <div class="soft tbl t6">${thead}${[1,2,3].map(n=>{const L=R.filter(r=>r.p.room===n);return L.length?`<div class="trm">${esc(ROOMFULL(n))}</div>${L.map(row).join('')}`:''}).join('')}${tot}</div>
   <p class="note">Vacation pay is 4%, paid on each cheque. ${W.payStat!==false?' Stat holidays are paid as an average day\'s pay to staff employed 30+ days who worked 15 of the 30 days before.':' Stat holidays are not paid.'} ${fut?'This pay period hasn\'t started, so these amounts are estimates from planned shifts.':ended?'':'Hours count up to yesterday.'}</p>
   <div class="tit sm"><h2>Our <em>payrolls.</em></h2></div>
@@ -845,7 +849,7 @@ function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM+'-01';
   $('#py').onclick=()=>{const a=Math.round(parseFloat($('#pa').value.replace(/[$,]/g,''))*100),dt=$('#pd').value;if(!(a>0)){$('#pe').textContent='Please enter the amount received.';return}if(!dt){$('#pe').textContent='Please choose the date.';return}
     S.pay[payM]=S.pay[payM]||{};S.pay[payM][f.id]={at:dt,amt:a};save();closeDlg();render();toast(f.child+' marked as paid.')}}
 function aNews(){const L=[...S.news].sort((a,b)=>a.at<b.at?1:-1);
-  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="soft nlist adn"><div class="nli pin"><span class="nlt">${pinT}<span>Always at the top for families</span></span><span class="nla"><button class="mini" data-vn="wel">View</button><button class="mini" id="wled">Edit</button></span></div>${L.map(n=>`<div class="nli"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>Posted ${esc(fMed(n.at))}</span></span><span class="nla"><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></span></div>`).join('')}</div>
+  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="soft nlist adn"><div class="nli pin"><button type="button" class="nlt" data-vn="wel" aria-label="View Welcome to Clarke">${pinT}<span>Always at the top for families</span></button><span class="nla"><button class="mini" data-vn="wel">View</button><button class="mini" id="wled">Edit</button></span></div>${L.map(n=>`<div class="nli"><button type="button" class="nlt" data-vn="${n.id}" aria-label="View ${esc(mLab(nlMon(n)+'-01'))}"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>Posted ${esc(fMed(n.at))}</span></button><span class="nla"><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></span></div>`).join('')}</div>
   <div class="secgap"></div>${admT('Don\'t','forget list.','Shows on families\' home page and in newsletters. Add things like a warm hat or rain boots.')}<button class="btn fill addb" id="tdn">+ Add a reminder</button><div class="soft plain bul">${(S.todo||[]).map(t=>`<div class="li"><div class="m"><b>${esc(t.text)}</b><span>${esc(toLab(t.to))}${t.until?' · shows until '+esc(fShort(t.until)):''}${t.until&&t.until<today?' · ended':''}</span></div><button class="mini r" data-dtd="${esc(t.id)}">Delete</button></div>`).join('')||'<div class="empty">Nothing on the list yet.</div>'}</div>`}
 function todoDlg(){let to='all';openDlg(`<button class="x" aria-label="Close">×</button><h2>Add a reminder</h2><p>Shows on families\' home page under Don\'t forget!</p><div class="fld"><label for="tdt">Reminder</label><input class="inp" id="tdt" maxlength="80" placeholder="e.g. Bring rain boots"></div><div class="fld"><label>Who sees it</label>${whoPick('all')}</div><div class="fld"><label for="tdu">Hide after <span class="opt">(optional)</span></label><input class="inp" id="tdu" type="date" min="${today}"></div><p class="err" id="tder" role="alert"></p><button class="btn fill blk" id="tds">Add reminder</button>`);
   wireWho(v=>to=v);$('#tds').onclick=()=>{const t=$('#tdt').value.trim();if(!t)return $('#tder').textContent='Please write the reminder.';S.todo=S.todo||[];S.todo.push({id:'t'+Date.now(),text:t,to,until:$('#tdu').value||''});save();closeDlg();render();toast('Reminder added.')}}
@@ -1585,15 +1589,6 @@ button.tr{cursor:default}
 
 /* 63 mobile */
 @media (max-width:1100px){.fio .fsep{height:2px!important;width:100%!important}}
-.ppc{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
-.ppi{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;align-items:stretch!important;text-align:left!important}
-.ppi .ppr{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:baseline}
-.ppi .pl{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
-.ppi .pv{color:var(--n);font-size:16px;line-height:1.45}
-.ppi .pv small{color:var(--soft);font-size:14.5px}
-.ppi .clz{display:block}
-.ppc .cbtns{flex:none}
-.ppi .ppr{padding:0!important;margin:0!important;width:auto!important;max-width:none!important;text-align:left!important;border:0!important;justify-content:start!important}
 .rhead{margin-left:0!important}
 .hdr nav .ngap{background:#8f9ab0!important;width:2px!important}
 .segw button,.vseg button{white-space:nowrap}
@@ -1609,10 +1604,6 @@ button.tr{cursor:default}
  .rhead{padding-left:0!important;padding-right:0!important;gap:10px}
  .rhead h3{font-size:18px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
  .rhead span{white-space:nowrap;font-size:14px}
- .ppc{flex-direction:column;gap:14px}
- .ppi{gap:12px}
- .ppi .ppr{grid-template-columns:1fr;gap:2px}
- .ppi .clz{padding:2px 0}
  .ppsel{font-size:19px!important}
  .wcl>div{flex-direction:column!important;align-items:flex-start!important;gap:4px}
  .fio .st,.stats.sb .st,.fio .st.lo{display:grid!important;grid-template-columns:1fr auto;column-gap:12px;align-items:baseline;height:auto!important;min-height:0!important;padding:10px 0!important;border:0!important;border-bottom:1px solid var(--ln2)!important;border-radius:0!important;background:none!important;box-shadow:none!important}
@@ -2044,7 +2035,6 @@ button.tr{cursor:default}
 .nlt b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .nlt>span{display:block;margin-top:3px;font-size:16px;line-height:1.4;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nlr{flex:none;font-weight:600;font-size:16px;color:var(--gd)}
-.nli:hover b{text-decoration:underline;text-decoration-color:var(--g);text-decoration-thickness:2px;text-underline-offset:4px}
 @media (max-width:760px){
  .nlist .nli{gap:12px;padding:15px 0}.nlt b{font-size:18px}
  .nlt>span{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
@@ -2312,7 +2302,6 @@ body:has(.k.par) #ov{--ln2:#b3bdd0}
 .kabs{display:flex;align-items:center;gap:10px;flex:none;color:var(--n);text-align:left}
 .kic{width:42px;height:42px;border-radius:50%;background:var(--o);display:grid;place-items:center;flex:none}.kic svg{width:23px;height:23px}
 .kabs b{display:block;font-size:17px;font-weight:600;line-height:1.2;letter-spacing:-.01em}.kabs i{display:block;margin-top:1px;font-style:normal;font-size:15.5px;font-weight:540;line-height:1.3;color:var(--gd)}
-@media(hover:hover){.kabs:hover b{text-decoration:underline;text-decoration-color:var(--g);text-decoration-thickness:2px;text-underline-offset:4px}}
 .k.par .home .hello .absl{margin:18px 0 0!important}.k.par .home .hello .absl .ev:first-child{border-top:1px solid var(--ln2)}
 .k.par .home .pql{color:var(--gd)}
 .k.par .kidt{margin:0 0 20px}.k.par .segw{border-bottom-color:var(--ln2)!important}
@@ -2410,10 +2399,9 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 @media (max-width:389px){.hero.sin .in{gap:54px!important}.hero.sin .mbear{bottom:-45px}}
 @media (max-width:359px){.hero.sin .h1{font-size:34px}.hero.sin .in{gap:64px!important}.hero.sin .mbear{bottom:-55px}}
 /* 116: the pinned welcome */
-.nli.pin:hover b{text-decoration:none}
 .wlk{margin:0}.wlk>div{padding:12px 0;border-top:1px solid var(--ln2)}.wlk>div:first-child{border-top:0;padding-top:2px}
 .wlk dt{font-size:18px;font-weight:600;line-height:1.3;color:var(--n)}.wlk dd{margin:2px 0 0;font-size:17px;font-weight:450;line-height:1.45;color:var(--soft)}
-.wlk a{color:var(--gd);font-weight:540;text-decoration:underline;text-underline-offset:3px}
+.wlk a,.wlk a:hover{color:var(--gd);font-weight:450;text-decoration:none!important;border-bottom:0!important}
 /* 117: families' Home: the signature sits right at the bottom, with no empty space under it */
 .k.par .bdiv{margin-top:64px}.k.par .foot{padding-bottom:12px}
 @media (max-width:760px){.k.par .bdiv{margin-top:50px}.k.par .foot{padding-bottom:4px}}
@@ -2426,7 +2414,6 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
  .hdr.hasm{max-width:1116px;width:calc(100% - 64px);margin:0 auto;padding:34px 0 14px!important}
  .hdr.hasm>a img{height:60px!important}
  .hdr.hasm .mbtn{min-width:136px;height:76px;margin:0 0 -16px auto;padding:0 0 8px;font-size:19px;gap:11px}
- .hdr.hasm .mbtn:hover span{text-decoration:underline;text-decoration-color:var(--g);text-decoration-thickness:2px;text-underline-offset:5px}
  .hdr.hasm.mopen .mbtn{padding:0 22px 8px}
  .hdr.hasm.mopen nav{width:280px!important;padding:18px 24px 12px!important}
  .hdr.hasm.mopen nav button{font-size:18px!important;padding:8px 0!important}
@@ -2442,6 +2429,19 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .hero.sin .pwt.pwt,.hero.sin .sfr .link.link{font-weight:450!important}
 /* 121: families: the small green links are regular weight too */
 .k.par .kabs i,.k.par .lnk2.lnk2,.k.par .mini:not(.r){font-weight:450!important}
+/* 122: admin newsletters: the name opens it too */
+.nlist.adn button.nlt{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+/* 123: Staff pay: the dates on the left, what you can do with them on the right, then three short columns */
+.ppt{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:26px 0 0}
+.ppw{display:flex;align-items:center;gap:6px}.ppw>button{width:40px;height:40px;display:grid;place-items:center;flex:none;background:none;border:0;color:var(--gd)}.ppw>button:first-child{margin-left:-14px}.ppw>button:disabled{opacity:.25}
+.ppt+.stats{margin-top:14px}
+.ppw .ppm{min-width:186px;text-align:center;font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--n)}
+.ppa{display:flex;align-items:center;gap:22px}.ppa .btn,.ppa .lnkb{margin:0!important}.ppa #ppd,.ppa .lnkb{font-size:17px!important;font-weight:450!important;color:var(--gd)!important;text-decoration:none!important;white-space:nowrap}
+.pp3{display:grid;grid-template-columns:1fr 1.1fr 2.1fr;gap:0 36px;margin:14px 0 0;padding:20px 0 24px;border-top:1px solid var(--ln2)}.pp3>div{min-width:0}
+.pp3 span{display:block;margin:0 0 5px;font-size:15.5px;line-height:1.35;color:var(--soft)}.pp3 b{display:block;font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.35;color:var(--n)}.pp3 b.okc{color:var(--gd)}.pp3 small{display:block;margin-top:2px;font-size:15.5px;line-height:1.4;color:var(--soft)}
+.pcld dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:0;font-size:17px;line-height:1.5;color:var(--n)}.pcld dt{font-weight:600;white-space:nowrap}.pcld dd{margin:0}.pcld dd small{margin:0}
+@media (min-width:1001px){.pcld dl{grid-template-columns:max-content max-content minmax(0,1fr)}.pcld dd{display:contents}.pcld dd small{align-self:baseline;line-height:25.5px}}
+@media (max-width:760px){.ppt{flex-direction:column;align-items:stretch;gap:12px;margin-top:20px}.ppw{justify-content:space-between}.ppw>button:last-child{margin-right:-14px}.pp3{grid-template-columns:1fr 1fr;gap:16px 14px;padding:16px 0 18px}.pp3 b{font-size:18px}.pp3 span,.pp3 small{font-size:15px}.pcld{grid-column:1/-1}.pcld.no{display:none}.pcld dl{font-size:16px;line-height:1.4;gap:7px 12px}}
 </style>
 </body>
 </html>
