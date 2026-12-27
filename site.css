@@ -285,7 +285,7 @@ body .pmx details[open]>summary{padding-bottom:12px}
 /* homepage, last section: the waving bear without a speech bubble; the waitlist line sits under the heading like the other pages */
 body section.close.close .cwl.cwl{margin:12px 0 20px;font-size:19px;line-height:1.4;font-weight:450;color:#102a5c;white-space:nowrap}
 @media (min-width:761px){
- body section.close.close.close:has(.cwl){gap:48px;margin-bottom:30px!important}
+ body section.close.close.close:has(.cwl){gap:24px;margin-bottom:30px!important}
  body section.close:has(.cwl) .mbear.mbear{margin:0;width:158px;flex:none}body section.close:has(.cwl) .mbear img{left:0!important;width:100%}
  body section.close:has(.cwl) .cr.cr{padding-left:0!important;margin-left:0!important}
 }
