@@ -2259,37 +2259,17 @@ button.pc:hover,.btn:hover{transform:none}
 .nw.cnl{--ln2:#b3bdd0}.nw.cnl .nwb h3{font-weight:800}
 @media (max-width:1000px){.k.par .home .abtop{border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2);padding:14px 0;margin:12px 0 0}}
 
-/* 99: director's pages match the family pages: bold titles, a navy line where each list starts, no outlines around lists */
-:root{--ln2:#b3bdd0;--ls:2px solid #102a5c}
-.k:not(.par) .tit.sm h2,.k:not(.par) .rhead h3{font-weight:800}
-.k:not(.par) .rhead h3::after{display:none}
-.k:not(.par) .rcard{border:0;border-radius:0;overflow:visible;margin-top:36px}
-.k:not(.par) .rcard .rband.rband{background:none;border-bottom:var(--ls);padding:0 0 10px!important}
-.k:not(.par) .rcard>.soft{padding:0!important}
-.k:not(.par) .pg>.soft,.k:not(.par) .soft.nlist,.k:not(.par) .soft.tours,.k:not(.par) .soft.mcal,.k:not(.par) .soft.famL{border:0!important;border-top:var(--ls)!important;border-radius:0!important;background:none!important;padding-left:0!important;padding-right:0!important}
-.k:not(.par) .spc.spc{border:0!important;border-radius:0!important;background:none!important;overflow:visible}
-.k:not(.par) .spc .sph.sph{background:none!important;border-bottom:var(--ls)!important;padding:0 0 10px!important}.k:not(.par) .spc.spc>*:not(.sph){margin-left:0;margin-right:0}
-.nlist.adn .nli{cursor:default}.k:not(.par) .soft.nlist.adn{padding-top:0!important;padding-bottom:0!important}.nlist.adn .nla{flex:none;display:flex;gap:18px}
+/* 99: the director's Newsletters page is a simple list by date, like families see; the other director pages keep their boxes */
+.k:not(.par) .soft.nlist.adn{border:0!important;border-top:2px solid var(--n)!important;border-radius:0!important;background:none!important;padding:0!important;--ln2:#b3bdd0}
+.nlist.adn .nli{cursor:default}.nlist.adn .nla{flex:none;display:flex;gap:18px}
 .nlist.adn .nla .mini{padding:0;color:var(--gd)}.nlist.adn .nla .mini.r{color:var(--red)}
+body:has(.k.par) #ov{--ln2:#b3bdd0}
 
 /* 100: Don't Forget is a plain bullet list, on Home and in the newsletter */
 .k.par .home .todo .ti.ti{width:8px;height:8px;margin-top:10px;border-radius:50%;background:var(--g);flex:none;font-size:0}
 .k.par .home .todo li{gap:14px}
 .nw.cnl .nwd li{display:block;position:relative;padding-left:22px}.nw.cnl .nwd li::before{content:'';position:absolute;left:1px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--g)}.nw.cnl .nwd li:first-child::before{top:11px}
 .soft.plain.bul .li::before{width:8px;height:8px;background:var(--g)}
-/* 101: director's pages: names line up with their headings */
-.k:not(.par) .rcard .fam,.k:not(.par) .rcard .li{padding-left:0!important;padding-right:0!important}
-.k:not(.par) .li .mini:not(.r),.k:not(.par) .ev .mini:not(.r),.k:not(.par) .evl .mini:not(.r){color:var(--gd)}
-.k:not(.par) .tbl .trm{background:none!important;border-top:0!important;border-bottom:var(--ls)!important;padding:22px 0 9px!important;font-weight:700;font-size:18px}
-.k:not(.par) .famL .erow{padding-left:0;padding-right:0}
-@media (min-width:901px){.k:not(.par) .spg,.k:not(.par) .tcg{column-gap:48px!important}}
-@media (min-width:761px){.k:not(.par) .tbl.t6 .th,.k:not(.par) .tbl.t6 .tr{padding-left:0!important}}
-.k:not(.par) .rcard.rcard>.soft>*{padding-left:0!important;padding-right:0!important}.k:not(.par) .rcard.rcard>.soft>:first-child{border-top:0!important}
-.k:not(.par) .pg>.soft.tbl.tbl{border-top:0!important}
-.k:not(.par) .rhead .btn,.k:not(.par) .rhead .tlk,.k:not(.par) .rhead .mini{color:var(--gd)}
-.k:not(.par) .spg{margin-top:16px}
-@media (max-width:760px){.k:not(.par) .tbl.t6 .th.th,.k:not(.par) .tbl.t6 .tr.tr{padding-left:0!important}}
-@media (max-width:1000px){.hdr.hasm.hasm:not(.mopen){border-bottom-color:transparent!important}}
 /* 102: sign-in: a smaller speech bubble */
 .sin .mbear .hi{font-size:14px;padding:6px 12px;border-width:1.5px;border-radius:14px;bottom:calc(100% + 10px)}
 .sin .mbear .hi:after{width:10px;height:10px;left:calc(50% - 5px);bottom:-6.5px;border-right-width:1.5px;border-bottom-width:1.5px}
@@ -2307,7 +2287,7 @@ button.pc:hover,.btn:hover{transform:none}
 @media(hover:hover){.kabs:hover b{text-decoration:underline;text-decoration-color:var(--g);text-decoration-thickness:2px;text-underline-offset:4px}}
 .k.par .home .hello .absl{margin:18px 0 0!important}.k.par .home .hello .absl .ev:first-child{border-top:1px solid var(--ln2)}
 .k.par .home .pql{color:var(--gd)}
-.k.par .kidt{margin:0 0 20px}.k .segw{border-bottom-color:var(--ln2)!important}
+.k.par .kidt{margin:0 0 20px}.k.par .segw{border-bottom-color:var(--ln2)!important}
 @media (max-width:600px){.kabs b{max-width:80px}.kabs i{display:none}}
 @media (max-width:350px){.kic{width:36px;height:36px}.kic svg{width:20px;height:20px}.kabs{gap:8px}.kabs b{font-size:15px;max-width:70px}.k.par .hello .kidr .kid span{font-size:14.5px}.k.par .kidr{gap:10px}}
 @media (max-width:1000px){
