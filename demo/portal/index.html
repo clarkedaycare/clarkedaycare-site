@@ -520,14 +520,14 @@ const WEL={hello:'We\'re so happy you\'re here. Starting somewhere new is a big 
   week:'We take the first week slowly. Days are shorter at first and build up as your child settles in. Reach out anytime, and we\'ll let you know how your little one is doing.',
   pack:'Lunch, snacks and a drink (we\'re a nut-free centre)\nA labelled change of clothes\nClothes for outdoor play, whatever the weather'};
 const welN=()=>Object.assign({id:'wel'},WEL,S.wel||{}),nGet=id=>id==='wel'?welN():S.news.find(x=>x.id===id),
-PIN='<svg class="pn" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l-.8 6.2 3.3 3.8v1.5h-11v-1.5l3.3-3.8zM12 15v6"/></svg>',
-pinT=`<b>Welcome to Clarke<i class="pnl">${PIN}Pinned</i></b>`,
+pinT='<b>Welcome to Clarke</b>',
 welKnow=()=>[['Hours','Monday to Friday, 7:30 a.m. – 5:30 p.m.'],['Signing in and out','Use your family code on the iPad at the centre.'],['Absences','Tap Report an absence on your Home page.'],['Questions?','<a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a>']],
 welHTML=w=>{const P=(w.pack||'').split('\n').map(x=>x.trim()).filter(Boolean);
   return `<article class="cnl nw wlc"><header class="nwm">${nlHill}${nlSun}<div class="nwi"><img src="/img/bear-hill.webp" width="484" height="640" alt="Clarke bear waving"><div class="nwt"><span>For our families</span><h2>Welcome to <em>Clarke.</em></h2></div>${w.hello?`<div class="nwh"><b>Hello and welcome!</b><p>${esc(w.hello)}</p></div>`:''}</div></header>
   <div class="nwb">${w.week||P.length?`<div class="nwl">${w.week?`<section class="nwa">${nlSec('Your First','Week')}<p>${esc(w.week)}</p></section>`:''}${P.length?`<section class="nwd">${nlSec('What To','Pack')}<ul>${P.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`:''}</div>`:''}<section class="nwu">${nlSec('Good To','Know')}<dl class="wlk">${welKnow().map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section></div>
   <p class="nwf">See you <em>soon!</em></p></article>`};
-function welDlg(){const w=welN();openDlg(`<button class="x" aria-label="Close">×</button><h2>Edit the welcome</h2><p>It stays pinned above every newsletter. The Good To Know part fills in by itself.</p>
+const welCard=()=>`<button class="cncard hil wcd" data-news="wel"><span class="cnmini"><img src="/img/bear-waving.png" alt=""><span><b>Welcome to <i>Clarke.</i></b><em>${esc(nlFirst(welN()))}</em></span></span><span class="nlr">${GO}</span>${nlHill}</button>`;
+function welDlg(){const w=welN();openDlg(`<button class="x" aria-label="Close">×</button><h2>Edit the welcome</h2><p>It stays above every newsletter. The Good To Know part fills in by itself.</p>
   <div class="fld"><label for="wh">Hello message</label><textarea class="inp" id="wh"></textarea></div><div class="fld"><label for="ww">Your first week</label><textarea class="inp" id="ww"></textarea></div><div class="fld"><label for="wp">What to pack <span class="opt">(one on each line)</span></label><textarea class="inp" id="wp"></textarea></div><button class="btn fill blk" id="wsv">Save</button>`);
   $('#wh').value=w.hello;$('#ww').value=w.week;$('#wp').value=w.pack;
   $('#wsv').onclick=()=>{S.wel={hello:$('#wh').value.trim(),week:$('#ww').value.trim(),pack:$('#wp').value.trim()};save();closeDlg();render();toast('Welcome saved!')}}
@@ -550,7 +550,7 @@ function pHome(K){const ev=upEv(K,4),nl=myNews(K)[0],who=((me.who||K[0].parent)+
   <div class="g2 hg"><div class="hnews">${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(K).length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters"><span>See all<span class="wl"> newsletters</span></span></button>':''}</div>
   <div class="hcome">${secT('Coming','up.')}<div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
   ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}</div>`}
-function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.')}<div class="soft nlist"><button class="nli pin" data-news="wel"><span class="nlt">${pinT}<span>${esc(nlFirst(welN()))}</span></span><span class="nlr">${GO}</span></button>${L.length?L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join(''):''}</div></div>`}
+function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${L.length?`<div class="soft nlist">${L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join('')}</div>`:''}</div>`}
 function pCal(K){const L=allEv().filter(e=>notPast(e)&&e.date.startsWith(calM)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);
   return `<div class="pg nar">${secT('What\'s','coming up.')}<div class="mbar"><button data-cm="-1" aria-label="Previous month" ${calM<=ym?'disabled':''}>‹</button><span class="mlab"><b>${esc(fMon(calM))}</b><button class="calb" data-cal aria-label="Open month calendar">${ico('cal',22)}</button></span><button data-cm="1" aria-label="Next month" ${calM>=monAdd(ym,3)?'disabled':''}>›</button></div>${calKey(false)}<div class="soft">${L.length?L.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div></div>`}
 function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id];
@@ -2410,8 +2410,7 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 @media (max-width:389px){.hero.sin .in{gap:54px!important}.hero.sin .mbear{bottom:-45px}}
 @media (max-width:359px){.hero.sin .h1{font-size:34px}.hero.sin .in{gap:64px!important}.hero.sin .mbear{bottom:-55px}}
 /* 116: the pinned welcome */
-.pnl{display:inline-flex;align-items:center;gap:4px;margin-left:12px;font-style:normal;font-size:15px;font-weight:540;letter-spacing:0;color:var(--gd);vertical-align:1px;white-space:nowrap}.pn{display:block;flex:none}
-.nli.pin:hover b{text-decoration:none}.nlist:not(.adn) .nli.pin:hover b{text-decoration:underline;text-decoration-color:var(--g);text-decoration-thickness:2px;text-underline-offset:4px}
+.nli.pin:hover b{text-decoration:none}
 .wlk{margin:0}.wlk>div{padding:12px 0;border-top:1px solid var(--ln2)}.wlk>div:first-child{border-top:0;padding-top:2px}
 .wlk dt{font-size:18px;font-weight:600;line-height:1.3;color:var(--n)}.wlk dd{margin:2px 0 0;font-size:17px;font-weight:450;line-height:1.45;color:var(--soft)}
 .wlk a{color:var(--gd);font-weight:540;text-decoration:underline;text-underline-offset:3px}
@@ -2433,6 +2432,12 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
  .hdr.hasm.mopen nav button{font-size:18px!important;padding:8px 0!important}
  .hdr.hasm.mopen nav button:hover{color:var(--gd)!important}
 }
+/* 119: Welcome to Clarke is a card above the newsletters */
+.k.par .cncard.wcd{display:flex;width:100%;margin:22px 0 30px;padding:20px 24px 64px!important;gap:0}
+.wcd .cnmini{gap:22px}.wcd .cnmini>img{width:92px;margin-bottom:-26px}
+.k.par .wcd .cnmini b{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.wcd .cnmini b i{font-style:normal;color:var(--g)}
+.wcd .cnmini em{font-size:17px;line-height:1.5;margin-top:4px;-webkit-line-clamp:2}.cncard.hil.wcd .nlr{right:20px}
+@media (max-width:760px){.k.par .cncard.wcd{margin:16px 0 24px;padding:16px 16px 48px!important}.wcd .cnmini{gap:14px}.wcd .cnmini>img{width:64px;margin-bottom:-18px}.k.par .wcd .cnmini b{font-size:21px}.wcd .cnmini em{font-size:15px}.cncard.hil.wcd .nlr{right:14px}}
 </style>
 </body>
 </html>

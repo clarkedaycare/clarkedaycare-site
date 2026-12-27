@@ -295,3 +295,7 @@ body section.close.close .cwl.cwl{margin:12px 0 20px;font-size:19px;line-height:
 }
 /* the waitlist line under "Their next chapter starts here" is green on every page */
 body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#4f7a2a!important;font-weight:540}
+
+/* footer: FAQ and Contact Us sit the same distance from the middle */
+body nav.fnav.fnav.fnav.fnav.fnav.fnav.fnav{justify-content:center!important;gap:0!important}
+body nav.fnav.fnav.fnav.fnav.fnav.fnav.fnav a{width:132px;text-align:center}
