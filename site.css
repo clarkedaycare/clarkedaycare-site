@@ -265,3 +265,33 @@ body .root.root details.faq.faq:first-child{border-top:var(--ls)!important}
 @media (min-width:761px){body .why .wq.wq.wq:nth-child(2),body .plist.plist.plist li:nth-child(2){border-top:var(--ls)}}
 body nav.fnav.fnav.fnav.fnav.fnav.fnav{border-top-color:#b3bdd0!important}
 body form.card .wlnote{grid-column:1/-1;margin:2px auto -4px;max-width:420px;text-align:center;font-size:16px;line-height:1.45;color:#43557d;text-wrap:balance}
+
+/* program pages: the titles that open stand out from the words inside them */
+body .pmx summary h3{font-size:23px;font-weight:700;letter-spacing:-.02em}
+body .pmx details[open]>summary{padding-bottom:12px}
+@media (max-width:760px){body .pmx summary h3{font-size:20px}}
+
+/* phones: less empty space under the last Apply button; the footer is just FAQ and Contact Us */
+@media (max-width:760px){
+ body section.close.close.close:has(.cb){margin-bottom:22px!important}
+ body section.close.close.close:has(.cbtns){padding-bottom:10px!important}
+ body nav.fnav.fnav.fnav.fnav.fnav.fnav{justify-content:center!important;gap:0 48px!important;padding:12px 0!important}
+ body nav.fnav.fnav.fnav.fnav.fnav.fnav a{font-size:16px!important;padding:8px 0!important}
+}
+
+/* program pages: a shorter photo under the words on tablets and computers; --py keeps the child in view */
+@media (min-width:761px){body .root .pimg.pimg{aspect-ratio:auto;height:300px;object-fit:cover;object-position:50% var(--py,50%)}}
+
+/* homepage, last section: the waving bear without a speech bubble; the waitlist line sits under the heading like the other pages */
+body section.close.close .cwl.cwl{margin:12px 0 20px;font-size:19px;line-height:1.4;font-weight:450;color:#102a5c;white-space:nowrap}
+@media (min-width:761px){
+ body section.close.close.close:has(.cwl){gap:48px;margin-bottom:30px!important}
+ body section.close:has(.cwl) .mbear.mbear{margin:0;width:158px;flex:none}body section.close:has(.cwl) .mbear img{left:0!important;width:100%}
+ body section.close:has(.cwl) .cr.cr{padding-left:0!important;margin-left:0!important}
+}
+@media (max-width:760px){
+ body section.close:has(.cwl) .mbear.mbear{margin-top:0}
+ body section.close.close .cwl.cwl{margin:10px auto 16px;max-width:260px;font-size:16px;white-space:normal;text-wrap:balance}
+}
+/* the waitlist line under "Their next chapter starts here" is green on every page */
+body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#4f7a2a!important;font-weight:540}
