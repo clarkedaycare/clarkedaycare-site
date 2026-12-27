@@ -149,3 +149,7 @@ body nav.fnav.fnav.fnav.fnav{border-top-color:#d5dbe6!important}
 
 /* Very small phones: the whole menu fits */
 @media (max-width:359px){body .hdr.hdr.hdr nav{gap:12px!important;font-size:14px!important}}
+
+/* Home: the top lines up with the logo and the boxes below on tablets and phones */
+@media (max-width:1279px){body section.hero.hero.hero:has(.frame){padding-left:32px!important;padding-right:32px!important}}
+@media (max-width:760px){body section.hero.hero.hero:has(.frame){padding-left:18px!important;padding-right:18px!important}}
