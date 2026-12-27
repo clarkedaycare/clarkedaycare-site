@@ -403,23 +403,25 @@ function rcptPage(f,sel){const logo=location.origin+'/img/clarke-logo.png',pid=f
   const sec=(key,title,sub,no,lines)=>{const tot=lines.reduce((s,l)=>s+l[2],0);return `<section class="rc" data-k="${key}" hidden>
    <header><div class="lft"><img src="${logo}" alt="Clarke Daycare Centre"><div class="org"><b>Clarke Daycare Centre</b><span>101 – 511 Clarke Road</span><span>Coquitlam, BC</span></div></div>
    <div class="rgt"><h1>Receipt</h1><div class="per">${esc(sub)}</div><dl><dt>Receipt no.</dt><dd>${esc(no)}</dd><dt>Issued</dt><dd>${esc(fMed(today))}</dd></dl></div></header>
-   <div class="det"><div><span>Paid by</span><b>${esc(parentsTxt(f))}</b></div><div><span>Child</span><b>${esc(f.child)}</b></div><div><span>Program</span><b>${esc(ROOMFULL(f.room))}</b></div></div>
+   <div class="det"><div><span>Paid by</span><b>${[f.parent,f.parent2].filter(Boolean).map(esc).join('<br>')}</b></div><div><span>Child</span><b>${esc(f.child)}</b></div><div><span>Program</span><b>${esc(ROOMFULL(f.room))}</b></div></div>
    <table><thead><tr><th>Period</th><th>Date paid</th><th class="r">Amount</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l[0])}</td><td>${esc(l[1])}</td><td class="r">${esc(money(l[2]))}</td></tr>`).join('')}</tbody></table>
    <div class="tot"><span class="stamp">✓ Paid in full</span><div><span>Total paid</span><b>${esc(money(tot))}</b></div></div>
    <p class="fr">Amounts shown are what you paid. The full monthly fee of ${esc(money(FEES[bandOf(f)].full))} was reduced by ${esc(money(FEES[bandOf(f)].red))} through the B.C. Child Care Fee Reduction Initiative, paid directly to Clarke.</p>
    <p class="thx">Thank you for being part of the Clarke family.</p></section>`};
   const secs=months.map(m=>{const p=S.pay[m][f.id];return sec('m'+m,fMon(m),fMon(m),'CL-'+m.replace('-','')+'-'+pid,[[fMon(m),fMed(p.at),p.amt]])}).concat(years.map(y=>{const L=months.filter(m=>m.startsWith(y));return sec('y'+y,y+' child care receipt','January – December '+y,'CL-'+y+'-'+pid,L.map(m=>[fMon(m),fMed(S.pay[m][f.id].at),S.pay[m][f.id].amt]))}));
-  const nav=`<nav class="sw"><div class="grp"><span>Monthly</span>${months.slice().reverse().map(m=>`<button data-go="m${m}">${esc(new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'}))}</button>`).join('')}</div><div class="grp"><span>Full year</span>${years.slice().reverse().map(y=>`<button data-go="y${y}">${y}</button>`).join('')}</div></nav>`;
+  const mS=m=>esc(new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'short'}).replace('.','')),yL=years.slice().reverse();
+  const nav=`<nav class="tb" aria-label="Choose a receipt"><div class="tbi">${yL.length>1?`<select id="yy" aria-label="Year">${yL.map(y=>`<option>${y}</option>`).join('')}</select>`:`<b class="yr">${yL[0]}</b>`}${yL.map(y=>`<div class="ty" data-y="${y}"><button data-go="y${y}">Full year</button>${months.filter(m=>m.startsWith(y)).reverse().map(m=>`<button data-go="m${m}" aria-label="${esc(fMon(m))}">${mS(m)}</button>`).join('')}</div>`).join('')}<button class="pbtn" onclick="print()">Print or save as PDF</button></div></nav>`;
   const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarke receipt</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}html,body{margin:0;background:#f4f5f8}body{font:400 16px/1.5 Outfit,Arial,sans-serif;color:#102a5c}
 .wrap{max-width:820px;margin:0 auto;padding:28px 20px 48px}
 .fr{font-size:13px;color:#43557d;margin:14px 0 0;line-height:1.5}
-.sw{background:#fff;border-radius:20px;padding:14px 18px;margin-bottom:18px;display:grid;gap:10px;box-shadow:0 4px 14px rgba(16,42,92,.06)}
-.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.grp span{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#43557d;min-width:84px}
-.sw button,.pbtn{font:inherit;font-weight:600;font-size:15px;color:#102a5c;background:#fff;border:0;box-shadow:inset 0 0 0 2px #102a5c;border-radius:999px;padding:7px 15px;cursor:pointer}
-.sw button[aria-pressed=true]{background:#102a5c;color:#fff}
-.pbtn{font-size:17px;padding:12px 26px;box-shadow:inset 0 0 0 2.5px #102a5c,0 5px 0 rgba(16,42,92,.15)}
-.bar{display:flex;justify-content:flex-end;margin:0 0 14px}
+.tb{background:#fff;border-bottom:2px solid #102a5c;position:sticky;top:0;z-index:2}
+.tbi:has(.ty:not([hidden]) button:nth-child(9)){max-width:1060px}.tbi{max-width:820px;margin:0 auto;padding:14px 20px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.yr{font-size:18px;font-weight:700}.tb select{font:inherit;font-weight:600;color:#102a5c;background:#fff;border:1.5px solid #102a5c;border-radius:10px;padding:5px 8px}
+.ty{display:flex;flex-wrap:wrap;gap:2px 22px}.ty[hidden]{display:none}
+.tb button{font:inherit;font-weight:500;color:#102a5c;background:none;border:0;border-bottom:3px solid transparent;padding:6px 0 3px;cursor:pointer}
+.tb button[aria-pressed=true]{border-bottom-color:#66993a}
+.tb .pbtn{margin-left:auto;color:#4f7a2a;font-weight:600}.tb button:hover{border-bottom-color:rgba(102,153,58,.45)}.tb button[aria-pressed=true]:hover{border-bottom-color:#66993a}
 .rc{background:#fff;border-radius:6px;padding:48px 54px 40px;box-shadow:0 10px 30px rgba(16,42,92,.12)}
 header{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-bottom:24px;border-bottom:2px solid #f0a764}
 .lft{display:flex;flex-direction:column;gap:10px}.lft img{height:64px;width:auto;display:block}
@@ -432,12 +434,12 @@ table{width:100%;border-collapse:collapse;margin-top:22px}th{text-align:left;fon
 .tot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:22px}.tot>div{text-align:right}.tot>div span{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#43557d}.tot b{font-size:30px;font-weight:700}
 .stamp{display:inline-block;color:#4f7a2a;font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;border:2.5px solid #66993a;border-radius:999px;padding:6px 16px}
 .thx{margin:34px 0 0;text-align:center;color:#43557d;font-size:14.5px}
-@media (max-width:640px){.rc{padding:28px 22px}header{flex-direction:column;align-items:flex-start}.rgt{text-align:left}dl{justify-content:start}.det{grid-template-columns:1fr}h1{font-size:32px}.lft img{height:52px}}
+@media (max-width:640px){.tbi{padding:12px 18px 10px}.ty{order:3;width:100%}.wrap{padding:18px 14px 40px}.rc{padding:28px 22px}header{flex-direction:column;align-items:flex-start}.rgt{text-align:left}dl{justify-content:start}.det{grid-template-columns:1fr}h1{font-size:32px}.lft img{height:52px}}
 @page{size:letter;margin:0}
-@media print{html,body{background:#fff}.sw,.bar{display:none}.wrap{max-width:none;padding:.6in .7in}.rc{box-shadow:none;padding:0;border-radius:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style></head><body><div class="wrap">${nav}<div class="bar"><button class="pbtn" onclick="print()">Print or save as PDF</button></div>${secs.join('')}</div>
-<script>function show(k){document.querySelectorAll('.rc').forEach(function(x){x.hidden=x.getAttribute('data-k')!==k});document.querySelectorAll('[data-go]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-go')===k)});var s=document.querySelector('.rc:not([hidden]) h1');document.title='Clarke receipt · '+document.querySelector('.rc:not([hidden]) .per').textContent}
-document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-go'))}});show(${JSON.stringify(sel)});<\/script></body></html>`;
+@media print{html,body{background:#fff}.tb{display:none}.wrap{max-width:none;padding:.6in .7in}.rc{box-shadow:none;padding:0;border-radius:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>${nav}<div class="wrap">${secs.join('')}</div>
+<script>function show(k){var y=k.slice(1,5),yy=document.getElementById('yy');if(yy)yy.value=y;document.querySelectorAll('.ty').forEach(function(x){x.hidden=x.getAttribute('data-y')!==y});document.querySelectorAll('.rc').forEach(function(x){x.hidden=x.getAttribute('data-k')!==k});document.querySelectorAll('[data-go]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-go')===k)});var s=document.querySelector('.rc:not([hidden]) h1');document.title='Clarke receipt · '+document.querySelector('.rc:not([hidden]) .per').textContent}
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-go'))}});if(document.getElementById('yy'))document.getElementById('yy').onchange=function(){show('y'+this.value)};show(${JSON.stringify(sel)});<\/script></body></html>`;
   openBlob(new Blob([html],{type:'text/html'}),'Clarke receipt.html')}
 function monthReceipt(f,m){rcptPage(f,'m'+m)}
 function yearReceipt(f,y){rcptPage(f,'y'+y)}
@@ -501,7 +503,7 @@ nlSec=(t1,t2)=>`<h3>${t1} <em>${t2}</em></h3>`,
 nlHill='<span class="nlh" aria-hidden="true"><svg class="hl" viewBox="0 0 1200 120" preserveAspectRatio="none"><path fill="#8cba5c" d="M0 62C140 14 300 6 470 48s330 64 500 14c110-32 180-40 230-34v92H0z"/><path fill="#66993a" d="M0 98c190-44 380-34 560-8s420 22 640-34v64H0z"/></svg><svg class="dz d1" viewBox="0 0 40 66"><path d="M20 28v36" stroke="#d6e06a" stroke-width="3.4" stroke-linecap="round"/><path d="M20 56C11 56 5 51 3 43c9-1 15 4 17 13zm0 0c9 0 15-5 17-13-9-1-15 4-17 13z" fill="#c9d94e"/><g fill="#fff"><circle cx="20.0" cy="10.6" r="6.6"/><circle cx="28.1" cy="15.3" r="6.6"/><circle cx="28.1" cy="24.7" r="6.6"/><circle cx="20.0" cy="29.4" r="6.6"/><circle cx="11.9" cy="24.7" r="6.6"/><circle cx="11.9" cy="15.3" r="6.6"/></g><circle cx="20" cy="20" r="6.4" fill="#fbbc0d"/></svg><svg class="dz d2" viewBox="0 0 40 66"><path d="M20 28v36" stroke="#d6e06a" stroke-width="3.4" stroke-linecap="round"/><path d="M20 56C11 56 5 51 3 43c9-1 15 4 17 13zm0 0c9 0 15-5 17-13-9-1-15 4-17 13z" fill="#c9d94e"/><g fill="#fff"><circle cx="20.0" cy="10.6" r="6.6"/><circle cx="28.1" cy="15.3" r="6.6"/><circle cx="28.1" cy="24.7" r="6.6"/><circle cx="20.0" cy="29.4" r="6.6"/><circle cx="11.9" cy="24.7" r="6.6"/><circle cx="11.9" cy="15.3" r="6.6"/></g><circle cx="20" cy="20" r="6.4" fill="#fbbc0d"/></svg></span>',
 nlSun='<svg class="nls" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="21" fill="#ffb804"/><g stroke="#ffc72e" stroke-width="6" stroke-linecap="round"><path d="M83.0 50.0L94.0 50.0"/><path d="M73.3 73.3L81.1 81.1"/><path d="M50.0 83.0L50.0 94.0"/><path d="M26.7 73.3L18.9 81.1"/><path d="M17.0 50.0L6.0 50.0"/><path d="M26.7 26.7L18.9 18.9"/><path d="M50.0 17.0L50.0 6.0"/><path d="M73.3 26.7L81.1 18.9"/></g></svg>',
 nlHTML=(n,f)=>{const up=n.noUp?[]:nlUp(n,f),rm=n.noRem?[]:nlRem(n,f),hello=n.hello!=null?n.hello:(n.body||''),R=n.rooms||{},showIt=!f||f.room!==3,showPk=!f||f.room===3,ph=n.photos||[];
-  const L=`${n.upto||ph.length?`<section class="nwa">${nlSec('What We\'ve Been','Up To')}${ph.length?`<div class="nwp n${ph.length===3?3:ph.length===1?1:2}">${ph.map((x,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${x}" alt="Newsletter photo ${i+1}"></button>`).join('')}</div>${n.capt?`<p class="nwc">${esc(n.capt)}</p>`:''}`:''}${n.upto?`<p>${esc(n.upto)}</p>`:''}</section>`:''}${(R.it&&showIt)||(R.pk&&showPk)?`<section class="nwr">${nlSec('Room','Highlights')}<div class="nwrs">${R.it&&showIt?`<div class="it"><b>Infant &amp; Toddler</b><p>${esc(R.it)}</p></div>`:''}${R.pk&&showPk?`<div class="pk"><b>Preschool</b><p>${esc(R.pk)}</p></div>`:''}</div></section>`:''}${rm.length?`<section class="nwd">${nlSec('Don\'t','Forget!')}<ul>${rm.map(t=>`<li><i>${EMO(t.text)}</i>${esc(t.text)}</li>`).join('')}</ul></section>`:''}${n.file?`<button class="att" id="nf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}`;
+  const L=`${n.upto||ph.length?`<section class="nwa">${nlSec('What We\'ve Been','Up To')}${ph.length?`<div class="nwp n${ph.length===3?3:ph.length===1?1:2}">${ph.map((x,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${x}" alt="Newsletter photo ${i+1}"></button>`).join('')}</div>${n.capt?`<p class="nwc">${esc(n.capt)}</p>`:''}`:''}${n.upto?`<p>${esc(n.upto)}</p>`:''}</section>`:''}${(R.it&&showIt)||(R.pk&&showPk)?`<section class="nwr">${nlSec('Room','Highlights')}<div class="nwrs">${R.it&&showIt?`<div class="it"><b>Infant &amp; Toddler</b><p>${esc(R.it)}</p></div>`:''}${R.pk&&showPk?`<div class="pk"><b>Preschool</b><p>${esc(R.pk)}</p></div>`:''}</div></section>`:''}${rm.length?`<section class="nwd">${nlSec('Don\'t','Forget!')}<ul>${rm.map(t=>`<li>${esc(t.text)}</li>`).join('')}</ul></section>`:''}${n.file?`<button class="att" id="nf"><b>${esc(n.file.name)}</b><span>Open</span></button>`:''}`;
   return `<article class="cnl nw"><header class="nwm">${nlHill}${nlSun}<div class="nwi"><img src="/img/bear-hill.webp" width="484" height="640" alt="Clarke bear waving"><div class="nwt"><span>${esc(mLab(nlMon(n)+'-01'))}</span><h2>The Clarke <em>Newsletter.</em></h2></div>${hello?`<div class="nwh"><b>${esc(n.greet||'Hello Clarke families!')}</b><p>${esc(hello)}</p></div>`:''}</div></header>
   <div class="nwb">${L?`<div class="nwl">${L}</div>`:''}${up.length?`<section class="nwu">${nlSec('Coming','Up')}${up.map(evRow).join('')}</section>`:''}</div>
   <p class="nwf">See you <em>soon!</em></p></article>`},
@@ -518,7 +520,7 @@ const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
 /* only the reminders added under Newsletters; events are in Coming up */
 function todoCard(f){const cu=myTodo(f);if(!cu.length)return '';
   const li=(ic,h,n)=>`<li><span class="ti" aria-hidden="true">${ic}</span><div><b>${h}</b>${n?`<span>${n}</span>`:''}</div></li>`;
-  return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${cu.map(t=>li(EMO(t.text),esc(t.text),t.until?'Until '+esc(fShort(t.until)):'Every day')).join('')}</ul></div>`}
+  return `<div class="pc todo"><h3>Don't <em>forget!</em></h3><ul>${cu.map(t=>li('',esc(t.text),t.until?'Until '+esc(fShort(t.until)):'Every day')).join('')}</ul></div>`}
 function pHome(f){const ev=upEv(f,4),nl=myNews(f)[0];
   return `<div class="home"><section class="hello"><h1 class="h1">Hi, <em>${esc(((me.who||f.parent)+'').split(' ')[0])}!</em></h1><p class="kid"><b>${esc(f.child)}</b><span>${esc(ROOMFULL(f.room))}</span></p><div class="bearrow"><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div></section>
   <div class="abtop"><button class="pc absb" id="ab"><span class="bigic">${CAL}</span><span><b>Report an absence</b><span>Click here to notify us</span></span></button>${absList(f)}</div>
@@ -816,7 +818,7 @@ function markPaid(id){const f=S.fam.find(x=>x.id===id);const d=payM+'-01';
   $('#py').onclick=()=>{const a=Math.round(parseFloat($('#pa').value.replace(/[$,]/g,''))*100),dt=$('#pd').value;if(!(a>0)){$('#pe').textContent='Please enter the amount received.';return}if(!dt){$('#pe').textContent='Please choose the date.';return}
     S.pay[payM]=S.pay[payM]||{};S.pay[payM][f.id]={at:dt,amt:a};save();closeDlg();render();toast(f.child+' marked as paid.')}}
 function aNews(){const L=[...S.news].sort((a,b)=>a.at<b.at?1:-1);
-  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="cngrid">${L.map(n=>`<div class="cncard ad">${nlMini(n)}<span class="cnact"><span class="cnpd">Posted ${esc(fMed(n.at))}</span><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></span></div>`).join('')||'<div class="empty">No newsletters yet.</div>'}</div>
+  return `${admT('Post','newsletters.','Families see new posts in their portal right away.')}<button class="btn fill addb" id="nn">+ Post a newsletter</button><div class="soft nlist adn">${L.map(n=>`<div class="nli"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>Posted ${esc(fMed(n.at))}</span></span><span class="nla"><button class="mini" data-vn="${n.id}">View</button><button class="mini r" data-dn="${n.id}">Delete</button></span></div>`).join('')||'<div class="empty">No newsletters yet.</div>'}</div>
   <div class="secgap"></div>${admT('Don\'t','forget list.','Shows on families\' home page and in newsletters. Add things like a warm hat or rain boots.')}<button class="btn fill addb" id="tdn">+ Add a reminder</button><div class="soft plain bul">${(S.todo||[]).map(t=>`<div class="li"><div class="m"><b>${esc(t.text)}</b><span>${esc(toLab(t.to))}${t.until?' · shows until '+esc(fShort(t.until)):''}${t.until&&t.until<today?' · ended':''}</span></div><button class="mini r" data-dtd="${esc(t.id)}">Delete</button></div>`).join('')||'<div class="empty">Nothing on the list yet.</div>'}</div>`}
 function todoDlg(){let to='all';openDlg(`<button class="x" aria-label="Close">×</button><h2>Add a reminder</h2><p>Shows on families\' home page under Don\'t forget!</p><div class="fld"><label for="tdt">Reminder</label><input class="inp" id="tdt" maxlength="80" placeholder="e.g. Bring rain boots"></div><div class="fld"><label>Who sees it</label>${whoPick('all')}</div><div class="fld"><label for="tdu">Hide after <span class="opt">(optional)</span></label><input class="inp" id="tdu" type="date" min="${today}"></div><p class="err" id="tder" role="alert"></p><button class="btn fill blk" id="tds">Add reminder</button>`);
   wireWho(v=>to=v);$('#tds').onclick=()=>{const t=$('#tdt').value.trim();if(!t)return $('#tder').textContent='Please write the reminder.';S.todo=S.todo||[];S.todo.push({id:'t'+Date.now(),text:t,to,until:$('#tdu').value||''});save();closeDlg();render();toast('Reminder added.')}}
@@ -2207,8 +2209,8 @@ button.pc:hover,.btn:hover{transform:none}
  .k.par .home .todo{margin-bottom:0}.k.par .home .hb,.k.par .home .hb.one .hbr{display:flex;flex-direction:column;gap:6px}
  .k.par .home .payq{border-top:1px solid var(--ln2)!important;padding:16px 0 0}
  .k.par .home .cstrip{display:none}
- /* absence keeps its outline because it is a button */
- .k.par .absb.absb{border:2px solid var(--n)!important;border-radius:18px!important;padding:10px 14px!important;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;width:100%}
+ /* absence: a plain row between two lines, like on computers */
+ .k.par .absb.absb{border:0!important;border-radius:0!important;background:none!important;padding:0!important;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;width:100%}
  .k.par .absb .bigic{width:44px;height:44px;justify-self:center}.k.par .absb .bigic svg{width:24px;height:24px}
  .k.par .home .payq{grid-template-columns:54px minmax(0,1fr);column-gap:12px}.k.par .home .payq .pqi{width:44px;height:44px;justify-self:center}
  .k.par .home .todo li{gap:12px}.k.par .home .todo .ti{width:54px}
@@ -2239,6 +2241,48 @@ button.pc:hover,.btn:hover{transform:none}
 
 /* 97: short thank-you messages use the width of a phone */
 @media (max-width:760px){.toast{width:max-content!important;max-width:calc(100vw - 36px)!important;text-wrap:balance}}
+
+/* 98: sections easier to spot: bold titles, a navy line where each section starts, darker lines between rows */
+.k.par{--ln2:#b3bdd0;--ls:2px solid var(--n)}
+.k.par .home .tit h2,.k.par .tit.sm h2,.k.par .home .todo h3{font-weight:800}
+.k.par .pg.nar .soft:not(.pnow)>:first-child,.k.par .home .hcome .soft>:first-child,.k.par .home .hcome .soft .ev:first-child,.k.par .home .todo li:first-child{border-top:var(--ls)!important}
+.nw.cnl{--ln2:#b3bdd0}.nw.cnl .nwb h3{font-weight:800}
+@media (max-width:1000px){.k.par .home .abtop{border-top:1px solid var(--ln2);border-bottom:1px solid var(--ln2);padding:14px 0;margin:12px 0 0}}
+
+/* 99: director's pages match the family pages: bold titles, a navy line where each list starts, no outlines around lists */
+:root{--ln2:#b3bdd0;--ls:2px solid #102a5c}
+.k:not(.par) .tit.sm h2,.k:not(.par) .rhead h3{font-weight:800}
+.k:not(.par) .rhead h3::after{display:none}
+.k:not(.par) .rcard{border:0;border-radius:0;overflow:visible;margin-top:36px}
+.k:not(.par) .rcard .rband.rband{background:none;border-bottom:var(--ls);padding:0 0 10px!important}
+.k:not(.par) .rcard>.soft{padding:0!important}
+.k:not(.par) .pg>.soft,.k:not(.par) .soft.nlist,.k:not(.par) .soft.tours,.k:not(.par) .soft.mcal,.k:not(.par) .soft.famL{border:0!important;border-top:var(--ls)!important;border-radius:0!important;background:none!important;padding-left:0!important;padding-right:0!important}
+.k:not(.par) .spc.spc{border:0!important;border-radius:0!important;background:none!important;overflow:visible}
+.k:not(.par) .spc .sph.sph{background:none!important;border-bottom:var(--ls)!important;padding:0 0 10px!important}.k:not(.par) .spc.spc>*:not(.sph){margin-left:0;margin-right:0}
+.nlist.adn .nli{cursor:default}.k:not(.par) .soft.nlist.adn{padding-top:0!important;padding-bottom:0!important}.nlist.adn .nla{flex:none;display:flex;gap:18px}
+.nlist.adn .nla .mini{padding:0;color:var(--gd)}.nlist.adn .nla .mini.r{color:var(--red)}
+
+/* 100: Don't Forget is a plain bullet list, on Home and in the newsletter */
+.k.par .home .todo .ti.ti{width:8px;height:8px;margin-top:10px;border-radius:50%;background:var(--g);flex:none;font-size:0}
+.k.par .home .todo li{gap:14px}
+.nw.cnl .nwd li{display:block;position:relative;padding-left:22px}.nw.cnl .nwd li::before{content:'';position:absolute;left:1px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--g)}.nw.cnl .nwd li:first-child::before{top:11px}
+.soft.plain.bul .li::before{width:8px;height:8px;background:var(--g)}
+/* 101: director's pages: names line up with their headings */
+.k:not(.par) .rcard .fam,.k:not(.par) .rcard .li{padding-left:0!important;padding-right:0!important}
+.k:not(.par) .li .mini:not(.r),.k:not(.par) .ev .mini:not(.r),.k:not(.par) .evl .mini:not(.r){color:var(--gd)}
+.k:not(.par) .tbl .trm{background:none!important;border-top:0!important;border-bottom:var(--ls)!important;padding:22px 0 9px!important;font-weight:700;font-size:18px}
+.k:not(.par) .famL .erow{padding-left:0;padding-right:0}
+@media (min-width:901px){.k:not(.par) .spg,.k:not(.par) .tcg{column-gap:48px!important}}
+@media (min-width:761px){.k:not(.par) .tbl.t6 .th,.k:not(.par) .tbl.t6 .tr{padding-left:0!important}}
+.k:not(.par) .rcard.rcard>.soft>*{padding-left:0!important;padding-right:0!important}.k:not(.par) .rcard.rcard>.soft>:first-child{border-top:0!important}
+.k:not(.par) .pg>.soft.tbl.tbl{border-top:0!important}
+.k:not(.par) .rhead .btn,.k:not(.par) .rhead .tlk,.k:not(.par) .rhead .mini{color:var(--gd)}
+.k:not(.par) .spg{margin-top:16px}
+@media (max-width:760px){.k:not(.par) .tbl.t6 .th.th,.k:not(.par) .tbl.t6 .tr.tr{padding-left:0!important}}
+@media (max-width:1000px){.hdr.hasm.hasm:not(.mopen){border-bottom-color:transparent!important}}
+/* 102: sign-in: a smaller speech bubble */
+.sin .mbear .hi{font-size:14px;padding:6px 12px;border-width:1.5px;border-radius:14px;bottom:calc(100% + 10px)}
+.sin .mbear .hi:after{width:10px;height:10px;left:calc(50% - 5px);bottom:-6.5px;border-right-width:1.5px;border-bottom-width:1.5px}
 </style>
 </body>
 </html>

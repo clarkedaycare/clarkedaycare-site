@@ -62,7 +62,7 @@ body .msgcard .mlinks a:hover{text-decoration:underline}
    The clean look, same as "Your Payments" in the parent portal:
    white boxes, one navy outline, thin lines between rows, no shadows, nothing tilted
    --------------------------------------------------------------- */
-:root{--bx:2px solid #102a5c;--tl:1px solid #d5dbe6}
+:root{--bx:2px solid #102a5c;--tl:1px solid #b3bdd0;--ls:2px solid #102a5c}
 
 /* Home */
 body section.hero:has(.opens) .h1.h1{margin-top:0!important}
@@ -257,3 +257,10 @@ body .pmx .plus.plus,body .root .faq.faq .plus.plus{width:18px!important;justify
 
 /* Messages (page not found, thank you) are not something to fill in, so no outline */
 body .root .card.card.card.msgcard,body .root #thanks>.card.card.card{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+
+/* Sections easier to spot: bold titles and a navy line where each list starts */
+body h2,body .tit.tit h2,body .why.why h2{font-weight:800!important}
+body .why .wq.wq.wq:first-child,body .pmx.pmx details:first-child,body .plist.plist.plist li:first-child{border-top:var(--ls)}
+body .root.root details.faq.faq:first-child{border-top:var(--ls)!important}
+@media (min-width:761px){body .why .wq.wq.wq:nth-child(2),body .plist.plist.plist li:nth-child(2){border-top:var(--ls)}}
+body nav.fnav.fnav.fnav.fnav.fnav.fnav{border-top-color:#b3bdd0!important}
