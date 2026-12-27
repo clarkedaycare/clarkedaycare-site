@@ -57,3 +57,95 @@ body .msgcard .mlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:10p
 body .msgcard .mlinks a{color:#4f7a2a!important;text-decoration:none}
 body .msgcard .mlinks a:hover{text-decoration:underline}
 @media (max-width:760px){body .msgcard{padding:34px 20px 32px!important}body .msgcard h1{font-size:34px}body .msgcard p{font-size:18px}}
+
+/* ---------------------------------------------------------------
+   The clean look, same as "Your Payments" in the parent portal:
+   white boxes, one navy outline, thin lines between rows, no shadows, nothing tilted
+   --------------------------------------------------------------- */
+:root{--bx:2px solid #102a5c;--tl:1px solid #d5dbe6}
+
+/* Home */
+body .hero .tag.tag{background:none;padding:0;border-radius:0;transform:none;letter-spacing:.01em;text-transform:none;font-size:20px;font-weight:700;line-height:1.3;color:#4f7a2a}
+body .hero .frame .chip.chip{display:none}
+body .hero .frame img.ph.ph{border-radius:22px}
+body .progs.progs{gap:22px}
+body .progs .pc.pc.pc{display:flex;flex-direction:column;border:var(--bx);border-radius:22px;padding:36px 28px 26px;transform:none!important;box-shadow:none!important}
+body .progs .pc.pc h3{font-size:26px;font-weight:800;letter-spacing:-.02em}
+body .progs .pc.pc .age{margin-bottom:10px;font-size:17px}
+body .progs .pc.pc p{font-size:17px;line-height:1.45;color:#43557d}
+body .progs .pc .pmore.pmore{margin-top:auto;padding:16px 0 0;border:0}
+body .progs .pc .pmore.pmore span{display:none}
+body .progs .pc:hover .pmore{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+body .why .wg.wg{gap:0 48px;padding:4px 28px;border:var(--bx);border-radius:22px;background:#fff}
+body .why .wq.wq.wq{padding:20px 0!important;border:0;border-top:var(--tl);border-radius:0;box-shadow:none;background:none}
+body .why .wq.wq h3{font-weight:700;font-size:20px}
+body .why .wq.wq p{font-size:17px!important;line-height:1.45!important;color:#43557d}
+body .why .wq.wq.wq:first-child{border-top:0}
+@media (min-width:761px){body .why .wq.wq.wq:nth-child(2){border-top:0}}
+body .mbear .hi.hi{top:auto;bottom:calc(100% + 11px);transform:translateX(-50%);box-shadow:none}
+body .close .mbear.mbear{margin-top:86px}
+
+/* Program pages */
+body .plist.plist{gap:0 48px;padding:4px 28px;border:var(--bx);border-radius:22px}
+body .plist.plist li{padding:20px 0;border-top:var(--tl)}
+body .plist.plist li:first-child{border-top:0}
+body .pelf.pelf{gap:0 48px;padding:4px 28px;border:var(--bx);border-radius:22px;background:#fff}
+body .pelf.pelf div.c{padding:20px 0;border-top:var(--tl);border-radius:0;background:none}
+body .pelf.pelf div.c:first-child{border-top:0}
+body .pelf.pelf div.c strong{color:#102a5c}
+body .pelf.pelf div.c .pd{color:#43557d}
+body .pelf.pelf .n{display:block;margin:0 0 4px;color:#4f7a2a;font-weight:700;font-size:15px;letter-spacing:0;text-transform:none}
+body .pday.pday li::before{left:2px;top:7px;width:12px;height:12px;box-shadow:none}
+body .pday.pday li::after{background:#d5dbe6;top:26px}
+body .ptr.ptr{gap:0;border:var(--bx);border-radius:22px;background:#fff}
+body .ptr.ptr div.c{border:0;border-radius:0;padding:24px 28px;background:none}
+@media (min-width:761px){
+ body .plist.plist li:nth-child(2),body .pelf.pelf div.c:nth-child(2){border-top:0}
+ body .ptr.ptr{grid-template-columns:repeat(3,minmax(0,1fr))}body .ptr.ptr div.c+div.c{border-left:var(--tl)}
+}
+
+/* Our Approach and Our Space */
+body .root .photo.photo,body .root .pimg.pimg{box-shadow:none!important;border-radius:22px!important}
+body section.days .acards.acards{gap:0;border:var(--bx);border-radius:22px;background:#fff;overflow:hidden}
+body section.days .acard.acard.acard{padding:22px 20px;border-radius:0;background:none!important}
+body section.days .acard.acard h3{color:#102a5c!important;font-weight:700!important}
+body section.days .acard.acard svg[stroke="#102a5c"],body section.days .acard.acard svg [stroke="#102a5c"]{stroke:#102a5c!important}body section.days .acard.acard svg[fill="#102a5c"],body section.days .acard.acard svg [fill="#102a5c"]{fill:#102a5c!important}body section.days .acard.acard svg [fill="#fff"]{fill:#fff!important}body section.days .acard.acard svg [fill="#fffaf3"]{fill:#fffaf3!important}
+body section.days .acard.acard svg [stroke="#8cba5c"]{stroke:#66993a}body section.days .acard.acard svg [fill="#8cba5c"]{fill:#66993a}
+body section.days .acard.acard svg [stroke="#a0642a"]{stroke:#a0642a}body section.days .acard.acard svg [fill="#e06c0a"]{fill:#e06c0a}body section.days .acard.acard svg [stroke="#e06c0a"]{stroke:#e06c0a}
+@media (min-width:761px){body section.days .acard.acard.acard:not(:nth-child(4n+1)){border-left:var(--tl)!important}body section.days .acard.acard.acard:nth-child(n+5){border-top:var(--tl)!important}}
+
+/* FAQ: one list */
+body .root div:has(>details.faq){gap:0!important;padding:4px 28px;border:var(--bx);border-radius:22px;background:#fff}
+body .root details.faq.faq{border:0!important;border-top:var(--tl)!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+body .root details.faq.faq:first-child{border-top:0!important}
+body .root .faq.faq summary{padding:19px 0!important;font-size:20px!important}
+body .root .faq.faq .plus{width:28px!important;height:28px!important;background:none!important;color:#4f7a2a!important;font-size:30px!important;font-weight:500}
+body .root .faq.faq p{padding:0 44px 22px 0!important;color:#43557d}
+
+/* Forms, thank you and page not found */
+body .root form.card.card,body .root .card.card.msgcard{border:var(--bx)!important;border-radius:22px!important;box-shadow:none!important}
+body .fld.fld input,body .fld.fld select,body .fld.fld textarea{border:1.5px solid #102a5c;border-radius:14px;min-height:52px}
+body .fld.fld select{-webkit-appearance:none;appearance:none;padding-right:36px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102a5c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/15px}
+body .fld .dob3.dob3 select{padding-right:26px!important;background-position:right 9px center;background-size:13px}
+body #addSib#addSib{min-height:44px;padding:4px 0!important;border:0!important;color:#4f7a2a!important}
+body #sibWrap#sibWrap>div{padding:18px 0 0!important;border:0!important;border-top:var(--tl)!important;border-radius:0!important;background:none!important}
+
+/* Footer line */
+body nav.fnav.fnav.fnav.fnav{border-top-color:#d5dbe6!important}
+
+@media (max-width:760px){
+ body .hero .tag.tag{font-size:17px}
+ body .progs.progs{gap:16px}
+ body .progs .pc.pc.pc{padding:32px 22px 24px}body .progs .pc.pc h3{font-size:24px}
+ body .why .wg.wg,body .plist.plist,body .pelf.pelf{padding:2px 18px}
+ body .why .wq.wq.wq,body .plist.plist li,body .pelf.pelf div.c{padding:17px 0!important}
+ body .why .wq.wq h3{font-size:18px}body .why .wq.wq p{font-size:16px!important}
+ body .ptr.ptr{padding:2px 18px}body .ptr.ptr div.c{padding:18px 0}body .ptr.ptr div.c+div.c{border-top:var(--tl)}
+ body section.days .acard.acard.acard{padding:16px 14px}
+ body section.days .acard.acard.acard:nth-child(even){border-left:var(--tl)!important}body section.days .acard.acard.acard:nth-child(n+3){border-top:var(--tl)!important}
+ body .root div:has(>details.faq){padding:2px 18px}
+ body .root .faq.faq summary{padding:17px 0!important;font-size:18px!important}body .root .faq.faq p{padding:0 20px 18px 0!important}
+}
+
+/* Very small phones: the whole menu fits */
+@media (max-width:359px){body .hdr.hdr.hdr nav{gap:12px!important;font-size:14px!important}}
