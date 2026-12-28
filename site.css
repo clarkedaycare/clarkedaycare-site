@@ -289,9 +289,8 @@ body section.close.close .cwl.cwl{margin:12px 0 20px;font-size:19px;line-height:
  body section.close:has(.cwl) .mbear.mbear{margin-top:0}
  body section.close.close .cwl.cwl{margin:10px auto 16px;max-width:260px;font-size:16px;white-space:normal;text-wrap:balance}
 }
-/* "starts here." is green like the other titles; the waitlist line under it is soft navy, on every page */
-body section.close.close h2 .grn{color:#66993a}
-body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#43557d!important;font-weight:450}
+/* the waitlist line under "Their next chapter starts here" is green on every page */
+body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#4f7a2a!important;font-weight:540}
 
 /* footer: FAQ and Contact Us sit the same distance from the middle */
 body nav.fnav.fnav.fnav.fnav.fnav.fnav.fnav{justify-content:center!important;gap:0!important}
@@ -301,28 +300,3 @@ body section.close.close .csub.csub{margin:12px 0 20px!important;font-size:19px!
 @media (max-width:760px){body section.close.close .csub.csub{margin:10px auto 16px!important;max-width:260px;font-size:16px!important;white-space:normal!important}}
 /* Our commitments: five now, so the second row sits in the middle on computers */
 @media (min-width:1001px){body .commit>div{grid-template-columns:repeat(6,1fr)!important}body .commit>div>.card{grid-column:span 2}body .commit>div>.card:nth-child(4){grid-column:2/span 2}}
-
-
-/* Top of every page: the navy opening line, above the logo and menu */
-body .obar{background:#102a5c;color:#fff;text-align:center;font-family:Outfit,sans-serif;font-size:17px;font-weight:600;line-height:24px;padding:8px 18px}
-@media (max-width:760px){body .obar{font-size:15px;line-height:20px;padding:7px 18px}}
-
-/* Home: Apply Now and Our Programs side by side */
-body section.hero.hero:has(.hbtns) .h1.h1{margin-top:0!important;line-height:1.02;letter-spacing:-.045em}
-body .hbtns.hbtns{gap:14px}
-body .hbtns.hbtns .btn.btn{justify-content:center;box-sizing:border-box;min-width:170px;padding:12px 24px;font-size:18px;line-height:24px;font-weight:700;transform:none}
-body .hbtns.hbtns .btn.btn:hover{background:#f2f5fa}
-@media (min-width:761px) and (max-width:960px){body .hbtns.hbtns{gap:12px}body .hbtns.hbtns .btn.btn{min-width:0;padding:11px 20px;font-size:17px}}
-@media (max-width:760px){
- body section.hero.hero.hero.hero:has(.hbtns){padding-top:30px!important}
- body section.hero.hero:has(.hbtns) .in.in{gap:26px!important}
- body section.hero.hero:has(.hbtns) .lead.lead{margin-top:16px}
- body .hbtns.hbtns{gap:12px;margin-top:22px;flex-wrap:nowrap}
- body .hbtns.hbtns .btn.btn{flex:0 1 157px;min-width:0;padding:11px 0;font-size:16px;line-height:22px;white-space:nowrap}
-}
-
-/* Home on smaller computer windows: "for every stage." stays on one line */
-@media (min-width:1001px) and (max-width:1149px){body section.hero.hero:has(.hbtns) .h1.h1{font-size:60px}body section.hero.hero:has(.hbtns) .h1.h1 em{white-space:nowrap}}
-
-/* the waitlist line fits on one line on phones too */
-@media (max-width:760px){body section.close.close .cwl.cwl.cwl,body section.close.close .csub.csub.csub{max-width:none;white-space:nowrap!important}}
