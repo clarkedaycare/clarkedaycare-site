@@ -303,10 +303,13 @@ body header.hdr.hdr{max-width:none;padding-left:max(32px,calc(50% - 590px));padd
 /* Home: Apply now sits closer to the words */
 body section.hero:has(.frame) .ctas.ctas{margin-top:24px}
 /* bottom of every page: the name on the left, Contact Us on the right */
-body .ftr{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1180px,calc(100% - 64px));margin:24px auto 0;padding:14px 0 24px;border-top:1px solid #b3bdd0;font-family:Outfit,sans-serif;font-size:16px;line-height:1.4;font-weight:450;color:#43557d}
+body .ftr{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1180px,calc(100% - 64px));margin:24px auto 0;padding:14px 0 24px;border-top:1px solid #b3bdd0;font-family:Outfit,sans-serif;font-size:16px;line-height:1.4;font-weight:450;color:#43557d;white-space:nowrap}
+body .ftr span{display:flex;align-items:center;gap:9px}
+body .ftr img{display:block;flex:none;width:26px;height:auto;margin-top:-4px}
 body .ftr a{padding:8px 0;font-weight:540;color:#102a5c;text-decoration:none}
 @media (max-width:760px){
  body header.hdr.hdr{padding-left:18px;padding-right:18px}
  body section.hero:has(.frame) .ctas.ctas{margin-top:20px}
  body .ftr{width:calc(100% - 36px);margin-top:12px;padding:10px 0 20px}
 }
+@media (max-width:359px){body .ftr{gap:10px;font-size:15px}}
