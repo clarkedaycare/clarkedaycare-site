@@ -254,11 +254,22 @@ body .frame img.ph.ph{border:0!important;box-shadow:none!important}
 </head>
 <body>
 <div class="k">
-<header class="hdr">
-<a href="index.html" aria-label="Clarke Daycare Centre home"><img src="img/clarke-logo.png" alt="Clarke Daycare Centre" style="height:60px;display:block"></a>
-<nav><a class="on" href="#programs">Programs</a><a href="approach.html">Our Approach</a><a href="space.html">Our Space</a><a href="faq.html">FAQ</a></nav>
-<a class="btn" href="apply.html">Apply now</a>
-</header>
+<div class="obar">Opening Spring/Summer 2027</div>
+<header class="top"><div class="topin">
+<a class="tlogo" href="index.html" aria-label="Clarke Daycare Centre home"><img src="img/clarke-logo.png" alt="Clarke Daycare Centre" width="180" height="60"></a>
+<nav class="tnav" aria-label="Main">
+<details class="tprog"><summary>Programs <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"></path></svg></summary><div class="tmenu">
+<a href="infant.html">Infant <span>0–18 months</span></a>
+<a href="toddler.html">Toddler <span>18–36 months</span></a>
+<a href="3-5-years.html">3–5 Years</a>
+</div></details>
+<a href="approach.html">Our Approach</a>
+<a href="space.html">Our Space</a>
+<a href="faq.html">FAQ</a>
+</nav>
+<a class="tapply" href="apply.html">Apply Now</a>
+</div></header>
+<script>(function(){var d=document.querySelector(".tprog");if(!d)return;document.addEventListener("click",function(e){if(d.open&&(!d.contains(e.target)||e.target.closest(".tmenu a")))d.open=false});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){d.open=false;d.querySelector("summary").focus()}})})();</script>
 
 <section class="hero">
 <span class="s1"></span><span class="s2"></span><span class="s3"></span>
@@ -267,8 +278,7 @@ body .frame img.ph.ph{border:0!important;box-shadow:none!important}
 <h1 class="h1">The right care for <em>every stage.</em></h1>
 <p class="lead">Nurturing, age-appropriate care for infants, toddlers and children <span style="white-space:nowrap">3–5 years</span>, right in the heart of Burquitlam.</p>
 
-<div class="ctas"><a class="btn" href="apply.html">Apply now</a></div>
-      <p class="opens">Opening Spring/Summer 2027</p>
+<div class="ctas hbtns"><a class="btn bapply" href="apply.html">Apply Now</a><a class="btn bprog" href="#programs">Our Programs</a></div>
 </div>
 <div class="frame">
 <img class="ph" src="img/clarke-storefront.jpg" alt="Clarke Daycare Centre on Clarke Road with coming-soon window signage">
@@ -308,7 +318,7 @@ body .frame img.ph.ph{border:0!important;box-shadow:none!important}
 <div class="cr">
 <h2>Their next chapter<br>starts here.</h2>
 <p class="cwl">Waitlist open for <span style="white-space: nowrap">Spring/Summer 2027</span> <span style="white-space: nowrap">and onward</span></p>
-<div class="cb"><a href="apply.html">Apply now</a></div>
+<div class="cb"><a href="apply.html">Apply Now</a></div>
 </div>
 </section>
 
