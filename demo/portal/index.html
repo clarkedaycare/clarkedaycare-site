@@ -567,17 +567,18 @@ function cenNow(){const n=new Date(),late=n.getHours()*60+n.getMinutes()>=1050,o
 /* a break is listed once, not again for each holiday inside it */
 const inBrk=(e,E)=>e.auto&&E.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)),nxtEv=K=>{const E=allEv().filter(e=>notPast(e)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);return E.filter(e=>!inBrk(e,E))};
 /* one pinned note, for something families need to do. the first visit gets a sample, due on a Friday */
-function pinInit(){if(S.pinV)return;let d=addD(today,10);while(new Date(d+'T12:00').getDay()!==5||!opnDay(d))d=addD(d,1);S.pin={text:'Please bring a family photo by '+fLong(d),more:"It's for our family wall.",to:'all',until:d};S.pinV=1;save()}
-const PIN='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.300 3.800h7.400M9.500 3.800v5.700L6.300 13.700h11.400L14.500 9.500V3.800M12 13.700v6.500"/></svg>';
+function pinInit(){if(S.pinV===2)return;const smp=!S.pinV||(S.pin&&/^Please bring a family photo by /.test(S.pin.text)&&S.pin.more==="It's for our family wall.");
+  if(smp){let d=addD(today,10);while(new Date(d+'T12:00').getDay()!==5||!opnDay(d))d=addD(d,1);S.pin={text:'Please bring a family photo by '+fShort(d),more:'',to:'all',until:d}}S.pinV=2;save()}
+const PIN='<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 4h7M9.500 4v5.500L6.500 13.500h11L14.500 9.500V4M12 13.500V20.500"/></svg>';
 const pinOn=()=>S.pin&&S.pin.text&&(!S.pin.until||S.pin.until>=today)?S.pin:null;
 /* the pinned part of Home: only the director's own note. with none, it isn't there */
 function pinSec(K){const n=pinOn();if(!n||!forFam(n,K))return'';const x=[n.more,forWho(n,K)].filter(Boolean).join(' · ');
-  return `<section class="hup hpn">${secT('Pinned','for you.')}<div class="soft"><div class="ev"><div class="dt n ptl">${PIN}</div><div class="t"><b>${esc(n.text)}</b>${x?`<span>${esc(x)}</span>`:''}</div></div></div></section>`}
+  return `<section class="ppin" aria-label="Pinned note">${PIN}<div><p>${esc(n.text)}</p>${x?`<span>${esc(x)}</span>`:''}</div></section>`}
 function pHome(K){const ev=nxtEv(K).slice(0,3),L=myNews(K),nl=L[0],who=((me.who||K[0].parent)+'').split(' ')[0],R=K.map(f=>homeFee(f,K)).join(''),c=cenNow();
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:${who.length}">Hi, <em>${esc(who)}!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
   <div class="hop${c.o?'':' shut'}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>${R?`<div class="ptop">${R}</div>`:''}
-  <div class="hkd">${K.map(k=>`<div class="kcd"><p><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}">${nic('away',22)}<span>Report an absence</span>${GO}</button></div>`).join('')}</div>${absList(K)}
-  <div class="hcl"><div class="hc1">${pinSec(K)}<section class="hnw">${secT('Latest','newsletter.')}${L.length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>':''}${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
+  <div class="hkd">${K.map(k=>`<div class="kcd"><p><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}">${nic('away',22)}<span>Report an absence</span>${GO}</button></div>`).join('')}</div>${absList(K)}${pinSec(K)}
+  <div class="hcl"><div class="hc1"><section class="hnw">${secT('Latest','newsletter.')}${L.length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>':''}${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
   <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
 function pNews(K){const L=myNews(K),Y=[...new Set(L.map(n=>nlMon(n).slice(0,4)))],row=n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`;
   return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${Y.map(y=>`${Y.length>1?`<h3 class="nly">${y}</h3>`:''}<div class="soft nlist">${L.filter(n=>nlMon(n).startsWith(y)).map(row).join('')}</div>`).join('')}</div>`}
@@ -2741,9 +2742,9 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 /* open or closed: no dot, the colour of the box says it */
 .k .hop{gap:0 18px}.k .hop span{margin-left:0}
 @media (max-width:1199px){.k .hop,.k .hop>b,.k .hop span{display:block}}
-/* the child's name, and the pinned part above the newsletter */
-.k .kcd b{font-weight:700}.k .hpn+.hnw{margin-top:0}.hc1>.hpn{margin-bottom:34px}.dt.ptl{display:grid;place-items:center;align-self:center;height:54px;padding:0}
-@media (max-width:1000px){.k .hup.hpn{order:0;margin-bottom:0}}
+/* the child's name, and the pinned note under Report an absence */
+.k .kcd b{font-weight:700}.ppin{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:15px 24px 16px;border-radius:18px;background:#fdf5e2;color:var(--n);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.ppin svg{flex:none;margin:1px 0 0 -5px;color:#b07a1c}.ppin p{margin:0;max-width:none;text-wrap:balance;font-size:18px;font-weight:450;line-height:1.4;color:var(--n);overflow-wrap:anywhere}.ppin span{display:block;margin-top:2px;font-size:16px;font-weight:400;line-height:1.4;color:var(--soft);overflow-wrap:anywhere}
+@media (max-width:600px){.ppin{padding:14px 18px 15px;border-radius:16px;gap:10px}.ppin p{font-size:17px}}
 </style>
 </body>
 </html>
