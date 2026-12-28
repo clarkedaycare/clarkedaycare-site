@@ -203,10 +203,6 @@ body form.card .priv.priv,body form.card .licnote.licnote{font-weight:450!import
  body .progs .pc.pc .pmore.pmore{grid-column:1/-1;grid-row:7;padding:12px 0 0;margin:0}
 }
 
-/* Apply: licensing line above the form */
-body .hero .lictop.lictop{margin:14px auto 0;max-width:520px;font-size:17px;font-weight:540;line-height:1.45;color:#4f7a2a;text-align:center;text-wrap:balance}
-@media (max-width:760px){body .hero .lictop.lictop{margin-top:12px;font-size:16px}}
-
 /* Room under the last Apply button */
 @media (min-width:761px){body section.close.close.close:has(.cbtns){padding-bottom:26px!important}}
 @media (max-width:760px){body section.close.close.close:has(.cbtns){padding-bottom:36px!important}}
@@ -218,8 +214,8 @@ body nav.fnav.fnav.fnav.fnav.fnav.fnav a{padding:10px 0!important;border-bottom:
 @media (max-width:760px){body nav.fnav.fnav.fnav.fnav.fnav.fnav{margin:12px 18px 0!important;padding:14px 0 30px!important}}
 
 /* Apply on small phones: keep the title and intro inside the screen */
-@media (max-width:389px){body section.hero:has(.lictop) p.lead .ln{font-size:calc((100vw - 36px)/16.95)}}
-@media (max-width:359px){body section.hero.hero:has(.lictop) h1.h1.h1{font-size:calc((100vw - 36px)/7.35)!important}}
+@media (max-width:389px){body section.hero:has(.lead .ln) p.lead .ln{font-size:calc((100vw - 36px)/16.95)}}
+@media (max-width:359px){body section.hero.hero:has(.lead .ln) h1.h1.h1{font-size:calc((100vw - 36px)/7.35)!important}}
 @media (max-width:760px){body section.close.close.close:has(.cb){margin-bottom:48px!important}}
 
 /* Apply: sibling laid out like the first child, and date boxes always wide enough */
@@ -302,3 +298,5 @@ body nav.fnav.fnav.fnav.fnav.fnav.fnav.fnav a{width:132px;text-align:center}
 /* the waitlist line is the same size on every page as on the homepage */
 body section.close.close .csub.csub{margin:12px 0 20px!important;font-size:19px!important;line-height:1.4!important;white-space:nowrap!important}
 @media (max-width:760px){body section.close.close .csub.csub{margin:10px auto 16px!important;max-width:260px;font-size:16px!important;white-space:normal!important}}
+/* Our commitments: five now, so the second row sits in the middle on computers */
+@media (min-width:1001px){body .commit>div{grid-template-columns:repeat(6,1fr)!important}body .commit>div>.card{grid-column:span 2}body .commit>div>.card:nth-child(4){grid-column:2/span 2}}

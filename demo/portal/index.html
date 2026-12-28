@@ -486,7 +486,7 @@ function renderParent(r){const K=kidsOf(),f=K.find(k=>k.id===payKid)||K[0];if(!f
   $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.kid)payKid=b.dataset.kid;tab=b.dataset.go;view=null;render();window.scrollTo(0,0)});
   if($('#bk'))$('#bk').onclick=()=>{view=null;tab='news';render()};
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news);const b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
-  $$('[data-ab]').forEach(b=>b.onclick=()=>absDlg(K.find(k=>k.id===b.dataset.ab)));$$('[data-pk]').forEach(b=>b.onclick=()=>{payKid=b.dataset.pk;render()});
+  if($('#shr'))$('#shr').onclick=()=>shareDlg(K);$$('[data-ab]').forEach(b=>b.onclick=()=>absDlg(K.find(k=>k.id===b.dataset.ab)));$$('[data-pk]').forEach(b=>b.onclick=()=>{payKid=b.dataset.pk;render()});
 
   $$('[data-xabs]').forEach(b=>b.onclick=()=>{const a=S.abs.find(x=>x.id===b.dataset.xabs);openDlg(`<button class="x" aria-label="Close">×</button><h2>Cancel this absence?</h2><p>${esc((K.find(k=>k.id===a.famId)||f).childFirst)} · ${esc(rng(a.days[0],a.days[a.days.length-1]))}</p><button class="btn fill blk" id="cy">Yes, cancel it</button><button class="btn blk" style="margin-top:12px" id="cn">Keep it</button>`);$('#cn').onclick=closeDlg;$('#cy').onclick=()=>{S.abs=S.abs.filter(x=>x.id!==a.id);save();closeDlg();render();toast('Absence cancelled.')}});
   $$('[data-rc]').forEach(b=>b.onclick=()=>monthReceipt(f,b.dataset.rc));if($('#yr'))$('#yr').onclick=()=>yearReceipt(f,$('#ysel').value);
@@ -556,7 +556,7 @@ function pHome(K){const ev=upEv(K,4),nl=myNews(K)[0],who=((me.who||K[0].parent)+
   <div class="kids">${K.map(k=>`<div class="kidr"><p class="kid"><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" class="kabs" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}"><span class="kic">${CAL}</span><span><b>Report an absence</b><i>Click here to notify us</i></span></button></div>`).join('')}</div>${absList(K)}</section>
   <div class="g2 hg"><div class="hnews">${secT('Latest','newsletter.')}${nl?nlCard(nl,0):'<div class="soft empty">No newsletters yet.</div>'}${myNews(K).length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters"><span>See all<span class="wl"> newsletters</span></span></button>':''}</div>
   <div class="hcome">${secT('Coming','up.')}<div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<div class="empty">Coming soon!</div>'}</div><button class="pmore lnk2" data-go="cal">See the calendar</button></div></div>
-  ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}</div>`}
+  ${td||R?`<div class="hb${R?'':' one'}">${td}${R?`<div class="hbr">${R}</div>`:''}</div>`:''}${shareSec()}</div>`}
 function pNews(K){const L=myNews(K);return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${L.length?`<div class="soft nlist">${L.map(n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`).join('')}</div>`:''}</div>`}
 const famEv=K=>allEv().filter(e=>notPast(e)&&forFam(e,K));
 function pCal(K){if(calM<ym||calM>monAdd(ym,3))calM=ym;const E=famEv(K),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
@@ -586,8 +586,9 @@ function absDlg(f){const openDays=(a,b)=>weekdays(a,b).filter(d=>!dayInfo(d).cl)
 
 /* ---------- admin ---------- */
 function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body='';try{enrInit()}catch(e){console.error(e)}
-  if(atab==='home')body=aHome();else if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='enr')body=aEnr();else body=aAbs();
-  r.innerHTML=`<div class="k${atab==='home'?' ahk':''}">${hdr([['home','Home'],['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main></div>`;
+  if(atab==='home')body=aHome();else if(atab==='pay')body=aPay();else if(atab==='fam')body=aFam();else if(atab==='news')body=aNews();else if(atab==='staff')body=aStaff();else if(atab==='fin'){finInit();body=aFin()}else if(atab==='cal')body=aCal();else if(atab==='fb')body=aFb();else if(atab==='enr')body=aEnr();else body=aAbs();
+  r.innerHTML=`<div class="k${atab==='home'?' ahk':''}">${hdr([['home','Home'],['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['fb','Feedback'],['|'],['pay','Payments'],['staff','Staff'],['fin','Finances'],['|'],['enr','Enrolment']],atab,'data-at')}<main class="w"><div class="pg">${body}</div></main></div>`;
+  const nw=fbNew();if(nw)$$('#pnav [data-at=fb],.aht [data-at=fb]').forEach(b=>{const s=document.createElement('span');s.className='nw';s.textContent=nw+' new';const g=b.querySelector('.go');g?g.before(s):b.append(s)});
   wireTop();$$('[data-at]').forEach(b=>b.onclick=()=>{finEd=false;atab=b.dataset.at;if(atab==='home')calM=ym;render();window.scrollTo(0,0)});
   $$('[data-pm]').forEach(b=>b.onclick=()=>{payM=monAdd(payM,+b.dataset.pm);render()});
   $$('[data-pf]').forEach(b=>b.onclick=()=>{payFilter=b.dataset.pf;render()});$$('[data-prm]').forEach(b=>b.onclick=()=>{payRoom=b.dataset.prm==='all'?'all':+b.dataset.prm;render()});
@@ -604,7 +605,7 @@ function renderAdmin(r){document.title='Clarke Family Portal · Admin';let body=
   $$('[data-dn]').forEach(b=>b.onclick=()=>confirmDel('newsletter',()=>{S.news=S.news.filter(x=>x.id!==b.dataset.dn)}));
   $$('[data-de]').forEach(b=>b.onclick=()=>confirmDel('event',()=>{S.events=S.events.filter(x=>x.id!==b.dataset.de)}));
   $$('[data-vn]').forEach(b=>b.onclick=()=>{const n=nGet(b.dataset.vn);openDlg(`<button class="x" aria-label="Close">×</button>${n.id==='wel'?welHTML(n):nlHTML(n)}`);$('#dlg').classList.add('dnl');if($('#nf'))$('#nf').onclick=()=>{const bb=fileBlob(n.file);bb&&openBlob(bb,n.file.name)}});
-  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();evWire();if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(b.dataset.cd2));}
+  $$('[data-cm]').forEach(b=>b.onclick=()=>{calM=monAdd(calM,+b.dataset.cm);render()});if(atab==='staff'||atab==='fin')stWire();if(atab==='enr')enrWire();if(atab==='fb')fbWire();evWire();if($('#cadd'))$('#cadd').onclick=()=>closDlg();$$('[data-cd2]').forEach(b=>b.onclick=()=>calGrid(b.dataset.cd2));}
 const admT=(a,b,sub)=>`<div class="tit lt"><h2>${a} <em>${b}</em></h2>${sub?`<p class="es">${sub}</p>`:''}</div>`;
 function smDlg(h,p){openDlg(`<h3 class="dsh">${h}</h3><p class="dsp">${p}</p><div class="dsb"><button class="dsc" id="dn">Cancel</button><button class="dsd" id="dy">Delete</button></div>`);$('#dlg').classList.add('dsm');$('#ov').classList.add('osm')}
 function askDel(h,p,fn,back){smDlg(h,p);$('#dy').onclick=fn;$('#dn').onclick=()=>back?back():closeDlg()}
@@ -919,6 +920,34 @@ const calRow=e=>{if(e.k){const[a,b]=e.title.split(' · '),due=e.k==='due';return
   return `<div class="evi"><div class="t"><b>${tour?'<em class="trw">Tour</em>'+esc(e.title.slice(4)):esc(e.title)}</b><span>${esc(S1)}</span>${S2?`<span>${esc(S2)}</span>`:''}${tour&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${evBtn(e)}</div>`};
 /* rows by date, one date tile a day */
 const calList=(L,none)=>{const G=[];L.forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return `<div class="soft plain calL">${G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')||`<div class="empty">${none}</div>`}</div>`};
+/* ---------- Share with Us (families) and Feedback (director) ---------- */
+const FBK={love:['Something <br>I love','What made you smile?','Love'],idea:['An idea','What would you like to see?','Ideas'],talk:['A concern','What\'s on your mind?','Concerns']};
+const FBI={love:'<path d="M12 20.2S4 15.4 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 5.8-8 10.6-8 10.600z"/>',idea:'<path d="M9.2 16.600c-1.9-1.1-3.2-3-3.2-5.400a6 6 0 0 1 12 0c0 2.4-1.3 4.3-3.2 5.400v1.600H9.200zM10 21h4"/>',talk:'<path d="M20 11.400c0 4-3.6 7-8 7-1 0-2-.200-2.9-.500L4.6 19.500l1.3-3.500A6.6 6.6 0 0 1 4 11.400c0-4 3.6-7 8-7s8 3 8 7z"/>',tel:'<path d="M6.5 3.500h3l1.5 4-2 1.500a11 11 0 0 0 6 6l1.5-2 4 1.500v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.700a2 2 0 0 1 2-2.200z"/>'};
+const FIC=(k,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FBI[k]}</svg>`;
+const fbKids=K=>K.map(k=>k.childFirst+', Room '+k.room).join(' and '),fbWhen=d=>d===today?'Today':d===addD(today,-1)?'Yesterday':fShort(d),fbEm=()=>me.em||(me.who&&famOf()&&me.who===famOf().parent2?famOf().email2:(famOf()||{}).email);
+/* sample messages, so the page isn't empty in the demo */
+function fbInit(){if(S.fb)return;const at=n=>addD(today,-n),mk=(id,kid,kind,msg,n,o)=>{const f=live().find(x=>x.childFirst===kid);return f?Object.assign({id,em:f.email,who:f.parent,kids:fbKids([f]),kind,msg,at:at(n),ts:Date.parse(at(n)+'T12:00'),call:0,ph:'',done:0,re:null},o):null};
+  S.fb=[mk('b1','Ethan','talk','Ethan has been tired after pick-up this week. Could we talk about his nap time?',0,{call:1,ph:'604-555-0142'}),mk('b2','Chloe','love','Chloe comes home singing the clean-up song every day. Thank you for making her feel so at home!',1),mk('b3','Emma','idea','Could we get a reminder the night before picture day?',9,{done:1,re:{txt:'Great idea, we\'ll do that!',at:at(8),ts:Date.parse(at(8)+'T12:00')}})].filter(Boolean);save()}
+const fbNew=()=>{fbInit();return S.fb.filter(x=>!x.done).length};
+/* families: only their own message and Clarke's answer to it, for two weeks */
+function shareSec(){fbInit();const m=fbEm(),r=S.fb.filter(x=>x.em===m&&x.re&&x.re.at>=addD(today,-14)).sort((a,b)=>b.re.ts-a.re.ts)[0];
+  return `<section class="hshare">${secT('Share','with us.')}<button type="button" class="pmore lnk2" id="shr">Write to us</button><div class="shb"><p>Something you love, an idea or a concern? We'd like to hear it.</p>${r?`<div class="shre"><img src="/img/bear-face.png" alt=""><div><b>Clarke replied</b><span>${fbWhen(r.re.at)}</span><p>${esc(r.re.txt)}</p><p class="yw">You wrote: ${esc(r.msg.length>90?r.msg.slice(0,88).replace(/\s+\S*$/,'')+'…':r.msg)}</p></div></div>`:''}</div></section>`}
+function shareDlg(K){const f=K[0],m=fbEm(),tel=(f.email===m?f.phone:f.phone2)||'';
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>Share with us</h2><p>Only the director reads these.</p><form id="shf" novalidate><fieldset class="fk"><legend class="sr">What would you like to share?</legend>${Object.keys(FBK).map(k=>`<label><input type="radio" name="fk" value="${k}"><span>${FIC(k,27)}<b>${FBK[k][0]}</b></span></label>`).join('')}</fieldset>
+  <div class="fld"><label for="sm">Your message</label><textarea class="inp" id="sm" rows="4" maxlength="1000" placeholder="What would you like to share?"></textarea></div><label class="fck"><input type="checkbox" id="sc"><span>I'd like a call about this</span></label>
+  <div class="fld" id="sph" hidden><label for="st">Best number to call</label><input class="inp" id="st" type="tel" autocomplete="tel" maxlength="30" value="${esc(tel)}"></div><p class="err" id="sx" role="alert"></p><button class="btn fill blk">Send to Clarke</button></form><p class="fur">For anything urgent, please speak with us directly so we can help right away.</p>`);
+  const kind=()=>($('#shf input[name=fk]:checked')||{}).value||'';$$('#shf input[name=fk]').forEach(i=>i.onchange=()=>{$('#sm').placeholder=FBK[kind()][1]});$('#sc').onchange=()=>{$('#sph').hidden=!$('#sc').checked;$('#sx').textContent='';if($('#sc').checked&&!$('#st').value)$('#st').focus()};
+  $('#shf').onsubmit=e=>{e.preventDefault();const msg=$('#sm').value.trim(),call=$('#sc').checked,ph=$('#st').value.trim();if(!msg){$('#sx').textContent='Please write a short message first.';$('#sm').focus();return}if(call&&ph.replace(/\D/g,'').length<10){$('#sx').textContent='Please add a phone number, with the area code.';$('#st').focus();return}
+    fbInit();S.fb.push({id:'b'+Date.now(),em:m,who:me.who||f.parent,kids:fbKids(K),kind:kind(),msg,at:today,ts:Date.now(),call:call?1:0,ph:call?ph:'',done:0,re:null});save();closeDlg();render();toast('Thank you for sharing! We got your message.')}}
+/* director */
+let fbF='all';
+function aFb(){fbInit();const L=S.fb.filter(x=>fbF==='all'||x.kind===fbF).sort((a,b)=>b.ts-a.ts),N=L.filter(x=>!x.done),E=L.filter(x=>x.done),
+  row=x=>`<div class="fbr"><span class="fbt ${x.kind||'any'}">${FIC(x.kind||'talk',27)}</span><div class="t"><div class="fbn"><b>${esc(x.who)}</b><span>${esc(x.kids)} · ${fbWhen(x.at)}</span></div><p>${esc(x.msg)}</p>${x.call?`<a class="cl" href="tel:${esc(x.ph.replace(/[^\d+]/g,''))}">${FIC('tel',18)}<span>Would like a call: <b>${esc(x.ph)}</b></span></a>`:''}${x.re?`<p class="yr">You replied: ${esc(x.re.txt)}</p>`:''}<div class="ac"><button type="button" data-fr="${x.id}">${x.re?'Change reply':'Reply'}</button>${x.done?(x.re?'':`<button type="button" data-fu="${x.id}">Move back to New</button>`):`<button type="button" data-fd="${x.id}">Mark as done</button>`}</div></div></div>`;
+  return `${admT('Parent','feedback.','Only you can see this page.')}<div class="fbf"><div class="segw" role="group" aria-label="Show">${[['all','All'],...Object.keys(FBK).map(k=>[k,FBK[k][2]])].map(([k,n])=>`<button data-ff="${k}" aria-pressed="${fbF===k}">${n}</button>`).join('')}</div></div>
+  <h3 class="fbh">New</h3>${N.map(row).join('')||'<p class="fbe">You\'re all caught up.</p>'}${E.length?`<h3 class="fbh">Earlier</h3>${E.map(row).join('')}`:''}`}
+function fbReply(x){const first=x.who.split(' ')[0];openDlg(`<button class="x" aria-label="Close">×</button><h2>Reply to ${esc(first)}</h2><p class="fbq">${esc(x.msg)}</p><form id="rf" novalidate><div class="fld"><label for="rt">Your reply</label><textarea class="inp" id="rt" rows="4" maxlength="1000">${esc(x.re?x.re.txt:'')}</textarea></div><p class="err" id="rx" role="alert"></p><button class="btn fill blk">Send reply</button></form>`);
+  $('#rt').focus();$('#rf').onsubmit=e=>{e.preventDefault();const v=$('#rt').value.trim();if(!v){$('#rx').textContent='Please write your reply first.';$('#rt').focus();return}x.re={txt:v,at:today,ts:Date.now()};x.done=1;save();closeDlg();render();toast('Reply sent. '+first+' will see it on their Home page.')}}
+function fbWire(){const g=id=>S.fb.find(x=>x.id===id);$$('[data-ff]').forEach(b=>b.onclick=()=>{fbF=b.dataset.ff;render()});$$('[data-fr]').forEach(b=>b.onclick=()=>fbReply(g(b.dataset.fr)));$$('[data-fd]').forEach(b=>b.onclick=()=>{g(b.dataset.fd).done=1;save();render();toast('Moved to Earlier.')});$$('[data-fu]').forEach(b=>b.onclick=()=>{g(b.dataset.fu).done=0;save();render()})}
 /* a month big enough to read: names sit in the days, a break is one bar, and a click opens the day */
 const evLab=e=>e.k==='due'?e.title.split(' · ')[0]:e.k?KNAM[e.k]:e.cl?e.title.replace('Centre closed · ',''):e.to==='tour'?'Tour '+e.time.replace(/ [ap]\.m\.$/,''):e.title;
 function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),f=new Date(y,mo-1,1).getDay();let h='';
@@ -931,8 +960,8 @@ function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0)
   return `<div class="bcal"><div class="bhd" aria-hidden="true">${['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')}</div>${h}</div>`}
 /* director's Home: on computers the tabs beside a big month, on phones the month and what's coming up */
 function aHome(){famV3();const E=dirEv(),L=E.filter(e=>inMon(e,calM)),bar=()=>monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12)),G=(t,a)=>`<h3>${t}</h3><ul>${a.map(([k,n])=>`<li><button type="button" data-at="${k}">${n}${GO}</button></li>`).join('')}</ul>`;
-  return `<div class="ahm">${admT('Welcome','back!',esc(fLong(today)))}
-  <div class="ahd"><nav class="aht" aria-label="Pages">${G('Children',[['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar']])}${G('Business',[['pay','Payments'],['staff','Staff'],['fin','Finances'],['enr','Enrolment']])}</nav><div>${bar()}${bigCal(calM,E)}</div></div>
+  return `<div class="ahm">${admT('Welcome','back!',esc(fLong(today)))}${fbNew()?`<button type="button" class="nwl" data-at="fb">${fbNew()} new message${fbNew()>1?'s':''} from parents</button>`:''}
+  <div class="ahd"><nav class="aht" aria-label="Pages">${G('Children',[['fam','Families'],['abs','Absences'],['news','Newsletters'],['cal','Calendar'],['fb','Feedback']])}${G('Business',[['pay','Payments'],['staff','Staff'],['fin','Finances'],['enr','Enrolment']])}</nav><div>${bar()}${bigCal(calM,E)}</div></div>
   <div class="ahp"><div>${bar()}<div class="calm">${mCells(calM,E,{attr:'data-cd2'})}${calKey(new Set(L.map(kindOf)))}</div></div><div class="ahu"><div class="ahh"><h3>Coming <em>up.</em></h3><button type="button" class="lnk2" data-at="cal">See the calendar</button></div>${calList(E.slice().sort((a,b)=>a.date<b.date?-1:1).slice(0,5),'Nothing planned yet.')}</div></div></div>`}
 function aCal(){enrInit();famV3();const E=dirEv(),L=E.filter(e=>inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
   return `${admT('The','calendar.','Events and closures show on every family\'s home screen.')}<button class="btn fill addb" id="ne">+ Add an event</button>${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12))}<div class="calw"><aside class="calm" aria-label="Month view">${mCells(calM,E,{attr:'data-cd2'})}<p class="hint">Pick a day to see it or add an event.</p>${calKey(new Set(L.map(kindOf)))}<p class="hint own">Families don't see tours, answers due or spots.</p></aside>${calList(L,'Nothing planned this month.')}</div>
@@ -2332,10 +2361,11 @@ body:has(.k.par) #ov{--ln2:#b3bdd0}
 @media (max-width:600px){.k.par .home .hnews .wl{display:none}}
 @media (max-width:350px){.k.par .home .hg .tit h2,.k.par .home .todo h3{font-size:26px}}
 @media (min-width:1001px){
- .k.par .home{grid-template-areas:'hi hi' 'news come' 'todo come' 'fee come';grid-template-rows:auto auto auto 1fr;gap:28px 52px}
- .k.par .home:not(:has(.todo)){grid-template-areas:'hi hi' 'news come' 'fee come';grid-template-rows:auto auto 1fr}
- .k.par .home:not(:has(.hbr)){grid-template-areas:'hi hi' 'news come' 'todo come';grid-template-rows:auto auto 1fr}
- .k.par .home:not(:has(.hb)){grid-template-areas:'hi hi' 'news come';grid-template-rows:auto auto}
+ .k.par .home{grid-template-areas:'hi hi' 'news come' 'todo come' 'fee come' 'shr come';grid-template-rows:auto auto auto auto 1fr;gap:28px 52px}
+ .k.par .home:not(:has(.todo)){grid-template-areas:'hi hi' 'news come' 'fee come' 'shr come';grid-template-rows:auto auto auto 1fr}
+ .k.par .home:not(:has(.hbr)){grid-template-areas:'hi hi' 'news come' 'todo come' 'shr come';grid-template-rows:auto auto auto 1fr}
+ .k.par .home:not(:has(.hb)){grid-template-areas:'hi hi' 'news come' 'shr come';grid-template-rows:auto auto 1fr}
+ .k.par .home .hshare{grid-area:shr}
  .k.par .home>.hello{padding:4px 0 6px}.k.par .home .hello .h1{font-size:60px}
  .k.par .kidr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:52px;padding:15px 0}
  .k.par .home .hello .kidr .kid{grid-column:1;grid-row:1}.kidr .kabs{grid-column:2;grid-row:1}
@@ -2517,6 +2547,24 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
  .pcw .bgr{min-height:98px}.pcw .bgr i{font-size:14.5px;padding:4px 10px 5px}.bht button.hit{background:#edf4e4}
  .k.par .pg.nar .pcw .soft.soft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--r),auto);grid-auto-flow:column;gap:0 64px;border-top:2px solid var(--n)!important}.k.par .pg.nar .pcw .soft.soft>.ev.ev{border-top:0!important;border-bottom:1px solid var(--ln2)}.k.par .pg.nar .pcw .soft.soft>.empty.empty{grid-column:1/-1;border:0!important}
 }
+/* 130: Share with Us, and the director's Feedback page */
+.hshare{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:end;align-content:start}.k.par .home .hshare .tit{margin:10px 0 12px!important}.k.par .home .hshare .tit h2{font-size:34px;letter-spacing:-.03em;line-height:1.1;margin:0}
+.k.par .home .hshare .pmore.lnk2{grid-column:2;grid-row:1;margin:0 0 15px!important;font-size:16.5px}.shb{grid-column:1/-1;border-top:var(--ls);padding-top:14px}.shb>p{margin:0;max-width:none;font-size:17px;line-height:1.45;color:var(--soft)}
+.shre{display:flex;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--ln2)}.shre img{width:44px;height:auto;flex:none;align-self:flex-start}.shre b{font-size:18px;font-weight:600;color:var(--n)}.shre div>span{margin-left:9px;font-size:15.5px;color:var(--soft)}.shre p{margin:3px 0 0;max-width:none;font-size:17px;line-height:1.45;color:var(--n);white-space:pre-line;overflow-wrap:anywhere}.shre p.yw{margin-top:5px;font-size:15.5px;color:var(--soft)}
+.fk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 18px;padding:0;border:0;min-width:0}.fk label{position:relative;display:block;margin:0;cursor:pointer}.fk input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.fk span{display:grid;justify-items:center;align-content:start;gap:6px;height:100%;padding:13px 4px 11px;border:1.5px solid #b9c3d6;border-radius:14px;text-align:center;color:var(--gd)}.fk b{font-size:15.5px;font-weight:450;line-height:1.2;color:var(--n)}.fk input:checked+span{padding:12.5px 3.5px 10.5px;border:2px solid var(--gd);background:#eef5e5}.fk input:checked+span b{font-weight:600}.fk input:focus-visible+span{outline:3px solid #b9d49a;outline-offset:2px}
+.fck{display:flex;align-items:center;gap:10px;margin:14px 0 16px;font-size:16.5px;font-weight:450;color:var(--n);cursor:pointer}.fck input{width:21px;height:21px;margin:0;flex:none;accent-color:#4f7a2a}#dlg .fur{text-wrap:balance;margin:14px 0 0;font-size:15px;line-height:1.45;color:var(--soft)}#dlg #shf .err:empty,#dlg #rf .err:empty{display:none}#sph{margin-bottom:16px}
+@media (min-width:761px){.fk br{display:none}}
+.nwl{display:inline-flex;align-items:center;gap:9px;margin:9px 0 0;padding:0;border:0;background:none;font-size:17px;font-weight:450;color:var(--gd);text-align:left}.nwl::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--o);flex:none}
+.nw{margin-left:auto;font-size:15px;font-weight:540;color:#b04f08;white-space:nowrap}.aht .nw{margin-right:12px}.hdr.hasm.mopen nav button[data-at=fb]{display:flex;align-items:baseline;gap:12px}
+@media (min-width:1001px){.ahm>.nwl{display:none}}@media (max-width:1000px){.ahm>.nwl{margin:-4px 0 14px}}
+.fbf{margin:18px 0 0}.fbh{margin:26px 0 0;padding:0 0 9px;border-bottom:2px solid var(--n);font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--n)}.fbe{margin:0;padding:16px 0;font-size:17px;color:var(--soft)}
+.fbr{display:flex;gap:18px;padding:17px 0;border-bottom:1px solid var(--ln2)}.fbr .t{flex:1;min-width:0}.fbn{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.fbn b{font-size:18px;font-weight:600;color:var(--n)}.fbn span{font-size:16px;color:var(--soft)}.fbr p{margin:3px 0 0;max-width:none;font-size:17px;line-height:1.45;color:var(--n);white-space:pre-line;overflow-wrap:anywhere}.fbr p.yr{margin-top:7px;color:var(--soft);font-size:16px}
+.fbt{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}.fbt.love{background:var(--g)}.fbt.idea{background:#dcb56c;color:var(--n)}.fbt.talk{background:#fde4cb;color:#a34a06}.fbt.any{background:var(--n)}
+.fbr .cl{display:inline-flex;align-items:center;gap:8px;margin-top:9px;font-size:16.5px;color:#a34a06;text-decoration:none}.fbr .cl b{font-weight:600}.fbr .ac{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:8px}.fbr .ac button{padding:0;border:0;background:none;font-size:16.5px;font-weight:450;color:var(--gd)}#dlg .fbq{padding-left:14px;border-left:3px solid #c9d9b4;white-space:pre-line;overflow-wrap:anywhere}
+@media (max-width:1000px){.k.par .home .hshare{margin-top:40px}.k.par .home .hshare .tit{margin:0 0 12px!important}.k.par .home .hshare .tit h2{font-size:30px}}
+@media (max-width:760px){.shb>p,.shre p{font-size:16px}.k.par .home .hshare .pmore.lnk2{font-size:16px}.fbt{width:44px;height:44px;border-radius:13px}.fbr{gap:13px;padding:15px 0}.fbr p{font-size:16px}.fbn b{font-size:17px}.fbn span{flex-basis:100%;font-size:15px}.fbh{margin-top:20px;font-size:19px}}
+@media (max-width:350px){.k.par .home .hshare .tit h2{font-size:26px}.fk{gap:7px}.fk b{font-size:14.5px}}
 </style>
 </body>
 </html>
