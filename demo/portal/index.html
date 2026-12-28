@@ -567,9 +567,9 @@ function todoCard(K){const cu=myTodo(K);if(!cu.length)return '';
 /* is the centre open right now, and if not, when does it open again */
 const opnDay=d=>!WK(d)&&!holName(d)&&!brkOn(d);
 function cenNow(){const n=new Date(),late=n.getHours()*60+n.getMinutes()>=1050,o=opnDay(today);if(o&&!late)return{o:1,t:'The centre is open today',s:'7:30 a.m. – 5:30 p.m.'};
-  let d=addD(today,1),i=0;while(!opnDay(d)&&i++<90)d=addD(d,1);const w=d===addD(today,1)?'tomorrow':d<addD(today,7)?fLong(d).split(',')[0]:fLong(d);
-  if(o)return{o:0,t:'The centre is closed for the evening',s:'We open again '+w+' at 7:30 a.m.'};
-  const c=(S.closures||[]).find(x=>x.from<=today&&today<=x.to),y=holName(today)||(c&&c.name);return{o:0,t:'The centre is closed today',s:(y?y+' · ':'')+'We reopen '+w+' at 7:30 a.m.'}}
+  let d=addD(today,1),i=0;while(!opnDay(d)&&i++<90)d=addD(d,1);const w=d===addD(today,1)?'tomorrow':fLong(d).split(',')[0]+(d<addD(today,7)?'':', '+fShort(d).replace(' ','\u00a0'));
+  if(o)return{o:0,t:'Closed for the evening',s:'We open again '+w+' at 7:30\u00a0a.m.'};
+  const c=(S.closures||[]).find(x=>x.from<=today&&today<=x.to),y=holName(today)||(c&&c.name);return{o:0,t:y?'Closed: '+evT(y):'The centre is closed today',s:'We reopen '+w+' at 7:30\u00a0a.m.'}}
 /* a break is listed once, not again for each holiday inside it */
 const inBrk=(e,E)=>e.auto&&E.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)),nxtEv=K=>{const E=allEv().filter(e=>notPast(e)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);return E.filter(e=>!inBrk(e,E))};
 function pHome(K){const ev=nxtEv(K).slice(0,3),L=myNews(K),nl=L[0],who=((me.who||K[0].parent)+'').split(' ')[0],td=myTodo(K),R=K.map(f=>homeFee(f,K)).join(''),c=cenNow();
@@ -2728,6 +2728,10 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .ccd .ppm{font-weight:600!important}
 .k .hup .ev .t b,.k .hup .evi .t b{font-weight:540!important}.k .hup .ev .t span{font-weight:400!important}
 .k .hup .t b strong{font-weight:700}.k .hup .ev .t b{text-wrap:balance}
+/* open or closed today: the news in bold, the hours in one light line under it */
+.k .hop{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.k .hop b{font-weight:700}.k .hop span{font-weight:400}
+@media (max-width:1199px){.k .hop span{margin-top:1px}}
+@media (max-width:600px){.k .hop{padding:15px 18px 16px}.k .hop b{font-size:19.5px}.k .hop span{font-size:16px}}
 .cgr .ckey span{font-weight:400!important}
 .k .hup .ev .t span{line-height:1.38;text-wrap:pretty}.k.par .hup .ev .t>span{display:block;margin-top:2px}
 @media (min-width:1400px){.k .cgr{grid-template-columns:minmax(0,1.86fr) minmax(0,1fr);gap:30px}.k .ccd{padding-left:20px;padding-right:20px}}
