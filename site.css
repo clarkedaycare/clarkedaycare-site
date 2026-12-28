@@ -289,8 +289,9 @@ body section.close.close .cwl.cwl{margin:12px 0 20px;font-size:19px;line-height:
  body section.close:has(.cwl) .mbear.mbear{margin-top:0}
  body section.close.close .cwl.cwl{margin:10px auto 16px;max-width:260px;font-size:16px;white-space:normal;text-wrap:balance}
 }
-/* the waitlist line under "Their next chapter starts here" is green on every page */
-body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#4f7a2a!important;font-weight:540}
+/* "starts here." is green like the other titles; the waitlist line under it is soft navy, on every page */
+body section.close.close h2 .grn{color:#66993a}
+body section.close.close .cwl.cwl,body section.close.close .csub.csub{color:#43557d!important;font-weight:450}
 
 /* footer: FAQ and Contact Us sit the same distance from the middle */
 body nav.fnav.fnav.fnav.fnav.fnav.fnav.fnav{justify-content:center!important;gap:0!important}
@@ -302,59 +303,26 @@ body section.close.close .csub.csub{margin:12px 0 20px!important;font-size:19px!
 @media (min-width:1001px){body .commit>div{grid-template-columns:repeat(6,1fr)!important}body .commit>div>.card{grid-column:span 2}body .commit>div>.card:nth-child(4){grid-column:2/span 2}}
 
 
-/* ---------------------------------------------------------------
-   Top of every page: navy opening line, logo and green Apply Now, then the menu
-   --------------------------------------------------------------- */
+/* Top of every page: the navy opening line, above the logo and menu */
 body .obar{background:#102a5c;color:#fff;text-align:center;font-family:Outfit,sans-serif;font-size:17px;font-weight:600;line-height:24px;padding:8px 18px}
-body .top.top{position:relative;z-index:20;background:#fff;border-bottom:1px solid #e3e7ef;font-family:Outfit,sans-serif;color:#102a5c}
-body .topin{max-width:1180px;margin:0 auto;padding:14px 32px;display:flex;align-items:center;gap:36px}
-body .tlogo img{display:block;height:60px;width:auto}
-body .tnav.tnav.tnav{display:flex;align-items:center;gap:34px!important;margin-left:auto;font-size:18px;font-weight:540;line-height:1.2;white-space:nowrap}
-body .tnav.tnav.tnav.tnav>a,body .tprog summary{display:flex!important;align-items:center;gap:6px;min-height:44px;padding:0!important;border:0!important;color:#102a5c!important;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:3px;text-decoration-color:#66993a;cursor:pointer}
-body .tnav.tnav>a[aria-current],body .tprog.here>summary{text-decoration-line:underline}
-@media (hover:hover){body .tnav.tnav>a:hover,body .tprog summary:hover{text-decoration-line:underline}}
-body .tprog{position:relative}
-body .tprog summary{list-style:none}
-body .tprog summary::-webkit-details-marker{display:none}
-body .tprog summary svg{flex:none;transition:transform .2s}
-body .tprog[open] summary svg{transform:rotate(180deg)}
-body .tmenu{position:absolute;z-index:30;left:-20px;top:calc(100% + 6px);width:264px;box-sizing:border-box;padding:8px 20px;background:#fff;border:1.5px solid #102a5c;border-radius:18px}
-body .tnav.tnav .tmenu.tmenu a{display:flex!important;align-items:baseline;justify-content:space-between;padding:12px 0!important;border:0!important;color:#102a5c!important;font-size:18px;font-weight:600;line-height:22px;text-decoration:none}
-body .tnav.tnav .tmenu.tmenu a+a{border-top:1px solid #e3e7ef!important}
-body .tmenu.tmenu a span{font-size:15px;font-weight:450;color:#43557d}
-body .tnav.tnav .tmenu.tmenu a:hover,body .tnav.tnav .tmenu.tmenu a[aria-current]{color:#4f7a2a!important}
-
-/* Apply Now is green everywhere */
-body .tapply.tapply.tapply,body .bapply.bapply.bapply,body section.close.close .cb.cb a,body .root.root a.cbtn.cbtn[href="apply.html"]{background:#4f7a2a!important;color:#fff!important;border-color:#4f7a2a!important;box-shadow:none!important;font-weight:700!important;text-decoration:none}
-body .tapply.tapply.tapply:hover,body .bapply.bapply.bapply:hover,body section.close.close .cb.cb a:hover,body .root.root a.cbtn.cbtn[href="apply.html"]:hover{background:#41671f!important;color:#fff!important}
-body .tapply.tapply{flex:none;border-radius:999px;padding:11px 28px;font-size:18px;line-height:24px;white-space:nowrap}
+@media (max-width:760px){body .obar{font-size:15px;line-height:20px;padding:7px 18px}}
 
 /* Home: Apply Now and Our Programs side by side */
 body section.hero.hero:has(.hbtns) .h1.h1{margin-top:0!important;line-height:1.02;letter-spacing:-.045em}
 body .hbtns.hbtns{gap:14px}
 body .hbtns.hbtns .btn.btn{justify-content:center;box-sizing:border-box;min-width:170px;padding:12px 24px;font-size:18px;line-height:24px;font-weight:700;transform:none}
-body .hbtns.hbtns .bprog.bprog{box-shadow:inset 0 0 0 1.5px #102a5c!important}
-body .hbtns.hbtns .bprog.bprog:hover{background:#f2f5fa}
-
-@media (min-width:761px) and (max-width:960px){
- body .topin{gap:20px}body .tlogo img{height:50px}
- body .tnav.tnav.tnav{gap:22px!important;font-size:17px}
- body .tapply.tapply{padding:9px 22px;font-size:17px}
- body .hbtns.hbtns{gap:12px}body .hbtns.hbtns .btn.btn{min-width:0;padding:11px 20px;font-size:17px}
-}
+body .hbtns.hbtns .btn.btn:hover{background:#f2f5fa}
+@media (min-width:761px) and (max-width:960px){body .hbtns.hbtns{gap:12px}body .hbtns.hbtns .btn.btn{min-width:0;padding:11px 20px;font-size:17px}}
 @media (max-width:760px){
- body .obar{font-size:15px;line-height:20px;padding:7px 18px}
- body .topin{flex-wrap:wrap;gap:0;padding:12px 18px 0}
- body .tlogo img{height:44px}
- body .tapply.tapply{order:2;margin-left:auto;padding:9px 20px;font-size:16px;line-height:22px}
- body .tnav.tnav.tnav{order:3;width:100%;margin:4px 0 0;justify-content:space-between;gap:8px!important;font-size:clamp(13px,4.1vw,16px)}
- body .tnav.tnav>a,body .tprog summary{gap:5px;text-underline-offset:6px}
- body .tmenu{left:-8px;top:100%;width:250px;padding:6px 18px}
- body .tnav.tnav .tmenu.tmenu a{font-size:17px}
- body section.hero.hero.hero.hero:has(.hbtns){padding-top:26px!important}
+ body section.hero.hero.hero.hero:has(.hbtns){padding-top:30px!important}
  body section.hero.hero:has(.hbtns) .in.in{gap:26px!important}
- body section.hero.hero:has(.hbtns) .lead.lead{margin-top:14px}
- body .hbtns.hbtns{gap:12px;margin-top:20px;flex-wrap:nowrap}
- body .hbtns.hbtns .btn.btn{flex:0 1 164px;min-width:0;padding:11px 0;font-size:16px;line-height:22px;white-space:nowrap}
- body .hbtns.hbtns .bprog.bprog{flex-basis:150px}
+ body section.hero.hero:has(.hbtns) .lead.lead{margin-top:16px}
+ body .hbtns.hbtns{gap:12px;margin-top:22px;flex-wrap:nowrap}
+ body .hbtns.hbtns .btn.btn{flex:0 1 157px;min-width:0;padding:11px 0;font-size:16px;line-height:22px;white-space:nowrap}
 }
+
+/* Home on smaller computer windows: "for every stage." stays on one line */
+@media (min-width:1001px) and (max-width:1149px){body section.hero.hero:has(.hbtns) .h1.h1{font-size:60px}body section.hero.hero:has(.hbtns) .h1.h1 em{white-space:nowrap}}
+
+/* the waitlist line fits on one line on phones too */
+@media (max-width:760px){body section.close.close .cwl.cwl.cwl,body section.close.close .csub.csub.csub{max-width:none;white-space:nowrap!important}}
