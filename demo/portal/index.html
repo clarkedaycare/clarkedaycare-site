@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=3">
+<link rel="stylesheet" href="/demo/look.css?v=4">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,7 +370,7 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=3"></script>
+<script src="/demo/data.js?v=4"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -418,6 +418,7 @@ if(!S.sibV){const a=S.fam.find(x=>x.id==='f0'),b=S.fam.find(x=>x.id==='f24');if(
 if(!S.evV){[['2027-01-15','Crazy hair day','Come with your silliest hairdo'],['2027-01-27','Family Literacy Day','Bring a favourite book to share'],['2027-02-02','Groundhog Day','Shadow games and crafts'],['2027-02-05','Lunar New Year celebration','Lanterns, music and red envelopes'],['2027-02-12',"Valentine's party",'Making and sharing cards with friends'],['2027-02-19','Teddy bear picnic','Bring a favourite stuffed friend'],['2027-02-24','Pink Shirt Day','Wear pink for kindness']].forEach(([date,title,details],i)=>{if(!S.events.some(e=>e.date===date&&e.title===title))S.events.push({id:'w'+(i+1),date,title,details,to:'all'})});S.evV=2}
 /* music and movement is part of the curriculum, not a special day */
 if(S.evV===1){S.events=S.events.filter(e=>e.title!=='Music and movement');S.evV=2}
+if(!S.evP){[['-01-22','cookie day',3],['-01-27','family literacy day','1,2'],['-02-19','teddy bear picnic',1]].forEach(([d,t,to])=>{const e=(S.events||[]).find(x=>x.date.slice(4)===d&&x.title.toLowerCase()===t&&x.to==='all');if(e)e.to=to});S.evP=1}
 {const ks=Object.keys(S.pay).sort();for(let m=monAdd(ks[ks.length-1]||monAdd(ym,-1),1);m<=ym;m=monAdd(m,1)){S.pay[m]={};S.fam.forEach((f,i)=>{if(f.removed||(f.start&&f.start.slice(0,7)>m)||(m===ym&&[10,13,22,31].includes(i)))return;S.pay[m][f.id]={at:m+'-01',amt:f.fee}})}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Couldn\'t save. The attachment may be too big.')}CLK.sync(S)};save();
 let me=null;try{me=JSON.parse(sessionStorage.getItem('clarke-portal-me')||'null')}catch(e){}
@@ -443,15 +444,17 @@ const BILLLAB={both:'Both parents',p1:'Parent 1 only',p2:'Parent 2 only'};
 const CENTRE=`<div class="cstrip"><h3>Centre <em>info</em></h3><dl><div><dt>Hours</dt><dd>Mon–Fri · 7:30 a.m. – 5:30 p.m.</dd></div><div><dt>Address</dt><dd>101 – 511 Clarke Road, Coquitlam</dd></div><div><dt>Email</dt><dd><a href="mailto:hello@clarkedaycare.com">hello@clarkedaycare.com</a></dd></div></dl></div>`;
 const famOf=()=>S.fam.find(f=>f.id===me.fam);
 /* one parent email can have more than one child; f can be one child or a list */
-const forFam=(x,f)=>x.to==='all'||[].concat(f).some(k=>+x.to===k.room);
+const forFam=(x,f)=>x.to==='all'||[].concat(f).some(k=>CLK.roomsOf(x.to).includes(+k.room));
 const mailIn=(f,m)=>!!m&&(f.email===m||f.email2===m);
 const sibsOf=f=>live().filter(x=>x.id!==f.id&&(mailIn(x,f.email)||mailIn(x,f.email2)));
 const kidsOf=()=>{const f=famOf();if(!f)return[];const m=me.em||(me.who&&me.who===f.parent2?f.email2:f.email),K=live().filter(x=>mailIn(x,m));return K.length?K:[f]};
-const forWho=(x,K)=>{const L=[].concat(K||[]);if(L.length<2||x.to==='all')return'';const h=L.filter(k=>forFam(x,k));return h.length&&h.length<L.length?'For '+h.map(k=>k.childFirst).join(' and '):''};
+const forWho=(x,K)=>{const L=[].concat(K||[]);if(L.length<2||(me&&me.role==='staff'&&!x.at)||x.to==='all')return'';const h=L.filter(k=>forFam(x,k));return h.length&&h.length<L.length?'For '+h.map(k=>k.childFirst).join(' and '):''};
 const FEES={inf:{lab:'Infant (0–18 months)',full:214100,red:90000},tod:{lab:'Toddler (18–36 months)',full:209600,red:90000},pk:{lab:'3 years to kindergarten',full:154800,red:54500}};
 const bandOf=f=>f.band||(f.room===3?'pk':'tod');const feeOf=b=>FEES[b].full-FEES[b].red;
 const PROG=r=>r===3?'Preschool Program · Room 3':'Infant & Toddler · Room '+r;
-const toLab=t=>t==='all'?'All rooms':t==='tour'?'Only you see this':PROG(+t);
+/* the director and staff see who an event is for. a family only gets the ones for their child, so it isn't written there */
+const progTo=(e,full)=>me&&['admin','staff'].includes(me.role)&&!e.cl&&!e.k&&!['tour','own'].includes(e.to)?CLK.progOf(e.to,full)||(full?'all rooms':''):'';
+const toLab=t=>t==='all'?'All rooms':CLK.roomsOf(t).length>1?CLK.progOf(t,1):t==='tour'?'Only you see this':PROG(+t);
 function fileBlob(f){const m=/^data:([^;,]*);base64,(.*)$/.exec(f.data||'');if(!m)return null;const b=atob(m[2]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:m[1]||'application/octet-stream'})}
 function openBlob(b,name){const u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w){const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
 function weekdays(a,b){const o=[];let d=a;while(d<=b&&o.length<60){if(!WK(d))o.push(d);d=addD(d,1)}return o}
@@ -508,14 +511,14 @@ function yearReceipt(f,y){rcptPage(f,'y'+y)}
 /* ---------- render ---------- */
 const DCOL=['o','g','n','p'];
 /* calendar colours: red closures, navy important dates and tours, gold celebrations, green special days */
-const KCOL={cl:'kr',im:'n',pa:'ky',ev:'g',to:'kt',due:'o',sa:'kb',st:'kv'},KNAM={cl:'Closed',im:'Important date',pa:'Celebration',ev:'Special day',to:'Tour',due:'Answer due',sa:'Spot available',st:'Spot taken'},
+const KCOL={cl:'kr',im:'ky',pa:'ky',ev:'ky',to:'n',due:'o',sa:'kb',st:'kv'},KNAM={cl:'Closed',im:'Event',pa:'Event',ev:'Event',to:'Tour',due:'Answer due',sa:'Spot available',st:'Spot taken'},
 /* on a busy day, what needs the director shows first */
 KORD=['due','sa','st','cl','pa','im','ev','to'],KLAB={ev:'Special day',im:'Important date',pa:'Celebration'};
 const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valentine|new year|santa|christmas|halloween|easter|diwali|graduation/.test(t)?'pa':/back to|picture|photo|meeting|deadline|due|reopen|interview|registration/.test(t)?'im':'ev'};
 const kindOf=e=>e.k?e.k:e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
 const kTop=L=>KORD.find(k=>L.some(e=>kindOf(e)===k))||'ev';
 /* families always see the same four colours; the director's calendars list what is in the month */
-const calKey=(seen,past)=>seen&&!seen.size&&!past?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','im','pa','ev'].includes(k)).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}${past?'<span><i class="dp"></i>Past event</span>':''}</div>`,
+const calKey=(seen,past)=>seen&&!seen.size&&!past?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','ev'].includes(k)).filter((k,i,a)=>a.findIndex(x=>KNAM[x]===KNAM[k])===i).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}${past?'<span><i class="dp"></i>Past event</span>':''}</div>`,
 /* is there anything faded in the month on screen */
 hasPast=E=>E.some(e=>e.k!=='due'&&e.date<today&&inMon(e,calM));
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
@@ -577,7 +580,13 @@ const nowEv=e=>e.cl&&e.date<today&&(e.end||e.date)>=today?Object.assign({},e,{da
 const dotC=t=>(t||'').replace(/ · /g,', ').replace(/ ([ap]\.m\.)/g,'\u00a0$1').replace(/([A-Z][a-z]{2}) (\d)/g,'$1\u00a0$2'),
 /* a row reads the same way everywhere: the name, what it is and when, then any details */
 evNm=e=>evT(e.title.replace(/^Centre closed · /,'')),
-evWh=e=>{const dy=fLong(e.date).split(',')[0];return !e.cl?dy:e.end&&e.end!==e.date?'Centre closed until '+fLong(e.end).split(',')[0]+', '+fShort(e.end):'Centre closed '+(e.now?'today':dy)};
+evWh=e=>{const dy=fLong(e.date).split(',')[0];return !e.cl?dy+(progTo(e,1)?', '+progTo(e,1):''):e.end&&e.end!==e.date?'Centre closed until '+fLong(e.end).split(',')[0]+', '+fShort(e.end):'Centre closed '+(e.now?'today':dy)};
+/* Coming Up: the weekday sits on the tile, so it isn't written again. a month is named only when the list runs into another one */
+const wkTile=(d,k)=>`<div class="dt wk ${KCOL[k]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'short'}).replace('.',''))}</small><b>${+d.slice(8)}</b></div>`,
+  wkWh=e=>!e.cl?'':e.now&&(!e.end||e.end===today)?'Centre closed today':e.end&&e.end!==e.date?'Centre closed until '+fLong(e.end).split(',')[0]+', '+fShort(e.end):'Centre closed',
+  rmTag=e=>progTo(e,1)?`<span class="rmt">${esc(progTo(e)||'All rooms')}</span>`:'',
+  wkMon=(ds,i)=>new Set(ds.map(d=>d.slice(0,7))).size>1&&(!i||ds[i].slice(0,7)!==ds[i-1].slice(0,7))?`<div class="wkm">${esc(fMon(ds[i].slice(0,7)).split(' ')[0])}</div>`:'',
+  wkRow=(e,w,id)=>{const d=e.cl?wkWh(e):[e.details,typeof w==='string'&&w?w.replace(/^For/,e.details?'for':'For'):''].filter(Boolean).join(', ');return `<div class="ev"${id?` data-ev="${esc(e.id)}"`:''}>${wkTile(e.date,kindOf(e))}<div class="t"><b>${esc(evNm(e))}</b>${d?`<span>${esc(dotC(d))}</span>`:''}</div>${rmTag(e)}</div>`};
 const evRow=(e,i,w)=>{const d=e.cl?'':[e.details,typeof w==='string'&&w?w.replace(/^For/,e.details?'for':'For'):''].filter(Boolean).join(', ');return `<div class="ev">${dTile(e.date,i,kindOf(e))}<div class="t"><b>${esc(evNm(e))}</b><span>${esc(dotC(evWh(e)))}</span>${d?`<span>${esc(dotC(d))}</span>`:''}</div></div>`};
 const myNews=f=>S.news.filter(n=>forFam(n,f)).sort((a,b)=>a.at<b.at?1:-1);
 const nlMon=n=>n.month||n.at.slice(0,7),
@@ -635,7 +644,7 @@ function cenNow(){const n=new Date(),late=n.getHours()*60+n.getMinutes()>=1050,o
   if(o)return{o:0,t:'Closed for the evening',s:'We reopen '+w+' at 7:30\u00a0a.m.'};
   const c=(S.closures||[]).find(x=>x.from<=today&&today<=x.to),y=holName(today)||(c&&c.name);return{o:0,t:y?'Closed: '+evT(y):'The centre is closed today',s:'We reopen '+w+' at 7:30\u00a0a.m.'}}
 /* a break is listed once, not again for each holiday inside it */
-const inBrk=(e,E)=>e.auto&&E.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)),nxtEv=K=>{const E=allEv().filter(e=>notPast(e)&&forFam(e,K)).sort((a,b)=>a.date<b.date?-1:1);return E.filter(e=>!inBrk(e,E))};
+const inBrk=(e,E)=>e.auto&&E.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)),nxtEv=K=>{const E=allEv().filter(e=>notPast(e)&&forFam(e,K)).concat(stT()).sort((a,b)=>a.date<b.date?-1:1);return E.filter(e=>!inBrk(e,E))};
 /* one pinned note, for something families need to do. the first visit gets a sample, due on a Friday */
 function pinInit(){if(S.pinV===2)return;const smp=!S.pinV||(S.pin&&/^Please bring a family photo by /.test(S.pin.text)&&S.pin.more==="It's for our family wall.");
   if(smp){let d=addD(today,10);while(new Date(d+'T12:00').getDay()!==5||!opnDay(d))d=addD(d,1);S.pin={text:'Please bring a family photo by '+fShort(d),more:'',to:'all',until:d}}S.pinV=2;save()}
@@ -649,16 +658,18 @@ function pHome(K){const ev=nxtEv(K).slice(0,3).map(nowEv),L=myNews(K),nl=L[0],wh
   <div class="hop${c.o?'':' shut'}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>${R?`<div class="ptop">${R}</div>`:''}
   <div class="hkd">${K.map(k=>`<div class="kcd"><p><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}">${nic('away',22)}<span>Report an absence</span>${GO}</button></div>`).join('')}</div>${absList(K)}${pinSec(K)}
   <div class="hcl"><div class="hc1"><section class="hnw">${secT('Latest','newsletter.')}${L.length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>':''}${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
-  <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,K))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
+  <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>wkMon(ev.map(x=>x.date),i)+wkRow(e,forWho(e,K))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
 function pNews(K){const L=myNews(K),Y=[...new Set(L.map(n=>nlMon(n).slice(0,4)))],row=n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`;
   return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${Y.map(y=>`${Y.length>1?`<h3 class="nly">${y}</h3>`:''}<div class="soft nlist">${L.filter(n=>nlMon(n).startsWith(y)).map(row).join('')}</div>`).join('')}</div>`}
-const famEv=K=>allEv().filter(e=>notPast(e)&&forFam(e,K));
+/* staff see tours too: the time and the program, never the family's name */
+const stT=()=>me&&me.role==='staff'?(enrInit(),tourEvs().map(e=>({id:e.id,date:e.date,title:'Tour',details:e.time+', '+e.who.split(' · ')[0],time:e.time,to:'tour'})).sort((a,b)=>a.date+a.time<b.date+b.time?-1:1)):[];
+const famEv=K=>allEv().filter(e=>notPast(e)&&forFam(e,K)).concat(stT());
 function pCal(K){if(calM<monAdd(ym,-6)||calM>monAdd(ym,3))calM=ym;const E=famEv(K),A=nxtEv(K),M0=A.filter(e=>inMon(e,calM)),
   /* a holiday at the end of a break that began last month is named here, since the break itself isn't */
   M=M0.concat(E.filter(e=>e.auto&&e.date.startsWith(calM)&&inBrk(e,E)&&!M0.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)))).sort((a,b)=>a.date<b.date?-1:1),L=M.concat(A.filter(e=>!M.includes(e)&&e.date>calM+'-31').slice(0,Math.max(0,4-M.length)));
-  return `<div class="pg cpg cpn"><div class="chd"><div>${secT('The','calendar.')}<p>Closures, special days and important dates.</p></div></div>
-  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(false,hasPast(famAll(K)))}</div>
-  <section class="hup">${secT('Coming','up.')}<div class="soft">${L.length?L.map((e,i)=>evRow(nowEv(e),i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div>`}
+  return `<div class="pg cpg cpn"><div class="chd"><div>${secT('The','calendar.')}<p>${me.role==='staff'?'Closures, tours and events for Room '+myCal()[0].room+'.':'Closures, special days and important dates.'}</p></div></div>
+  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(me.role==='staff'?new Set(['cl','ev','to']):false,hasPast(famAll(K)))}</div>
+  <section class="hup">${secT('Coming','up.')}<div class="soft">${L.length?L.map((e,i)=>wkMon(L.map(x=>nowEv(x).date),i)+wkRow(nowEv(e),forWho(e,K),1)).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div>`}
 /* tapping a coloured day points to it in the list */
 const oldTile=(d,e)=>dTile(d,0,kindOf(e)).replace('class="dt ','class="dt dpst ');
 function pastDlg(E,d){if(E.length)openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(fLong(d))}</h2>${E.map(e=>`<div class="ev evp">${oldTile(d,e)}<div class="t"><b>${esc(evNm(e))}</b>${e.details&&!e.cl?`<span>${esc(dotC(e.details))}</span>`:''}<span>${e.cl?'Clarke was closed this day':'This event has passed'}</span></div></div>`).join('')}`)}
@@ -968,6 +979,9 @@ function aNews(){const L=[...S.news].sort((a,b)=>a.at<b.at?1:-1);
 function pinDlg(){const o=pinOn()||{text:'',more:'',to:'all',until:addD(today,14)};let to=o.to;openDlg(`<button class="x" aria-label="Close">×</button><h2>${o.text?'Edit the note':'Pin a note'}</h2><p>It shows near the top of families' home page, one at a time.</p><div class="fld"><label for="pnt">Note</label><input class="inp" id="pnt" maxlength="80" placeholder="e.g. Please sign the field trip form" value="${esc(o.text)}"></div><div class="fld"><label for="pnm">A little more <span class="opt">(optional)</span></label><input class="inp" id="pnm" maxlength="110" placeholder="e.g. It's in your child's cubby." value="${esc(o.more||'')}"></div><div class="fld"><label>Who sees it</label>${whoPick(o.to)}</div><div class="fld"><label for="pnu">Last day to show it</label><input class="inp" id="pnu" type="date" min="${today}" value="${o.until||addD(today,14)}"></div><p class="err" id="pnr" role="alert"></p><button class="btn fill blk" id="pns">${o.text?'Save':'Pin note'}</button>`);
   wireWho(v=>to=v);$('#pns').onclick=()=>{const t=$('#pnt').value.trim(),u=$('#pnu').value;if(!t||!u||u<today){$('#pnr').textContent=!t?'Please write the note.':'Please pick the last day to show it.';return}S.pin={text:t,more:$('#pnm').value.trim(),to,until:u};save();closeDlg();render();toast(o.text?'Note saved.':'Note pinned.')}}
 function whoPick(cur){return `<div class="who" role="group" aria-label="Program">${['all',1,2,3].map(t=>`<button type="button" data-to="${t}" aria-pressed="${String(cur)===String(t)}">${t==='all'?'All rooms':PROG(t)}</button>`).join('')}</div>`}
+/* an event goes to everyone, or to the rooms that are picked */
+const evPick=cur=>{const L=CLK.roomsOf(cur);return `<div class="who wev" role="group" aria-label="Who is it for">${[['all','Everyone','All rooms'],[1,'Infant & Toddler','Room 1'],[2,'Infant & Toddler','Room 2'],[3,'Preschool','Room 3']].map(([k,t,x])=>`<button type="button" data-et="${k}" aria-pressed="${k==='all'?!L.length:L.includes(k)}">${esc(t)}<small>${x}</small></button>`).join('')}</div>`};
+function wireEv(set){const B=$$('[data-et]'),on=b=>b.getAttribute('aria-pressed')==='true',put=(b,v)=>b.setAttribute('aria-pressed',v);B.forEach(b=>b.onclick=()=>{const k=b.dataset.et,all=B.find(x=>x.dataset.et==='all'),R=B.filter(x=>x!==all);if(k==='all')R.forEach(x=>put(x,false));else put(b,!on(b));let L=R.filter(on).map(x=>+x.dataset.et);if(L.length===3){R.forEach(x=>put(x,false));L=[]}put(all,!L.length);set(!L.length?'all':L.length===1?L[0]:L.join(','))})}
 function wireWho(set){$$('[data-to]').forEach(b=>b.onclick=()=>{$$('[data-to]').forEach(x=>x.setAttribute('aria-pressed',x===b));set(b.dataset.to==='all'?'all':+b.dataset.to)})}
 function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 const phGrid=n=>(n.photos&&n.photos.length)?`<div class="phg">${n.photos.map((ph,i)=>`<button class="phb" data-ph="${esc(n.id)}|${i}" aria-label="Open photo ${i+1}"><img src="${ph}" alt="Newsletter photo ${i+1}"></button>`).join('')}</div>`:'';
@@ -983,7 +997,7 @@ const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).g
     c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
   return `<div class="cg">${WDN.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}${c}</div>`};
 /* a day with more than one kind of thing shows the main colour, and a dot for the next */
-const dayTop=L=>{const K=KORD.filter(k=>L.includes(k));return{c:KCOL[K[0]],c2:K[1]?KCOL[K[1]]:''}};
+const dayTop=L=>{const K=KORD.filter(k=>L.includes(k)).filter((k,i,a)=>a.findIndex(x=>KCOL[x]===KCOL[k])===i);return{c:KCOL[K[0]],c2:K[1]?KCOL[K[1]]:''}};
 const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=onDay(E,k);return D.length?Object.assign(dayTop(D.map(kindOf)),{t:D.map(e=>e.title)}):null}});
 /* director: a day's events, and a button to add one */
 function calGrid(day){let m=day.slice(0,7),sel=day;
@@ -1017,15 +1031,15 @@ const wdL=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
 const wd3=d=>wdL(d).slice(0,3);
 const evBtn=e=>{const b=(k,v,t)=>`<div class="eva"><button class="mini" data-${k}="${v}">${t}</button></div>`;return e.cl?(e.auto?'':b('ce',e.cid,'Edit')):e.to==='tour'||e.k==='due'?b('eo2',e.enr,'Open'):e.k?'':b('ee',e.id,'Edit')};
 const evWire=()=>{$$('[data-ua]').forEach(b=>b.onclick=()=>eventDlg(null,'',S.events.find(x=>x.id===b.dataset.ua)));$$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)))};
-const calRow=e=>{let n=evNm(e),w=esc(dotC(evWh(e))),d='',at='';
-  if(e.k==='due'){n=e.title.split(' · ')[1];w=`<em class="trw">Answer ${e.date<today?'was':'is'} due</em> ${esc(wdL(e.date))}`;d=e.details;at=`data-eo2="${e.enr}"`}
-  else if(e.k){w=esc(wdL(e.date));d=e.details}
-  else if(e.to==='tour'){n=e.title.slice(7);w=`<em class="trw">Tour</em> ${esc(wdL(e.date))} at ${esc(dotC(' '+e.time).trim())}`;d=e.who;at=`data-eo2="${e.enr}"`}
+const calRow=e=>{let n=evNm(e),w=esc(dotC(wkWh(e))),d='',at='';
+  if(e.k==='due'){n=e.title.split(' · ')[1];w=`<em class="trw">Answer ${e.date<today?'was':'is'} due</em>`;d=e.details;at=`data-eo2="${e.enr}"`}
+  else if(e.k)d=e.details;
+  else if(e.to==='tour'){n=e.title.slice(7);w=`<em class="trw tnv">Tour</em> at ${esc(dotC(' '+e.time).trim())}`;d=e.who;at=`data-eo2="${e.enr}"`}
   else if(e.cl)at=e.auto?'':`data-ce="${e.cid}"`;
-  else{d=[e.details,e.to==='all'?'':toLab(e.to)].filter(Boolean).join(', ');at=`data-ee="${e.id}"`}
-  return `<${at?`button type="button" ${at}`:'div'} class="evi${at?' evk':''}"><div class="t"><b>${esc(n)}</b><span>${w}</span>${d?`<span>${esc(dotC(d))}</span>`:''}${e.to==='tour'&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${at?GO:''}</${at?'button':'div'}>`};
+  else{d=e.details||'';at=`data-ee="${e.id}"`}
+  return `<${at?`button type="button" ${at}`:'div'} class="evi${at?' evk':''}"><div class="t"><b>${esc(n)}</b>${w?`<span>${w}</span>`:''}${d?`<span>${esc(dotC(d))}</span>`:''}${e.to==='tour'&&e.shut?'<span class="tcl">The centre is closed this day</span>':''}</div>${rmTag(e)}${at?GO:''}</${at?'button':'div'}>`};
 /* rows by date, one date tile a day */
-const calList=(L,none)=>{const G=[];L.map(nowEv).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return `<div class="soft plain calL">${G.map((g,i)=>`<div class="ev evl evg${g.e.length>1?' multi':''}">${dTile(g.d,i,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')||`<div class="empty">${none}</div>`}</div>`};
+const calList=(L,none)=>{const G=[];L.map(nowEv).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(e=>{const g=G[G.length-1];if(g&&g.d===e.date)g.e.push(e);else G.push({d:e.date,e:[e]})});return `<div class="soft plain calL">${G.map((g,i)=>`${wkMon(G.map(x=>x.d),i)}<div class="ev evl evg${g.e.length>1?' multi':''}">${wkTile(g.d,kTop(g.e))}<div class="evs">${g.e.map(calRow).join('')}</div></div>`).join('')||`<div class="empty">${none}</div>`}</div>`};
 /* ---------- Share with Us (families) and Feedback (director) ---------- */
 const FBK={fb:['Feedback','How is everything going?','Feedback'],idea:['Suggestion','What would you like to see at Clarke?','Suggestions'],talk:['Concern','What\'s on your mind?','Concerns'],love:['Something Positive','What made you smile?','Something Positive']};
 const FST={new:'New',rev:'In Review',res:'Resolved'};
@@ -1087,7 +1101,7 @@ function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0)
       const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
       num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
       D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);if(l){l.s++;l.k=k}else B.push({e,c,s:1,k})})}
-    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' dpst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
+    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' dpst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}${progTo(b.e,1)?`<small>${esc(progTo(b.e)||'All rooms')}</small>`:''}</i>`).join('')}</div></div>`}
   return `<div class="bcal"><div class="bhd" aria-hidden="true">${WDN.map(x=>`<span>${x.slice(0,3)}<em>${x.slice(3)}</em></span>`).join('')}</div>${h}</div>`}
 /* director's Home: is the centre open, anything new from parents, and the calendar right away */
 const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(E.filter(e=>inMon(e,calM)).map(kindOf)),hasPast(dirAll()))}`;
@@ -1098,7 +1112,7 @@ function aHome(){famV3();const E=dirEv(),c=cenNow(),n=fbNew(),UP=E.filter(e=>not
   <div class="cgr"><div>${mCard(E)}</div><section class="hup">${secT('Coming','up.')}<button type="button" class="pmore lnk2" data-at="cal">See the calendar</button>${calList(UP,'Nothing planned yet.')}</section></div></div>`}
 function aCal(){enrInit();famV3();const E=dirEv(),L=E.filter(e=>notPast(e)&&inMon(e,calM)).sort((a,b)=>a.date<b.date?-1:1);
   return `<div class="cpn"><div class="chd"><div>${secT('The','calendar.')}<p>Pick a day to see it or add an event.</p></div></div>
-  <div class="cgr"><div>${mCard(E,'<img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">')}<p class="hint own"><span class="cax">Tap a day to see it or add an event. </span>Events and closures show on every family's Home page. Families don't see tours, answers due or spots.</p></div>
+  <div class="cgr"><div>${mCard(E,'<img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">')}<p class="hint own"><span class="cax">Tap a day to see it or add an event. </span>Families and staff see closures, and the events for their own room. Staff also see tours, without the family's name.</p></div>
   <section class="hup">${secT('Coming','up.')}<button type="button" class="pmore lnk2" id="ne">+ Add an event</button>${calList(L,'Nothing planned this month.')}</section></div></div>
   <div class="secgap"></div><div class="tit sm"><h2>Centre <em>closures.</em></h2></div><button class="btn fill addb" id="cadd">+ Add a closure</button>
   ${(()=>{const A=closuresAll().filter(c=>c.to>=today&&c.from<=addD(today,400)),row=c=>`<div class="li clr2${c.auto||c.type==='stat'?' sth':''}"><span class="cld">${esc(clRange(c))}</span><div class="m"><b>${esc(c.name)}</b><span class="cldm">${esc(clRange(c))}</span><span>${c.type==='stat'?'Staff paid if eligible':c.pay==='vac'?'Staff use vacation days (unpaid if none)':'Unpaid for staff'}</span></div>${c.auto?'':`<button class="mini" data-ce="${esc(c.id)}">Edit</button>`}</div>`,B=A.filter(c=>!c.auto&&c.type!=='stat'),T=A.filter(c=>c.auto||c.type==='stat');return `<p class="clg">Centre breaks</p><div class="soft plain">${B.map(row).join('')||'<div class="empty">No centre breaks yet.</div>'}</div><details class="shf"><summary><span class="clg">BC stat holidays</span><span class="shn">${T.length} added for you</span><i class="sha" aria-hidden="true"></i></summary><div class="soft plain">${T.map(row).join('')}</div></details>`})()}
@@ -1114,9 +1128,9 @@ function closDlg(c){const x=c||{},pay=x.pay||'vac';
   if($('#cld'))$('#cld').onclick=()=>askDel('Delete this closure?','It will be removed from the calendar, families\' home screens and staff pay periods.',()=>{S.closures=S.closures.filter(y=>y!==c);save();closeDlg();render();toast('Closure deleted.')},()=>closDlg(c))}
 /* src: an event from before, to use again on a new date */
 function eventDlg(ev,dDef,src){const v=ev||src;let to=v?v.to:'all';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':src?'Use '+esc(evT(src.title))+' again':'Add an event'}</h2><p>${src?'Pick the new date. The rest is filled in, and you can change it.':'Families see it on their calendar and home screen.'}</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(v?v.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" ${src?`min="${today}"`:''} value="${esc(ev?ev.date:src?'':(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(v&&v.details||'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(v?kindOf(v):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Program</label>${whoPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>${ev?'<button class="rmlink" id="edl">Delete this event</button>':''}`);
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':src?'Use '+esc(evT(src.title))+' again':'Add an event'}</h2><p>${src?'Pick the new date. The rest is filled in, and you can change it.':'Only the families you pick see it on their calendar.'}</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(v?v.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" ${src?`min="${today}"`:''} value="${esc(ev?ev.date:src?'':(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(v&&v.details||'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(v?kindOf(v):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Who is it for?</label>${evPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>${ev?'<button class="rmlink" id="edl">Delete this event</button>':''}`);
   if(ev)$('#edl').onclick=()=>askDel('Delete this event?','Families won\'t see it anymore.',()=>{S.events=S.events.filter(x=>x!==ev);save();closeDlg();render();toast('Event deleted.')},()=>eventDlg(ev));
-  wireWho(v=>to=v);let kSet=!!v;$$('[name=ekd]').forEach(r=>r.onchange=()=>{kSet=true});$('#et').addEventListener('input',()=>{if(!kSet){const r=document.querySelector(`[name=ekd][value=${kGuess($('#et').value)}]`);if(r)r.checked=true}});
+  wireEv(v=>to=v);let kSet=!!v;$$('[name=ekd]').forEach(r=>r.onchange=()=>{kSet=true});$('#et').addEventListener('input',()=>{if(!kSet){const r=document.querySelector(`[name=ekd][value=${kGuess($('#et').value)}]`);if(r)r.checked=true}});
   $('#es').onclick=()=>{const t=$('#et').value.trim(),d=$('#ed').value;if(!t){$('#ee2').textContent='Please add a name for the event.';return}if(!d||(src&&d<today)){$('#ee2').textContent=d?'Please choose today or a later date.':'Please choose a date.';return}
     if(ev)Object.assign(ev,{title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});else S.events.push({id:'e'+Date.now(),title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});calM=d.slice(0,7);save();closeDlg();render();toast(ev?'Event saved.':'Added to the calendar!')}}
 /* ---------- enrollment v2: waitlist, inquiries, offers, enrolled ---------- */
@@ -1220,7 +1234,7 @@ function calItems(){const L=[],P=spotPlan(),who=e=>GRPL[grpOf(e)]+' · '+joinP(e
 const enrEvs=()=>calItems().filter(x=>x.c!=='to').map((x,i)=>({id:'en'+i,date:x.d,title:x.c==='due'?x.s+' · '+x.t:x.t,details:x.c==='due'?x.w:x.s,to:'own',k:x.c,enr:x.id}));
 const dirEv=()=>allEv().concat(tourEvs()).filter(notPast).concat(enrEvs());
 /* the month itself shows every day, with what's already happened in grey. lists use dirEv and famEv, so they start from today */
-const dirAll=()=>allEv().concat(tourEvs(),enrEvs()),famAll=K=>allEv().filter(e=>forFam(e,K));
+const dirAll=()=>allEv().concat(tourEvs(),enrEvs()),famAll=K=>allEv().filter(e=>forFam(e,K)).concat(stT());
 function miniCal(){const I=calItems(),V=allEv(),seen=new Set();
   const its=d=>onDay(V,d).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||KNAM[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>KORD.indexOf(a.c)-KORD.indexOf(b.c));
   const row=x=>{const h=`${dTile(ecD,0).replace(/class="dt [a-z]+"/,`class="dt ${KCOL[x.c]}"`)}<div class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`;return x.id?`<button type="button" class="ev evb" data-eo="${x.id}">${h}${GO}</button>`:`<div class="ev">${h}</div>`};
@@ -1580,6 +1594,8 @@ function pinSDlg(){const o=pinSOn()||{text:'',until:addD(today,14)};openDlg(`<bu
 
 /* ---------- the staff login: what families see, plus the children and their own shifts ---------- */
 const ALLR=[1,2,3].map(r=>({id:'room'+r,room:r,childFirst:'Room '+r,parent:'',email:''}));
+/* their calendar is for their own room. newsletters go to every educator */
+const myCal=()=>{const p=CLK.person(me.sid);return ALLR.filter(k=>k.room===+((p&&p.room)||1))};
 let stab='home',skT='today',skM=ym,swA='';
 const meS=()=>{const p=CLK.person(me.sid);return p&&p.active!==false?Object.assign({id:me.sid},p):null};
 /* an educator sees their own room, or the room they are covering today */
@@ -1594,12 +1610,12 @@ function stSide(cur){const N=myNews(ALLR)[0],nw=N&&!nwSeen().includes(N.id);
 const nextShift=(p,d)=>{for(let i=0;i<90;i++,d=addD(d,1))if(opnDay(d)&&!CLK.offWhy(p,d)&&CLK.shiftFor(p,d))return d;return''};
 function shiftBox(p){const w=opnDay(today)&&!CLK.offWhy(p,today),done=w&&(CLK.day(today).staff||{})[p.id],t=d=>`${CLK.shf(CLK.shiftFor(p,d))}, Room ${CLK.roomFor(p,d)}`;if(w&&!(done&&done.out))return `<div class="hop hsf"><b>Your shift today</b><span>${esc(t(today))}</span></div>`;const n=nextShift(p,addD(today,1));return `<div class="hop hsf"><b>${w?'You\'re done for today':opnDay(today)?'You\'re off today':'Clarke is closed today'}</b><span>${n?`Next shift: ${esc(wdL(n))}, ${esc(fShort(n)).replace(' ','\u00a0')}, ${esc(t(n))}`:'No shifts planned yet'}</span></div>`}
 const pinS=(l,t)=>`<section class="ppin" aria-label="Pinned note">${PIN}<div><b>${l}</b><p>${esc(t)}</p></div></section>`;
-function sHome(p){const d=opnDay(today)?today:CLK.nextOpen(today),r=CLK.roomFor(p,d)||1,N=CLK.dayNotes(d,r),nl=myNews(ALLR)[0],ev=nxtEv(ALLR).slice(0,3).map(nowEv),fi=p.name.split(' ')[0],sp=pinSOn(),fp=pinOn(),I=CLK.docIssues(p).filter(x=>x.s!=='miss');
+function sHome(p){const d=opnDay(today)?today:CLK.nextOpen(today),r=CLK.roomFor(p,d)||1,N=CLK.dayNotes(d,r),nl=myNews(ALLR)[0],ev=nxtEv(myCal()).slice(0,3).map(nowEv),fi=p.name.split(' ')[0],sp=pinSOn(),fp=pinOn(),I=CLK.docIssues(p).filter(x=>x.s!=='miss');
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:${fi.length}">Hi, <em>${esc(fi)}!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
   ${shiftBox(p)}${I.map(x=>`<button type="button" class="hms" data-st="shift">${nic('staff',24)}<span>Your ${esc(x.t)}</span>${GO}</button>`).join('')}${CLK.lastShift(p.id)&&CLK.stillHere().length?`<button type="button" class="hms" data-sl="1">${nic('fam',24)}<span>${CLK.stillHere().length===1?'1 child is':CLK.stillHere().length+' children are'} still here</span>${GO}</button>`:''}${sp?pinS('For staff',sp.text):''}${fp?pinS('For families',[fp.text,fp.more].filter(Boolean).join('. ')):''}
-  <div class="q">${U.h2(d===today?'Today’s':wdL(d)+'’s','Notes.','<button type="button" class="qk" data-nn="1">+ Add a note</button>')}${U.notes(N,'data-kc')||`<p class="qno">No notes for Room ${r} yet.</p>`}</div>
+  <div class="q">${U.h2(d===today?'Today’s':wdL(d)+'’s','Notes.','<button type="button" class="qk" data-nn="1">+ Add a note</button>')}${U.tourNote(d)+U.notes(N,'data-kc')||`<p class="qno">No notes for Room ${r} yet.</p>`}</div>
   <div class="hcl"><div class="hc1"><section class="hnw">${secT('Latest','newsletter.')}<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
-  <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,ALLR))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
+  <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>wkMon(ev.map(x=>x.date),i)+wkRow(e,forWho(e,ALLR))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
 function sKids(p){const r=myRm(),shut=!opnDay(today)&&!attAny(today),cov=r!==+p.room,b={
   today:()=>shut?`<div class="hop shut"><b>Clarke is closed today</b><span>Sign-ins show here when we reopen ${esc(fLong(CLK.nextOpen(today)))}</span></div>`:`${rmBox(r)}${CLK.lastShift(p.id)?U.still('data-kc'):''}${U.h2('Who’s','Here.')}${whoTable(today,r,'kid')}`,
   list:()=>CLK.kids().filter(k=>+k.room===r).map(k=>U.line(`data-kc="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],U.bd(k))).join('')||'<p class="qno">No children in this room yet.</p>',
@@ -1620,12 +1636,12 @@ function kidCard(id){const k=Object.assign({id},CLK.child(id)),N=CLK.upcoming(to
   openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(k.first+' '+k.last)}</h2><p>${esc([CLK.ageText(k),k.room===3?'Preschool':'Infant & Toddler','Room '+k.room].filter(Boolean).join(', '))}</p><div class="q qdl">${U.kid(k)}${L.length?`<div class="qp"><h3>Notes</h3>${L.map(([a,b])=>`<div><span><b>${esc(b)}</b><small>${esc(a)}</small></span></div>`).join('')}</div>`:''}${U.picks(k)}</div><button type="button" class="btn blk xan" id="kcn">Add a note</button>`);$('#kcn').onclick=()=>noteDlg(id)}
 function renderStaff(r){const p=meS();if(!p){setMe(null);return render()}document.title='Clarke Staff Portal';staffSync();pinSInit();fbInit();let body='';
   if(view&&view.news){const n=nGet(view.news),e=fbEm();S.nseen=S.nseen||{};if(!nwSeen().includes(n.id)){S.nseen[e]=nwSeen().concat(n.id);save()}body=`<div class="pg"><button class="back" id="bk">‹ All newsletters</button>${n.id==='wel'?welHTML(n):nlHTML(n,ALLR)}</div>`}
-  else body={home:()=>sHome(p),kids:()=>sKids(p),cal:()=>pCal(ALLR),news:()=>pNews(ALLR),shift:()=>sShifts(p),share:()=>pShare(ALLR)}[stab]();
+  else body={home:()=>sHome(p),kids:()=>sKids(p),cal:()=>pCal(myCal()),news:()=>pNews(ALLR),shift:()=>sShifts(p),share:()=>pShare(ALLR)}[stab]();
   r.innerHTML=`<div class="k par stf">${stSide(view?'news':stab==='share'?'home':stab)}<div class="pmn"><main class="w">${body}</main></div></div>`;if($('#shf'))shareWire(ALLR);wireTop();
   const on=(q,f)=>$$(q).forEach(b=>b.onclick=()=>f(b.dataset)),go=t=>{stab=t;view=null;shOp=0;render();window.scrollTo(0,0)};
   on('[data-st]',d=>go(d.st));$$('[data-go]').forEach(b=>b.onclick=()=>{const rep=b.dataset.rep;go(b.dataset.go);if(rep){shOp=1;render()}});on('[data-news]',d=>{view={news:d.news};render();window.scrollTo(0,0)});if($('#bk'))$('#bk').onclick=()=>go('news');
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news),b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
-  on('[data-cm]',d=>{calM=monAdd(calM,+d.cm);render()});$$('.cpn [data-cd]').forEach(b=>b.onclick=()=>calHit(ALLR,b.dataset.cd));
+  on('[data-cm]',d=>{calM=monAdd(calM,+d.cm);render()});$$('.cpn [data-cd]').forEach(b=>b.onclick=()=>calHit(myCal(),b.dataset.cd));
   on('[data-kc]',d=>kidCard(d.kc));on('[data-nn]',()=>noteDlg(null));on('[data-sk]',d=>{skT=d.sk;skM=ym;render()});on('[data-sl]',()=>{skT='today';go('kids')});on('[data-sm2]',d=>{skM=monAdd(skM,+d.sm2);render()});on('[data-sx]',d=>{swA=addD(swA,7*d.sx);render()});
   if($('#ask'))$('#ask').onclick=askDlg;on('[data-rc]',d=>{S.offReq=S.offReq.filter(x=>x.id!==d.rc);save();render()})}
 /* sample birthdays are the same in every login, with one on the next open day */
@@ -3108,11 +3124,21 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .k .ccd .bgr.bgr i.dpst.kt,.cd.dpst .ek.ek.kt,.dt.dpst.dpst.kt{background:#fef1e4!important;color:#9a6236!important}.dt.dpst.dpst.kt small,.dt.dpst.dpst.kt b{color:#9a6236!important}
 .k .ccd .bgr.bgr i.dpst.kb,.cd.dpst .ek.ek.kb,.dt.dpst.dpst.kb{background:#dae5f3!important;color:#3f6391!important}.dt.dpst.dpst.kb small,.dt.dpst.dpst.kb b{color:#3f6391!important}
 .k .ccd .bgr.bgr i.dpst.kv,.cd.dpst .ek.ek.kv,.dt.dpst.dpst.kv{background:#edf1f8!important;color:#5f6c88!important}.dt.dpst.dpst.kv small,.dt.dpst.dpst.kv b{color:#5f6c88!important}
-.cd.dpst .ek em{display:none}.ckey i.dp{background:linear-gradient(135deg,#dfebd2 50%,#fdf1cb 50%);box-shadow:inset 0 0 0 1px #d3dcc4}
+.cd.dpst .ek em{display:none}.ckey i.dp{background:#fdf1cb;box-shadow:inset 0 0 0 1px #ecd793}
 .evp .t>span{display:block}.cgd .t .lnkb,.evp .t .lnkb{display:inline-block;margin-top:5px;font-size:16px}
 .ddm li.ddx{position:relative;margin-top:13px;color:#b0423a}.ddm li.ddx::before{content:'';position:absolute;left:6px;right:6px;top:-7px;border-top:1px solid var(--ln2)}.ddm li.ddx.at{background:#faeeec}
 .fbt.fbt{width:48px;height:48px;border-radius:14px}.fbt.talk{background:#f9e9e7;color:#a5443b}.fbt.idea{background:#faf0da;color:#7d5a14}.fbt.love{background:#e8f0dc;color:#4a7327}.fbt.fb{background:#e6ecf6;color:#2f5688}
 @media (max-width:760px){.fbt.fbt{width:42px;height:42px;border-radius:13px}.fbt svg{width:21px;height:21px}}
+/* every event is one colour now, so there is no type to pick */
+#dlg .fld:has(.kpick){display:none}
+/* three colours fit on one line on a phone */
+@media (max-width:760px){.k .cgr .ckey.ckey:has(span:nth-child(3):last-child){display:flex;flex-wrap:wrap;justify-content:center;gap:7px 24px}}
+em.trw.tnv{color:var(--n)!important}
+/* the room an event is for, under its name */
+.bgr i small{display:block;width:fit-content;margin:4px 0 1px -2px;padding:1px 7px 2px;border-radius:6px;background:rgba(255,255,255,.72);font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;color:inherit}
+.who.wev button{display:grid;align-content:center;min-height:62px}.who.wev small{display:block;font-size:14.5px;font-weight:450}
+/* Coming Up: weekday tiles and room tags */
+.dt.wk small{text-transform:none!important;letter-spacing:.01em!important;font-size:15px!important;line-height:1.3}.dt.wk b{font-size:29px!important}.hup .ev.ev:not(.multi){align-items:center!important}.hup .evg:not(.multi) .evs{align-self:center!important}.hup .evg:not(.multi) .evi{width:100%;align-items:center!important;margin:0!important;padding-top:0!important;padding-bottom:0!important}.evk{gap:12px}.rmt{flex:none;align-self:center;padding:4px 10px;border-radius:9px;background:#eef2f8;color:#102a5c;font-size:14.5px;line-height:1.35;font-weight:500;white-space:nowrap}.wkm{padding:20px 0 4px;font-size:16px;font-weight:600;color:var(--soft)}.wkm:first-child{padding-top:12px}
 </style>
 </body>
 </html>

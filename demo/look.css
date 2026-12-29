@@ -29,7 +29,7 @@
 .qm{display:flex;align-items:center;justify-content:space-between;margin:.5em 0 0}.qm b{font-size:1.2em;font-weight:600;text-align:center}.q .qm button{display:grid;place-items:center;width:44px;height:44px;color:#4f7a2a}.q .qm button:first-child{margin-left:-10px}.q .qm button:last-child{margin-right:-10px}.q .qm button:disabled{opacity:.3;cursor:default}
 .qcal{margin:1em 0 0;border:1px solid #dbe2ec;border-radius:22px;padding:.7em 1.2em 1.1em}.qcal .qm{margin:0}.qcal .qm button:first-child{margin-left:0!important}.qcal .qm button:last-child{margin-right:0!important}
 .qcg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.4em .5em;margin-top:.4em;text-align:center}.qcg em{font-style:normal;color:#43557d;font-size:.94em}.qcg span{display:grid;place-items:center;height:2.45em;border-radius:.75em;font-size:1.05em}
-.qcg .w,.qcg .p{color:#8f9bb1}.qcg .k{color:#fff;font-weight:600;background:#66993a}.qcg .cl,.qkey .cl{background:#b5524a}.qcg .im,.qkey .im{background:#102a5c}.qcg .pa,.qkey .pa{background:#f8cf5a}.qcg .pa{color:#102a5c}.qcg .k.p{background:#dfebd2;color:#55733b}.qcg .cl.p{background:#f3dcd9;color:#914c45}.qcg .pa.p{background:#fdf1cb;color:#80631a}.qcg .im.p{background:#dde3ee;color:#465680}.qkey i.dp{background:linear-gradient(135deg,#dfebd2 50%,#fdf1cb 50%);box-shadow:inset 0 0 0 1px #d3dcc4}.qcg .t{box-shadow:inset 0 0 0 2px #66993a;font-weight:600}.qcg .k.t{box-shadow:0 0 0 2px #fff,0 0 0 4px #66993a}
+.qcg .w,.qcg .p{color:#8f9bb1}.qcg .k{color:#fff;font-weight:600;background:#66993a}.qcg .cl,.qkey .cl{background:#b5524a}.qcg .im,.qkey .im{background:#102a5c}.qcg .pa,.qkey .pa{background:#f8cf5a}.qcg .pa{color:#102a5c}.qcg .k.p{background:#dfebd2;color:#55733b}.qcg .cl.p{background:#f3dcd9;color:#914c45}.qcg .pa.p{background:#fdf1cb;color:#80631a}.qcg .im.p{background:#dde3ee;color:#465680}.qkey i.dp{background:#fdf1cb;box-shadow:inset 0 0 0 1px #ecd793}.qcg .t{box-shadow:inset 0 0 0 2px #66993a;font-weight:600}.qcg .k.t{box-shadow:0 0 0 2px #fff,0 0 0 4px #66993a}
 .qkey{display:flex;justify-content:center;flex-wrap:wrap;gap:.4em 1.7em;margin-top:1em;color:#43557d}.qkey span{display:flex;align-items:center;gap:.5em}.qkey i{width:.95em;height:.95em;border-radius:.3em;background:#66993a}
 /* one child, in a pop-up */
 .qf{margin:14px 0 0;border-bottom:1px solid #dbe2ec}.qf div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #dbe2ec}.qf span{color:#43557d}.qf b{font-weight:600;text-align:right;color:#102a5c}.qf b.bad{color:#a8322a}
@@ -40,3 +40,34 @@
 .q .ql.bd{align-items:flex-start}.qbd{flex:none;text-align:right;white-space:nowrap}.q .qbd b{display:flex;align-items:center;justify-content:flex-end;gap:.4em;font-size:1.06em;line-height:1.45;font-weight:600;color:#2f6fb3!important}.q .inv{display:flex;align-items:center;gap:.4em;font-weight:500;color:#a64f05}.inv svg{flex:none}.qall{margin-top:1.4em}
 @media (max-width:760px){.q{font-size:16.5px}.qth,.q .qr{grid-template-columns:minmax(0,1fr) 4.6em 4.7em;gap:0 .5em}.qcal{padding:.6em .7em .9em}.qcg{gap:.35em .2em}.qkey{gap:.35em 1.2em;font-size:.95em}.qtb{gap:1.35em}}
 @media (hover:hover){.q button.qe:hover b,.q button.qr:hover b,.q button.ql:hover b{color:#4f7a2a}}
+/* the month with names under the dates, from a tablet up */
+.qnm{display:none}
+@media (min-width:700px){.qcal .qcg{display:none}.qnm{display:block;margin-top:.5em}
+.qnh,.qnw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:6px}.qnh span{padding:0 0 .55em 4px;font-size:.86em;color:#43557d;white-space:nowrap}
+.qnw{grid-auto-flow:row dense;row-gap:5px;align-content:start;min-height:4.2em;padding:7px 0 11px;border-top:1px solid #e4e9f1}.qnh+.qnw{border-top:1.5px solid #102a5c}.qnw:has(i){min-height:5.6em}
+.qnw span{padding-left:4px;font-size:.94em;line-height:1.6;color:#102a5c}.qnw .w{color:#8f9bb1}.qnw .t{justify-self:start;padding:0 6px;border-radius:9px;font-weight:600;box-shadow:inset 0 0 0 2px #66993a}
+.qnw i{align-self:start;min-width:0;padding:4px 7px 5px;border-radius:8px;font-style:normal;font-size:.84em;font-weight:500;line-height:1.3;text-wrap:balance;color:#fff;background:#66993a}
+.qnw i.cl{background:#b5524a}.qnw i.im{background:#102a5c}.qnw i.pa{background:#f8cf5a;color:#102a5c}
+.qnw i.p{background:#dfebd2;color:#55733b}.qnw i.cl.p{background:#f3dcd9;color:#914c45}.qnw i.pa.p{background:#fdf1cb;color:#80631a}.qnw i.im.p{background:#dde3ee;color:#465680}
+.qnw u{display:block;font-weight:700;text-decoration:none}.qnw .wd u{display:inline}.qnw .wd u::after{content:' ·';font-weight:500}}
+/* red when Clarke is closed, sunny yellow for events, and navy for tours, which only staff see. days gone by are the same, but lighter */
+.qcg .k:not(.cl),.qkey .ev,.qt.d:not(.bd):not(.cl):not(.lt),.qnw i:not(.cl){background:#f8cf5a;color:#102a5c}
+.qcg .k.p:not(.cl),.qnw i.p:not(.cl){background:#fdf1cb;color:#80631a}.qcg .cl.p{background:#f3dcd9;color:#914c45}
+.qcg .k.to.to,.qkey .to,.qt.d.to.to.to.to,.qnw i.to.to{background:#102a5c;color:#fff}.qcg .k.to.to.p,.qnw i.to.to.p{background:#dde3ee;color:#465680}
+@media (min-width:700px){.qkey{justify-content:flex-start;margin:1em 2px 0;font-size:.9em}}
+/* the same sizes as the portal's calendar, down to the pixel */
+@media (min-width:700px){.qcal{border-radius:20px;padding:18px 24px 14px;font-size:18px}
+.qcal .qm{margin:0 0 12px}.qcal .qm b{font-size:26px;line-height:1.5;letter-spacing:-.02em}.q .qcal .qm button{width:40px;height:40px}.qcal .qm button:first-child{margin-left:-14px!important}.qcal .qm button:last-child{margin-right:-14px!important}
+.qnm{margin:0}.qnh span{padding:0 0 9px 4px;font-size:14px;line-height:21px;font-weight:400}
+.qnw{min-height:68px}.qnw:has(i){min-height:92px}.qnw span{font-size:15.5px;line-height:26px}.qnw .w{font-weight:400}.qnw .t{padding:0 5px;line-height:28px;margin-bottom:-2px}
+.qnw i{font-size:13.5px;font-weight:450}.qnw .wd u::after{font-weight:450}}
+.qkey{gap:6px 26px;margin:16px 2px 0;font-size:15.5px;line-height:1.5}.qkey span{gap:7px;font-weight:400}.qkey i{width:13px;height:13px;border-radius:4px}
+.q .qcal~.qh h2{font-size:29px}.q .qcal~.qe{gap:14px;padding:13px 0}
+.qcal~.qe .qt{width:62px;height:59.5px;border-radius:18px}.qcal~.qe .qt i{font-size:13px;line-height:19.5px;letter-spacing:.06em}.qcal~.qe .qt b{font-size:27px;line-height:27px}
+.qcal~.qe .qx b{font-size:19px;line-height:1.2;font-weight:540}.q .qcal~.qe .qx small{margin-top:2px;font-size:16px;line-height:1.38}
+@media (max-width:699px){.qcal{border-radius:18px;padding:14px 14px 12px}.qcal .qm{margin:0 0 8px}.qcal .qm b{font-size:22px;line-height:1.5;letter-spacing:-.02em}.qcg{margin-top:0}.qcg span{font-size:17px;height:42px}
+.qkey{gap:7px 38px}.q .qcal~.qh h2{font-size:26px}.qcal~.qe .qt{width:54px;height:55.5px}.qcal~.qe .qt b{font-size:23px;line-height:23px}.qcal~.qe .qx b{font-size:17.5px}.q .qcal~.qe .qx small{font-size:15px}}
+/* the room an event is for, under its name */
+.qnw i small{display:block;width:fit-content;margin:4px 0 1px -2px;padding:1px 7px 2px;border-radius:6px;background:rgba(255,255,255,.72);font-size:12px;line-height:1.3;font-weight:500;white-space:nowrap;color:inherit}
+/* Coming Up: weekday tiles and room tags */
+.q .qt.d.wk i{text-transform:none;letter-spacing:.01em;font-size:15px;line-height:1.3}.q .qt.d.wk b{font-size:29px;line-height:1}.rmt{flex:none;align-self:center;padding:4px 10px;border-radius:9px;background:#eef2f8;color:#102a5c;font-size:14.5px;line-height:1.35;font-weight:500;white-space:nowrap}.wkm{padding:20px 0 4px;font-size:16px;font-weight:600;color:#43557d}.qh+.wkm{padding-top:12px}
