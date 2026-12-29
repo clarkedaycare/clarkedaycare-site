@@ -581,7 +581,7 @@ function welDlg(){const w=welN();openDlg(`<button class="x" aria-label="Close">�
   $('#wh').value=w.hello;$('#ww').value=w.week;$('#wp').value=w.pack;
   $('#wsv').onclick=()=>{S.wel={hello:$('#wh').value.trim(),week:$('#ww').value.trim(),pack:$('#wp').value.trim()};save();closeDlg();render();toast('Welcome saved!')}}
 const CHV=n=>`<svg viewBox="0 0 10 16" width="11" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${n<0?'M8 2L2 8l6 6':'M2 2l6 6-6 6'}"/></svg>`;
-const pickL=(id,name,cur,L)=>`<div class="ddl" id="${id}"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="${name}, ${esc(cur)}"><span>${esc(cur)}</span><svg viewBox="0 0 16 10" width="15" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></button><ul class="ddm" role="listbox" aria-label="${name}" tabindex="-1" hidden>${L.map((o,i)=>`<li role="option" id="${id}-${i}" data-v="${o.v}" aria-selected="${!!o.on}"><span>${esc(o.t)}</span>${o.s?`<small class="${o.c}">${esc(o.s)}</small>`:''}</li>`).join('')}</ul></div>`;
+const pickL=(id,name,cur,L)=>`<div class="ddl" id="${id}"><button type="button" class="ddb" aria-haspopup="listbox" aria-expanded="false" aria-label="${name}, ${esc(cur)}"><span>${esc(cur)}</span><svg viewBox="0 0 16 10" width="15" height="10" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6 6-6"/></svg></button><ul class="ddm" role="listbox" aria-label="${name}" tabindex="-1" hidden>${L.map((o,i)=>`<li role="option" id="${id}-${i}"${o.k?` class="${o.k}"`:''} data-v="${o.v}" aria-selected="${!!o.on}"><span>${esc(o.t)}</span>${o.s?`<small class="${o.c}">${esc(o.s)}</small>`:''}</li>`).join('')}</ul></div>`;
 function pickW(id,fn){const w=$('#'+id);if(!w)return;const b=w.querySelector('.ddb'),m=w.querySelector('.ddm'),L=[...m.children];let i=0;
   const at=(n,sc)=>{i=Math.max(0,Math.min(L.length-1,n));L.forEach((x,j)=>x.classList.toggle('at',j===i));m.setAttribute('aria-activedescendant',L[i].id);if(sc)L[i].scrollIntoView({block:'nearest'})},
   out=e=>{if(!w.contains(e.target))off()},off=()=>{m.hidden=true;b.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out,true)},
@@ -628,7 +628,7 @@ function pCal(K){if(calM<ym||calM>monAdd(ym,3))calM=ym;const E=famEv(K),A=nxtEv(
   /* a holiday at the end of a break that began last month is named here, since the break itself isn't */
   M=M0.concat(E.filter(e=>e.auto&&e.date.startsWith(calM)&&inBrk(e,E)&&!M0.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)))).sort((a,b)=>a.date<b.date?-1:1),L=M.concat(A.filter(e=>!M.includes(e)&&e.date>calM+'-31').slice(0,Math.max(0,4-M.length)));
   return `<div class="pg cpg cpn"><div class="chd"><div>${secT('The','calendar.')}<p>Closures, special days and important dates.</p></div></div>
-  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,E,1)}</div><div class="calm" aria-label="Month view">${mCells(calM,E)}</div></div>${calKey(false)}</div>
+  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(false)}</div>
   <section class="hup">${secT('Coming','up.')}<div class="soft">${L.length?L.map((e,i)=>evRow(nowEv(e),i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div>`}
 /* tapping a coloured day points to it in the list */
 let hitT=0;function calHit(K,d){const F=famEv(K),el=e=>e&&$$('[data-ev]').find(x=>x.dataset.ev===e.id),R=onDay(F,d).map(e=>el(e)||el(F.find(b=>b.cl&&!b.auto&&b.date<=d&&d<=b.end))).filter(Boolean);if(!R.length)return;
@@ -954,19 +954,19 @@ const onDay=(E,d)=>E.filter(e=>e.cl?shutOn(e,d):e.date===d);
 /* a break that started in an earlier month is listed again while it still closes days here */
 const inMon=(e,m)=>{if(e.date.startsWith(m))return true;if(!e.cl||e.auto||e.date>m)return false;for(let d=m+'-01';d<=e.end&&d.startsWith(m);d=addD(d,1))if(shutOn(e,d))return true;return false};
 const WDN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();const d0=m===ym?+today.slice(8):1;let c='<i></i>'.repeat(new Date(y,mo-1,d0).getDay());
-  for(let d=d0;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
-    c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
+const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
+  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),old=k<today&&!(D&&D.c===KCOL.due),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${old?' pst':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
+    c+=(D&&!old)||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
   return `<div class="cg">${WDN.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}${c}</div>`};
 /* a day with more than one kind of thing shows the main colour, and a dot for the next */
 const dayTop=L=>{const K=KORD.filter(k=>L.includes(k));return{c:KCOL[K[0]],c2:K[1]?KCOL[K[1]]:''}};
-const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=onDay(E,k).filter(e=>k>=today||e.k==='due');return D.length?Object.assign(dayTop(D.map(kindOf)),{t:D.map(e=>e.title)}):null}});
+const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{const D=onDay(E,k);return D.length?Object.assign(dayTop(D.map(kindOf)),{t:D.map(e=>e.title)}):null}});
 /* director: a day's events, and a button to add one */
 function calGrid(day){let m=day.slice(0,7),sel=day;
-  const draw=()=>{const E=dirEv(),SE=sel?onDay(E,sel):[];
+  const draw=()=>{const E=dirAll(),SE=sel?onDay(E,sel):[];
     openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=ym?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,12)?'disabled':''}>${CHV(1)}</button></div>
     ${mCells(m,E,{sel,attr:'data-cd'})}
-    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour','own'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'||e.k?'<span class="trw">Only you see this</span>':''}</div>${evBtn(e)}</div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':'Nothing planned this day.'}</p>`}${WK(sel)?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
+    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour','own'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'||e.k?'<span class="trw">Only you see this</span>':''}</div>${evBtn(e)}</div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':sel<today?'Nothing was planned this day.':'Nothing planned this day.'}</p>`}${WK(sel)||sel<today?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
     $('#dlg').classList.add('dcal');
     $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('#dlg [data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
     evWire();if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
@@ -1003,9 +1003,10 @@ const calList=(L,none)=>{const G=[];L.map(nowEv).sort((a,b)=>a.date<b.date?-1:a.
 /* ---------- Share with Us (families) and Feedback (director) ---------- */
 const FBK={fb:['Feedback','How is everything going?','Feedback'],idea:['Suggestion','What would you like to see at Clarke?','Suggestions'],talk:['Concern','What\'s on your mind?','Concerns'],love:['Something Positive','What made you smile?','Something Positive']};
 const FST={new:'New',rev:'In Review',res:'Resolved'};
-const BUB='M20 11.400c0 4-3.6 7-8 7-1 0-2-.200-2.9-.500L4.6 19.500l1.3-3.500A6.6 6.6 0 0 1 4 11.400c0-4 3.6-7 8-7s8 3 8 7z';
-const FBI={love:'<path d="M12 20.2S4 15.4 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2c0 5.8-8 10.6-8 10.600z"/>',idea:'<path d="M9.2 16.600c-1.9-1.1-3.2-3-3.2-5.400a6 6 0 0 1 12 0c0 2.4-1.3 4.3-3.2 5.400v1.600H9.200zM10 21h4"/>',fb:`<path d="${BUB}M9 10h6M9 13h3.600"/>`,talk:`<path d="${BUB}M12 8.200v3.600M12 14.500v.010"/>`,tel:'<path d="M6.5 3.500h3l1.5 4-2 1.500a11 11 0 0 0 6 6l1.5-2 4 1.500v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.700a2 2 0 0 1 2-2.200z"/>'};
-const FIC=(k,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FBI[k]}</svg>`;
+/* one family of line icons (Lucide, ISC licence): same size, same line, same round corners */
+const BUB='<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.290a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>';
+const FBI={love:'<path d="M2 9.500a5.500 5.500 0 0 1 9.591-3.676.560.560 0 0 0 .818 0A5.490 5.490 0 0 1 22 9.500c0 2.290-1.500 4-3 5.500l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.500-1.500-3-3.200-3-5.500"/>',idea:'<path d="M15 14c.2-1 .7-1.700 1.500-2.500 1-.9 1.500-2.200 1.500-3.500A6 6 0 0 0 6 8c0 1 .2 2.200 1.500 3.500.7.7 1.300 1.500 1.500 2.500M9 18h6M10 22h4"/>',fb:BUB+'<path d="M8 10.500h8M8 14.500h5"/>',talk:BUB+'<path d="M12 8v4M12 16h.01"/>',tel:'<path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.600l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/>'};
+const FIC=(k,n)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FBI[k]}</svg>`;
 const fbKids=K=>K.map(k=>k.childFirst+', Room '+k.room).join(' and '),fbWhen=d=>d===today?'Today':d===addD(today,-1)?'Yesterday':fShort(d),fbEm=()=>me.em||(me.who&&famOf()&&me.who===famOf().parent2?famOf().email2:(famOf()||{}).email);
 const fbTel=(f,m)=>(f.email===m?f.phone:f.phone2)||f.phone||'';
 /* sample messages, so the page isn't empty in the demo. messages from the first version keep their place */
@@ -1014,7 +1015,7 @@ function fbInit(){if(S.fb&&S.fbv===3)return;const at=n=>addD(today,-n),mk=(id,ki
   if(S.fb&&S.fbv===2){const n=b4();S.fb=S.fb.map(x=>x.id==='b4'&&!x.who&&n?{...x,em:n.em,who:n.who,kids:n.kids,ph:n.ph}:x);S.fbv=3;save();return}
   const old=(S.fb||[]).filter(x=>!/^b[123]$/.test(x.id)).map(x=>({id:x.id,em:x.em,who:x.who,kids:x.kids,ph:x.ph||'',kind:x.kind||'fb',msg:x.msg,at:x.at,ts:x.ts,st:x.st||(x.done?'res':'new'),re:x.re||null}));
   S.fb=[mk('b1','Ethan','talk','Ethan has been tired after pick-up this week. Could we talk about his nap time?',0,{ph:'604-555-0142'}),mk('b2','Chloe','love','Chloe comes home singing the clean-up song every day. Thank you for making her feel so at home!',1),b4(),mk('b3','Emma','idea','Could we get a reminder the night before picture day?',9,{st:'res',re:{txt:'Great idea, we\'ll do that!',at:at(8),ts:Date.parse(at(8)+'T12:00')}})].filter(Boolean).concat(old);S.fbv=3;save()}
-const fbNew=()=>{fbInit();return S.fb.filter(x=>x.st==='new').length};
+const fbNew=()=>{fbInit();return S.fb.filter(x=>x.st==='new'&&!x.del).length};
 /* families, on Home: a small note at the end of the page. when Clarke has answered and they haven't read it, it says so */
 function shareSec(){fbInit();const m=fbEm(),n=reNew(S.fb.filter(x=>x.em&&x.em===m));
   return `<section class="hshare hsC"><img src="/img/bear-face.png" alt=""><div><b>${n?'Clarke replied to you':'We\'d love to hear from you'}</b><button type="button" class="hsl" data-go="share"${n?' data-rep="1"':''}>${n?(n>1?'Read the replies':'Read the reply'):'Share your thoughts'}${GO}</button></div></section>`}
@@ -1022,7 +1023,7 @@ function shareSec(){fbInit();const m=fbEm(),n=reNew(S.fb.filter(x=>x.em&&x.em===
 let shOp=0;const shN=n=>n+(n===1?' message':' messages'),reNew=L=>L.filter(x=>x.re&&x.re.ts>((S.rseen||{})[fbEm()]||0)).length;
 function pShare(K){fbInit();const m=fbEm(),L=S.fb.filter(x=>x.em&&x.em===m).sort((a,b)=>b.ts-a.ts),nr=shOp?0:reNew(L);
   return `<div class="pg nar shpg">${secT('Share','with us.')}
-  <form id="shf" class="shbx" novalidate><p class="shi">From <b>${esc(me.who||K[0].parent)}</b><i> · </i><span>Only the director reads these.</span></p><fieldset class="fk"><legend class="sr">What would you like to share?</legend>${Object.keys(FBK).map(k=>`<label><input type="radio" name="fk" value="${k}"><span>${FIC(k,26)}<b>${FBK[k][0]}</b></span></label>`).join('')}</fieldset>
+  <form id="shf" class="shbx" novalidate><p class="shi">From <b>${esc(me.who||K[0].parent)}</b><i> · </i><span>Only the director reads these.</span></p><fieldset class="fk"><legend class="sr">What would you like to share?</legend>${Object.keys(FBK).map(k=>`<label><input type="radio" name="fk" value="${k}"><span>${FIC(k,22)}<b>${FBK[k][0]}</b></span></label>`).join('')}</fieldset>
   <div class="fld"><label for="sm">Your message</label><textarea class="inp" id="sm" rows="4" maxlength="1000" placeholder="What would you like to share?"></textarea></div>
   <div class="scl"><label class="scq"><span>Would you like a call about this?</span><input type="checkbox" role="switch" id="sc"></label><div class="scn2" id="scw" hidden><label for="sct">Best number to call</label><input class="inp" id="sct" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="e.g. 604-555-0123" value="${esc((L.find(x=>x.call&&x.ph)||{}).ph||fbTel(K[0],m))}"></div></div>
   <p class="err" id="sx" role="alert"></p><div class="shb"><button class="btn sm">Send to Clarke</button><p>For anything urgent, please speak with us directly so we can help right away.</p></div></form>
@@ -1040,28 +1041,30 @@ function shareWire(K){const f=K[0],m=fbEm(),o=$('#sho'),mail=()=>S.fb.filter(x=>
     openDlg(`<button class="x" aria-label="Close">×</button><div class="fty"><img src="/img/bear-sweater.webp" width="440" height="621" alt=""><h2 tabindex="-1">Thank you for sharing with us.</h2><p>${call?`We\'ll call you at ${esc(tel)}.`:'Your voice helps us grow and create a better experience for our Clarke families.'}</p><button type="button" class="btn sm" id="fok">Close</button></div>`);$('#fok').onclick=closeDlg;$('.fty h2').focus({preventScroll:true})}}
 /* director */
 let fbF='all',fbA=0;
-function aFb(){fbInit();const L=S.fb.filter(x=>fbF==='all'||x.kind===fbF).sort((a,b)=>b.ts-a.ts),
-  row=x=>`<div class="fbr"><span class="fbt ${x.kind}">${FIC(x.kind,27)}</span><div class="t"><div class="fbn"><b>${esc(x.who||'Anonymous')}</b>${x.kids?`<span>${esc(x.kids)}</span>`:''}<span>${FBK[x.kind][0]} · ${fbWhen(x.at)}</span></div><p>${esc(x.msg)}</p>${x.re?`<p class="yr">You replied: ${esc(x.re.txt)}</p>`:''}${x.call?`<p class="fcq">${esc((x.who||'').split(' ')[0])} would like a call</p>`:''}<div class="ac">${x.em?`<button type="button" data-fr="${x.id}">${x.re?'Change reply':'Reply'}</button>${x.ph?`<a class="cl" href="tel:${esc(x.ph.replace(/[^\d+]/g,''))}">${FIC('tel',17)}${esc(x.ph)}</a>`:''}`:''}<div class="fbd ${x.st}">${pickL('fs-'+x.id,'Status',FST[x.st],Object.keys(FST).map(k=>({v:k,t:FST[k],on:x.st===k})))}</div></div></div></div>`,
+function aFb(){fbInit();const L=S.fb.filter(x=>!x.del&&(fbF==='all'||x.kind===fbF)).sort((a,b)=>b.ts-a.ts),
+  row=x=>`<div class="fbr"><span class="fbt ${x.kind}">${FIC(x.kind,23)}</span><div class="t"><div class="fbn"><b>${esc(x.who||'Anonymous')}</b>${x.kids?`<span>${esc(x.kids)}</span>`:''}<span>${FBK[x.kind][0]} · ${fbWhen(x.at)}</span></div><p>${esc(x.msg)}</p>${x.re?`<p class="yr">You replied: ${esc(x.re.txt)}</p>`:''}${x.call?`<p class="fcq">${esc((x.who||'').split(' ')[0])} would like a call</p>`:''}<div class="ac">${x.em?`<button type="button" data-fr="${x.id}">${x.re?'Change reply':'Reply'}</button>${x.ph?`<a class="cl" href="tel:${esc(x.ph.replace(/[^\d+]/g,''))}">${FIC('tel',15)}${esc(x.ph)}</a>`:''}`:''}<div class="fbd ${x.st}">${pickL('fs-'+x.id,'Status',FST[x.st],Object.keys(FST).map(k=>({v:k,t:FST[k],on:x.st===k})).concat({v:'del',t:'Delete',k:'ddx'}))}</div></div></div></div>`,
   grp=k=>{const G=L.filter(x=>x.st===k),n=G.length,cut=k==='res'&&!fbA&&n>12;return !n&&k!=='new'?'':`<section class="fbg"><h3 class="fbh ${k}">${FST[k]}${n?`<small>${n}</small>`:''}</h3>${(cut?G.slice(0,10):G).map(row).join('')||'<p class="fbe">You\'re all caught up.</p>'}${cut?`<button type="button" class="fbo" id="fbo">Show all ${n}</button>`:''}</section>`};
   return `<div class="fbtp">${admT('Parent','feedback.','Only you can see this page.')}<div class="fbd">${pickL('fbk','Show',fbF==='all'?'All messages':FBK[fbF][2],[['all','All messages'],...Object.keys(FBK).map(k=>[k,FBK[k][2]])].map(([v,n])=>({v,t:n,on:fbF===v})))}</div></div>${Object.keys(FST).map(grp).join('')}`}
 function fbReply(x){const first=x.who.split(' ')[0];openDlg(`<button class="x" aria-label="Close">×</button><h2>Reply to ${esc(first)}</h2><p>Only ${esc(first)} will see this.</p><p class="fbq">${esc(x.msg)}</p><form id="rf" novalidate><div class="fld"><label for="rt">Your reply</label><textarea class="inp" id="rt" rows="4" maxlength="1000">${esc(x.re?x.re.txt:'')}</textarea></div><label class="fck"><input type="checkbox" id="rc" ${x.st==='res'||x.kind!=='talk'?'checked':''}><span>Mark as Resolved</span></label><p class="err" id="rx" role="alert"></p><button class="btn fill blk">Send reply</button></form>`);
   $('#rt').focus();$('#rf').onsubmit=e=>{e.preventDefault();const v=$('#rt').value.trim();if(!v){$('#rx').textContent='Please write your reply first.';$('#rt').focus();return}x.re={txt:v,at:today,ts:Date.now()};x.st=$('#rc').checked?'res':'rev';save();closeDlg();render();toast('Reply sent. '+first+' will see it on their Home page.')}}
-function fbWire(){const g=id=>S.fb.find(x=>x.id===id);pickW('fbk',v=>{fbF=v;render()});S.fb.forEach(x=>pickW('fs-'+x.id,v=>{if(v===x.st)return;x.st=v;save();render();toast('Moved to '+FST[v]+'.')}));$$('[data-fr]').forEach(b=>b.onclick=()=>fbReply(g(b.dataset.fr)));if($('#fbo'))$('#fbo').onclick=()=>{fbA=1;render()}}
+/* off the director's page only: the parent keeps their own copy, with any reply */
+function fbDel(x){const f=(x.who||'').split(' ')[0];askDel('Delete this message?',(x.em&&f?esc(f)+' will still see it under Your Messages.':'This can\'t be undone.'),()=>{x.del=1;save();closeDlg();render();toast('Message deleted.')});$('#dn').focus()}
+function fbWire(){const g=id=>S.fb.find(x=>x.id===id);pickW('fbk',v=>{fbF=v;render()});S.fb.forEach(x=>pickW('fs-'+x.id,v=>{if(v==='del')return void setTimeout(()=>fbDel(x));if(v===x.st)return;x.st=v;save();render();toast('Moved to '+FST[v]+'.')}));$$('[data-fr]').forEach(b=>b.onclick=()=>fbReply(g(b.dataset.fr)));if($('#fbo'))$('#fbo').onclick=()=>{fbA=1;render()}}
 /* a word too long for its day makes that label a little smaller, so words are never split */
 const calFit=()=>$$('.bgr i').forEach(i=>{i.style.fontSize='';if(!i.offsetWidth)return;const g=document.createRange();g.selectNodeContents(i);const out=()=>{const b=i.getBoundingClientRect();return g.getBoundingClientRect().right>b.right-6*b.width/i.offsetWidth};for(let z=parseFloat(getComputedStyle(i).fontSize);z>10.5&&out();)i.style.fontSize=(z-=.5)+'px'});
 addEventListener('resize',calFit);if(document.fonts)document.fonts.ready.then(calFit);
 /* a month big enough to read: names sit in the days, a break is one bar, and a click opens the day */
 const evLab=e=>e.k==='due'?e.title.split(' · ')[0]:e.k?KNAM[e.k]:e.cl?evT(e.title.replace('Centre closed · ','')):e.to==='tour'?'Tour '+e.time.replace(/ [ap]\.m\.$/,''):evT(e.title);
 function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),f=new Date(y,mo-1,1).getDay();let h='';
-  const d0=m===ym?+today.slice(8):1;for(let w=Math.floor((f+d0-1)/7);w<Math.ceil((f+n)/7);w++){let num='',hit='';const B=[];
-    for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<d0||d>n){num+='<span></span>';hit+='<i></i>';continue}
-      const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).filter(e=>k>=today||e.k==='due').sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
-      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
-      D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);l?l.s++:B.push({e,c,s:1})})}
-    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
+  for(let w=0;w<Math.ceil((f+n)/7);w++){let num='',hit='';const B=[];
+    for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<1||d>n){num+='<span></span>';hit+='<i></i>';continue}
+      const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
+      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&(!D.length||k<today)?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
+      D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);if(l){l.s++;l.k=k}else B.push({e,c,s:1,k})})}
+    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' pst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
   return `<div class="bcal"><div class="bhd" aria-hidden="true">${WDN.map(x=>`<span>${x.slice(0,3)}<em>${x.slice(3)}</em></span>`).join('')}</div>${h}</div>`}
 /* director's Home: is the centre open, anything new from parents, and the calendar right away */
-const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,E)}</div><div class="calm" aria-label="Month view">${mCells(calM,E,{attr:'data-cd2'})}</div></div>${calKey(new Set(E.filter(e=>inMon(e,calM)).map(kindOf)))}`;
+const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=ym,calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(E.filter(e=>inMon(e,calM)).map(kindOf)))}`;
 function aHome(){famV3();const E=dirEv(),c=cenNow(),n=fbNew(),U=E.filter(e=>!inBrk(e,E)).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:9">Welcome <em>Back!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
   <div class="hop${c.o?'':' shut'}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>
@@ -1189,10 +1192,12 @@ function calItems(){const L=[],P=spotPlan(),who=e=>GRPL[grpOf(e)]+' · '+joinP(e
   P.it.forEach(x=>L.push({d:x.date,c:'sa',t:'Infant & Toddler spot opens',s:x.who+(x.kind==='up'?' moves up':' leaves')}));P.pk.filter(r=>r.kind!=='now').forEach(r=>L.push({d:r.date,c:r.used?'st':'sa',t:'Preschool spot '+(r.used?'taken':'opens'),s:r.who+(r.kind==='k'?' to kindergarten':' leaves')+(r.used?' · goes to '+r.used:'')}));return L.filter(x=>x.d>=today||x.c==='due')}
 const enrEvs=()=>calItems().filter(x=>x.c!=='to').map((x,i)=>({id:'en'+i,date:x.d,title:x.c==='due'?x.s+' · '+x.t:x.t,details:x.c==='due'?x.w:x.s,to:'own',k:x.c,enr:x.id}));
 const dirEv=()=>allEv().concat(tourEvs()).filter(notPast).concat(enrEvs());
-function miniCal(){const I=calItems(),V=allEv().filter(notPast),seen=new Set();
-  const its=d=>(d<today?[]:onDay(V,d)).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||KNAM[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>KORD.indexOf(a.c)-KORD.indexOf(b.c));
+/* the month itself shows every day, with what's already happened in grey. lists use dirEv and famEv, so they start from today */
+const dirAll=()=>allEv().concat(tourEvs(),enrEvs()),famAll=K=>allEv().filter(e=>forFam(e,K));
+function miniCal(){const I=calItems(),V=allEv(),seen=new Set();
+  const its=d=>onDay(V,d).map(e=>({c:kindOf(e),t:e.title.replace('Centre closed · ',''),s:e.cl?'Centre closed':[e.to==='all'?'':toLab(e.to),e.details||KNAM[kindOf(e)]].filter(Boolean).join(' · ')})).concat(I.filter(x=>x.d===d)).sort((a,b)=>KORD.indexOf(a.c)-KORD.indexOf(b.c));
   const row=x=>{const h=`${dTile(ecD,0).replace(/class="dt [a-z]+"/,`class="dt ${KCOL[x.c]}"`)}<div class="t"><b>${esc(x.t)}</b><span>${esc(x.s)}</span></div>`;return x.id?`<button type="button" class="ev evb" data-eo="${x.id}">${h}${GO}</button>`:`<div class="ev">${h}</div>`};
-  const grid=mGrid(ecM,{sel:ecD,day:k=>{const D=its(k);D.forEach(x=>seen.add(x.c));return D.length?Object.assign(dayTop(D.map(x=>x.c)),{t:D.map(x=>x.t+', '+x.s)}):null}});
+  const grid=mGrid(ecM,{sel:ecD,day:k=>{const D=its(k);D.forEach(x=>{if(k>=today||x.c==='due')seen.add(x.c)});return D.length?Object.assign(dayTop(D.map(x=>x.c)),{t:D.map(x=>x.t+', '+x.s)}):null}});
   return `<div class="rhead"><h3>Calendar</h3></div><div class="soft mcal"><div class="cgh"><b>${esc(mLab(ecM+'-01'))}</b><button type="button" data-cm="-1" aria-label="Previous month" ${ecM<=ym?'disabled':''}>${CHV(-1)}</button><button type="button" data-cm="1" aria-label="Next month">${CHV(1)}</button></div>
   ${grid}${calKey(seen)}${ecD&&its(ecD).length?`<div class="cgd"><b class="cgt">${esc(fLong(ecD))}</b>${its(ecD).map(row).join('')}</div>`:''}</div>`}
 function aEnr(){enrInit();famV3();const E=S.enr,T=E.filter(e=>upTour(e)&&e.tour.date>=today).sort((a,b)=>(a.tour.date+a.tour.time)<(b.tour.date+b.tour.time)?-1:1);
@@ -2954,6 +2959,12 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 @media (min-width:761px){.scq{justify-content:flex-start}}@media (max-width:760px){.scq{font-size:16.5px}.scn2 .inp{max-width:none}.shm .shc{font-size:15.5px}}
 /* Upcoming spots: round dots, since a square looks like something to tick. green is open, orange is offered, grey is taken */
 .scn .sav::before,.scn .sof::before,.scn .stk::before{width:10px;height:10px;border-radius:50%;box-shadow:none}.scn .sav::before{background:var(--g)}.scn .stk::before{background:#aab6c9}.scn .sav{color:var(--gd)}.scn em.stk{color:var(--soft);font-weight:540!important}
+/* 151: full months with days gone by in grey, delete on Parent Feedback, one family of icons */
+.k .ccd .bgr.bgr i.pst{background:#eef1f6!important;color:#5f6c88!important}
+.cd.pst .ek.ek{background:#eef1f6!important;color:#5f6c88!important;font-weight:450}.cd.pst .ek em{display:none}
+.ddm li.ddx{position:relative;margin-top:13px;color:#b0423a}.ddm li.ddx::before{content:'';position:absolute;left:6px;right:6px;top:-7px;border-top:1px solid var(--ln2)}.ddm li.ddx.at{background:#faeeec}
+.fbt.fbt{width:48px;height:48px;border-radius:14px}.fbt.talk{background:#f9e9e7;color:#a5443b}.fbt.idea{background:#faf0da;color:#7d5a14}.fbt.love{background:#e8f0dc;color:#4a7327}.fbt.fb{background:#e6ecf6;color:#2f5688}
+@media (max-width:760px){.fbt.fbt{width:42px;height:42px;border-radius:13px}.fbt svg{width:21px;height:21px}}
 </style>
 </body>
 </html>
