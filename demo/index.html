@@ -38,7 +38,8 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spacing:-.035em}h1 em,h2 em{font-style:normal;color:var(--g)}
 .sub{color:var(--soft);font-size:20px;margin-top:8px}
 /* home */
-.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 0}.hello h1{padding-bottom:34px}.hello img{height:190px;display:block;flex:none}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:26px 0 0}.hello h1{padding-bottom:34px}.hello img{height:252px;width:auto;margin:0 14px -62px 0;display:block;flex:none}/* Clarke peeks up from behind the Parents card */
+.hello+.hc{position:relative;z-index:1}
 .hc{display:flex;align-items:center;gap:22px;width:100%;padding:30px 30px;border:1.5px solid var(--n);border-radius:24px;background:#fff}
 .hc>span:nth-child(2){flex:1}.hc b{display:block;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.15}.hc small{display:block;font-size:19px;color:var(--soft);line-height:1.35;margin-top:4px}
 .hc .ci{flex:none;display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--band);color:var(--gd)}
@@ -77,7 +78,7 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 .done{text-align:center;padding:12px 0 8px}.done img{height:170px;display:block;margin:0 auto 14px}.done h2{padding:0;font-size:32px}.done b{display:block;font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1.15;margin-top:6px}
 .bday{text-align:center}.bday img{height:96px;display:block;margin:0 auto 6px}
 .warn{margin-top:14px;padding:12px 16px;border-radius:16px;background:#fff8dc;border:1.5px solid #ecd27f;font-size:18px;line-height:1.4}
-@media (max-width:600px){html,body{font-size:17px}.top{padding-top:16px}.top img{height:46px}.clock b{font-size:21px}.clock span{font-size:14.5px}.view{padding-top:26px}.hello{margin-top:14px}.hello img{height:124px}.hello h1{padding-bottom:20px;font-size:41px}
+@media (max-width:600px){html,body{font-size:17px}.top{padding-top:16px}.top img{height:46px}.clock b{font-size:21px}.clock span{font-size:14.5px}.view{padding-top:26px}.hello{margin-top:14px}.hello img{height:163px;margin:0 4px -39px 0}.hello h1{padding-bottom:20px;font-size:41px}
 .hc{padding:20px 18px;gap:15px;border-radius:20px}.hc b{font-size:25px}.hc small{font-size:16px}.hc .ci{width:56px;height:56px}.hc.sm{padding:16px 18px}.hc.sm b{font-size:20px}.hc.sm small{font-size:15.5px}.hc.sm .ci{width:46px;height:46px;margin:0 5px}
 .band{padding:11px 16px}.band h2{font-size:18px}.band span{font-size:15.5px}.row,.th{padding-left:16px;padding-right:16px;grid-template-columns:minmax(0,1fr) 72px 74px;gap:0 6px}.row{min-height:54px;padding-top:11px;padding-bottom:11px}.row b{font-size:18px}.row small{font-size:15px}.row .t{font-size:16px}.th{font-size:15.5px}.row.ed{grid-template-columns:minmax(0,1fr) auto}.row.ed .sh{display:none}
 .row.ed .shm{display:block}.sts b{font-size:21px}.sts span{font-size:15px}.notes{padding:13px 16px 16px;border-radius:20px}.notes h2{font-size:18px}.notes p{font-size:16.5px}.card{border-radius:20px}
@@ -116,7 +117,7 @@ let bT;function banner(t){const b=$('#banner');b.hidden=!t;b.textContent=t||'';c
 function openDlg(h){$('#dlg').innerHTML=h;$('#ov').hidden=false;$('#ov').onclick=null;$('#dlg').scrollTop=0;const x=$('#dlg .x');if(x)x.onclick=closeDlg}
 function closeDlg(){clearTimeout(dT);$('#ov').hidden=true;$('#ov').onclick=null;$('#dlg').innerHTML=''}
 const X='<button type="button" class="x" aria-label="Close">×</button>';
-let dT;function done(title,time,next,ms){const fin=()=>{closeDlg();next?next():go('home')};openDlg(`<div class="done"><img src="/img/bear-waving.png" alt=""><h2>${esc(title)}</h2>${time?`<b>${esc(time)}</b>`:''}</div>`);dT=setTimeout(fin,ms||3000);setTimeout(()=>{if($('.done'))$('#ov').onclick=fin},400)}
+let dT;function done(title,time,next,ms){const fin=()=>{closeDlg();next?next():go('home')};openDlg(`<div class="done"><img src="/img/bear-sweater.webp" width="440" height="621" style="width:auto" alt=""><h2>${esc(title)}</h2>${time?`<b>${esc(time)}</b>`:''}</div>`);dT=setTimeout(fin,ms||3000);setTimeout(()=>{if($('.done'))$('#ov').onclick=fin},400)}
 function pad(title,sub,check,ok,opt){opt=opt||{};let v='';openDlg(`${X}<div class="c"><h2>${esc(title)}</h2><p class="lead">${esc(sub)}</p><div class="pins" id="pd"></div><p class="err" id="pe" role="alert"></p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" class="s" data-k="x">Cancel</button><button type="button" data-k="0">0</button><button type="button" class="s" data-k="b" aria-label="Delete the last number">Delete</button></div>${opt.link?`<button type="button" class="txt" id="pl">${esc(opt.link)}</button>`:''}</div>`);
   if(opt.link)$('#pl').onclick=opt.onLink;const draw=()=>$('#pd').innerHTML=[0,1,2,3].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('');draw();
   $$('.pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='x')return closeDlg();if(k==='b')v=v.slice(0,-1);else if(v.length<4)v+=k;draw();$('#pe').textContent='';if(v.length<4)return;const r=check(v);if(typeof r==='string'){$('#pe').textContent=r;v='';setTimeout(()=>{if($('#pd'))draw()},250)}else ok(r,v)})}
@@ -127,7 +128,7 @@ function render(){const el=$('#view');if(view==='family'&&!famKids().length)view
   el.innerHTML=view==='family'?vFamily():view==='room'?vRoom():vHome();
   if(view==='home'){$('#gp').onclick=parentCode;$('#ge').onclick=staffCode}
   $$('[data-fk]').forEach(b=>b.onclick=()=>tapKid(b.dataset.fk));$$('[data-k]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.k));if($('#out'))$('#out').onclick=()=>go('home')}
-function vHome(){const h=new Date().getHours();return `<div class="hello"><h1>Good <em>${h<12?'Morning!':h<17?'Afternoon!':'Evening!'}</em></h1><img src="/img/bear-waving.png" alt="Clarke the bear waving"></div>
+function vHome(){const h=new Date().getHours();return `<div class="hello"><h1>Good <em>${h<12?'Morning!':h<17?'Afternoon!':'Evening!'}</em></h1><img src="/img/bear-sweater.webp" width="440" height="621" alt="Clarke the bear waving"></div>
   <button type="button" class="hc" id="gp">${IC(FAM,42)}<span><b>Parents</b><small>Enter your family code to sign in or out</small></span>${GO}</button>
   <button type="button" class="hc sm" id="ge">${IC(CLKI,32)}<span><b>Educators</b><small>Clock in, clock out or see your room</small></span>${GO}</button>`}
 

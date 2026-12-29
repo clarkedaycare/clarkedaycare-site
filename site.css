@@ -313,3 +313,8 @@ body .ftr a{padding:8px 0;font-weight:540;color:#102a5c;text-decoration:none}
  body .ftr{width:calc(100% - 36px);margin-top:12px;padding:10px 0 20px}
 }
 @media (max-width:359px){body .ftr{gap:10px;font-size:15px}}
+
+/* homepage, last section: a soft shadow under Clarke in his sweater */
+body .close .mbear.mbear{position:relative}
+body .close .mbear.mbear::before{content:"";position:absolute;left:0;bottom:-3px;width:78%;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,85,50,.28),transparent)}
+body .close .mbear img{position:relative}
