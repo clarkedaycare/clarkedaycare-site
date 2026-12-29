@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=2">
+<link rel="stylesheet" href="/demo/look.css?v=3">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -362,14 +362,15 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 @media (max-width:760px){.stf .hom .q .qh h2{font-size:26px}.vtabs .qtb{gap:0;justify-content:space-between}.stf .hsf span{font-size:16px}}
 .q #fadd,.q #eadd{font-size:1em!important;font-weight:500!important}.q .qtr #fadd{padding:0 0 .62em!important}
 
-.q .qtb+.hop{margin-top:1.2em}
+.q .qtb+.hop{margin-top:1.2em}.q .qcv{padding:0 0 .2em}
+@media (max-width:760px){.qtr{display:block;border:0}.qtr .qtb{border-bottom:1px solid #dbe2ec}.q .qtr .qk{display:inline-block;margin-top:1.1em}.q .qtr #fadd{padding:0!important}}
 .tgap{height:4px}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=2"></script>
+<script src="/demo/data.js?v=3"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -514,7 +515,9 @@ const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valenti
 const kindOf=e=>e.k?e.k:e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
 const kTop=L=>KORD.find(k=>L.some(e=>kindOf(e)===k))||'ev';
 /* families always see the same four colours; the director's calendars list what is in the month */
-const calKey=seen=>seen&&!seen.size?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','im','pa','ev'].includes(k)).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}</div>`;
+const calKey=(seen,past)=>seen&&!seen.size&&!past?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','im','pa','ev'].includes(k)).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}${past?'<span><i class="dp"></i>Past event</span>':''}</div>`,
+/* is there anything faded in the month on screen */
+hasPast=E=>E.some(e=>e.k!=='due'&&e.date<today&&inMon(e,calM));
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 function render(){const r=$('#root');try{closInit();pinInit();if(me&&me.role==='admin')pinSInit();if(!me)return renderSignIn(r);if(me.role==='admin')renderAdmin(r);else if(me.role==='staff')renderStaff(r);else renderParent(r);calFit()}catch(e){console.error(e);r.innerHTML=`<div style="max-width:520px;margin:80px auto;padding:0 20px;text-align:center"><h1 style="font-size:34px;margin-bottom:10px">Let's refresh the demo.</h1><p style="margin-bottom:22px">Some demo data saved in this browser is from an older version of the portal. Resetting it signs you back in with fresh demo data.</p><button class="btn fill" id="rstd">Reset demo data</button><p style="margin-top:18px;font-size:13px;color:#5f6984">${esc(String(e&&e.message||e))}</p></div>`;$('#rstd').onclick=()=>{try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(x){}location.reload()}}}
@@ -654,10 +657,12 @@ function pCal(K){if(calM<monAdd(ym,-6)||calM>monAdd(ym,3))calM=ym;const E=famEv(
   /* a holiday at the end of a break that began last month is named here, since the break itself isn't */
   M=M0.concat(E.filter(e=>e.auto&&e.date.startsWith(calM)&&inBrk(e,E)&&!M0.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)))).sort((a,b)=>a.date<b.date?-1:1),L=M.concat(A.filter(e=>!M.includes(e)&&e.date>calM+'-31').slice(0,Math.max(0,4-M.length)));
   return `<div class="pg cpg cpn"><div class="chd"><div>${secT('The','calendar.')}<p>Closures, special days and important dates.</p></div></div>
-  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(false)}</div>
+  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(false,hasPast(famAll(K)))}</div>
   <section class="hup">${secT('Coming','up.')}<div class="soft">${L.length?L.map((e,i)=>evRow(nowEv(e),i,forWho(e,K)).replace('<div class="ev"',`<div class="ev" data-ev="${esc(e.id)}"`)).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div>`}
 /* tapping a coloured day points to it in the list */
-let hitT=0;function calHit(K,d){const F=famEv(K),el=e=>e&&$$('[data-ev]').find(x=>x.dataset.ev===e.id),R=onDay(F,d).map(e=>el(e)||el(F.find(b=>b.cl&&!b.auto&&b.date<=d&&d<=b.end))).filter(Boolean);if(!R.length)return;
+const oldTile=(d,e)=>dTile(d,0,kindOf(e)).replace('class="dt ','class="dt dpst ');
+function pastDlg(E,d){if(E.length)openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(fLong(d))}</h2>${E.map(e=>`<div class="ev evp">${oldTile(d,e)}<div class="t"><b>${esc(evNm(e))}</b>${e.details&&!e.cl?`<span>${esc(dotC(e.details))}</span>`:''}<span>${e.cl?'Clarke was closed this day':'This event has passed'}</span></div></div>`).join('')}`)}
+let hitT=0;function calHit(K,d){const F=famEv(K),el=e=>e&&$$('[data-ev]').find(x=>x.dataset.ev===e.id),R=onDay(F,d).map(e=>el(e)||el(F.find(b=>b.cl&&!b.auto&&b.date<=d&&d<=b.end))).filter(Boolean);if(!R.length)return d<today?pastDlg(onDay(famAll(K),d),d):undefined;
   clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));[...$$(`.cpn [data-cd="${d}"]`),...R].forEach(x=>x.classList.add('hit'));
   const r=R[0].getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8)R[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   hitT=setTimeout(()=>$$('.hit').forEach(x=>x.classList.remove('hit')),2200)}
@@ -974,8 +979,8 @@ const onDay=(E,d)=>E.filter(e=>e.cl?shutOn(e,d):e.date===d);
 const inMon=(e,m)=>{if(e.date.startsWith(m))return true;if(!e.cl||e.auto||e.date>m)return false;for(let d=m+'-01';d<=e.end&&d.startsWith(m);d=addD(d,1))if(shutOn(e,d))return true;return false};
 const WDN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
-  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),old=k<today&&!(D&&D.c===KCOL.due),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${old?' pst':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
-    c+=(D&&!old)||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
+  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),old=k<today&&!(D&&D.c===KCOL.due),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${old?' dpst':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
+    c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
   return `<div class="cg">${WDN.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}${c}</div>`};
 /* a day with more than one kind of thing shows the main colour, and a dot for the next */
 const dayTop=L=>{const K=KORD.filter(k=>L.includes(k));return{c:KCOL[K[0]],c2:K[1]?KCOL[K[1]]:''}};
@@ -983,9 +988,9 @@ const mCells=(m,E,o={})=>mGrid(m,{attr:o.attr,all:!!o.attr,sel:o.sel,day:k=>{con
 /* director: a day's events, and a button to add one */
 function calGrid(day){let m=day.slice(0,7),sel=day;
   const draw=()=>{const E=dirAll(),SE=sel?onDay(E,sel):[];
-    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=ym?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,12)?'disabled':''}>${CHV(1)}</button></div>
+    openDlg(`<button class="x" aria-label="Close">×</button><div class="cgh"><h2>${esc(fMon(m))}</h2><button data-gm="-1" aria-label="Previous month" ${m<=monAdd(ym,-6)?'disabled':''}>${CHV(-1)}</button><button data-gm="1" aria-label="Next month" ${m>=monAdd(ym,12)?'disabled':''}>${CHV(1)}</button></div>
     ${mCells(m,E,{sel,attr:'data-cd'})}
-    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>`<div class="ev">${dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(e.title)}</b><span>${esc([!['all','tour','own'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(' · '))}</span>${e.to==='tour'||e.k?'<span class="trw">Only you see this</span>':''}</div>${evBtn(e)}</div>`).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':sel<today?'Nothing was planned this day.':'Nothing planned this day.'}</p>`}${WK(sel)||sel<today?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
+    <div class="cgd">${sel?`<b class="cgt">${esc(fLong(sel))}</b>${SE.length?SE.map(e=>{const ps=sel<today&&e.k!=='due',mine=!e.cl&&!e.k&&e.to!=='tour',x=e.cl?'Centre closed':[!['all','tour','own'].includes(e.to)?toLab(e.to):'',e.details||''].filter(Boolean).join(', ');return `<div class="ev">${ps?oldTile(sel,e):dTile(sel,0,kindOf(e))}<div class="t"><b>${esc(dotC(evNm(e)))}</b>${x?`<span>${esc(dotC(x))}</span>`:''}${e.to==='tour'||e.k?'<span class="trw">Only you see this</span>':''}${ps&&mine?`<span>This event has passed</span><button type="button" class="lnkb" data-ua="${esc(e.id)}">Use again</button>`:''}</div>${evBtn(e)}</div>`}).join(''):`<p class="empty">${WK(sel)?'Clarke is closed on weekends.':sel<today?'Nothing was planned this day.':'Nothing planned this day.'}</p>`}${WK(sel)||sel<today?'':`<button class="btn fill blk" id="cga">+ Add an event on ${esc(fShort(sel))}</button>`}`:'<p class="empty">Pick a day to see it or add an event.</p>'}</div>`);
     $('#dlg').classList.add('dcal');
     $$('[data-gm]').forEach(b=>b.onclick=()=>{m=monAdd(m,+b.dataset.gm);sel=null;draw()});$$('#dlg [data-cd]').forEach(b=>b.onclick=()=>{sel=b.dataset.cd;draw()});
     evWire();if($('#cga'))$('#cga').onclick=()=>eventDlg(null,sel)};
@@ -1011,7 +1016,7 @@ const wdL=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
 /* one row: the title, the day with its detail, and one button; the room only when it isn't every room */
 const wd3=d=>wdL(d).slice(0,3);
 const evBtn=e=>{const b=(k,v,t)=>`<div class="eva"><button class="mini" data-${k}="${v}">${t}</button></div>`;return e.cl?(e.auto?'':b('ce',e.cid,'Edit')):e.to==='tour'||e.k==='due'?b('eo2',e.enr,'Open'):e.k?'':b('ee',e.id,'Edit')};
-const evWire=()=>{$$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)))};
+const evWire=()=>{$$('[data-ua]').forEach(b=>b.onclick=()=>eventDlg(null,'',S.events.find(x=>x.id===b.dataset.ua)));$$('[data-ee]').forEach(b=>b.onclick=()=>eventDlg(S.events.find(x=>x.id===b.dataset.ee)));$$('[data-eo2]').forEach(b=>b.onclick=()=>enrInfo(S.enr.find(x=>x.id===b.dataset.eo2)));$$('[data-ce]').forEach(b=>b.onclick=()=>closDlg((S.closures||[]).find(c=>c.id===b.dataset.ce)))};
 const calRow=e=>{let n=evNm(e),w=esc(dotC(evWh(e))),d='',at='';
   if(e.k==='due'){n=e.title.split(' · ')[1];w=`<em class="trw">Answer ${e.date<today?'was':'is'} due</em> ${esc(wdL(e.date))}`;d=e.details;at=`data-eo2="${e.enr}"`}
   else if(e.k){w=esc(wdL(e.date));d=e.details}
@@ -1080,12 +1085,12 @@ function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0)
   for(let w=0;w<Math.ceil((f+n)/7);w++){let num='',hit='';const B=[];
     for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<1||d>n){num+='<span></span>';hit+='<i></i>';continue}
       const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
-      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&(!D.length||k<today)?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
+      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
       D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);if(l){l.s++;l.k=k}else B.push({e,c,s:1,k})})}
-    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' pst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
+    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' dpst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${fam&&b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}</i>`).join('')}</div></div>`}
   return `<div class="bcal"><div class="bhd" aria-hidden="true">${WDN.map(x=>`<span>${x.slice(0,3)}<em>${x.slice(3)}</em></span>`).join('')}</div>${h}</div>`}
 /* director's Home: is the centre open, anything new from parents, and the calendar right away */
-const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(E.filter(e=>inMon(e,calM)).map(kindOf)))}`;
+const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(E.filter(e=>inMon(e,calM)).map(kindOf)),hasPast(dirAll()))}`;
 function aHome(){famV3();const E=dirEv(),c=cenNow(),n=fbNew(),UP=E.filter(e=>notPast(e)&&!inBrk(e,E)).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:9">Welcome <em>Back!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
   <div class="hop${c.o?'':' shut'}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>
@@ -1107,11 +1112,12 @@ function closDlg(c){const x=c||{},pay=x.pay||'vac';
   $('#cls').onclick=()=>{const n=$('#cln').value.trim(),f=$('#clf').value,t=$('#clt').value||$('#clf').value;if(!n)return $('#cle').textContent='Please add a name.';if(!f)return $('#cle').textContent='Please choose the dates.';if(t<f)return $('#cle').textContent='The last day is before the first day.';
     const d={name:n,from:f,to:t,pay:radVal('clp')||'vac'};S.closures=S.closures||[];if(c)Object.assign(c,d);else S.closures.push(Object.assign({id:'c'+Date.now()},d));save();closeDlg();render();toast(c?'Closure saved.':'Closure added. Families will see it on their calendar.')};
   if($('#cld'))$('#cld').onclick=()=>askDel('Delete this closure?','It will be removed from the calendar, families\' home screens and staff pay periods.',()=>{S.closures=S.closures.filter(y=>y!==c);save();closeDlg();render();toast('Closure deleted.')},()=>closDlg(c))}
-function eventDlg(ev,dDef){let to=ev?ev.to:'all';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':'Add an event'}</h2><p>Families see it on their calendar and home screen.</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(ev?ev.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" value="${esc(ev?ev.date:(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(ev?ev.details:'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(ev?kindOf(ev):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Program</label>${whoPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>${ev?'<button class="rmlink" id="edl">Delete this event</button>':''}`);
+/* src: an event from before, to use again on a new date */
+function eventDlg(ev,dDef,src){const v=ev||src;let to=v?v.to:'all';
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${ev?'Edit event':src?'Use '+esc(evT(src.title))+' again':'Add an event'}</h2><p>${src?'Pick the new date. The rest is filled in, and you can change it.':'Families see it on their calendar and home screen.'}</p><div class="fld"><label for="et">What's happening</label><input class="inp" id="et" maxlength="80" placeholder="e.g. Pyjama Day" value="${esc(v?v.title:'')}"></div><div class="fld"><label for="ed">Date</label><input class="inp" type="date" id="ed" ${src?`min="${today}"`:''} value="${esc(ev?ev.date:src?'':(dDef||today))}"></div><div class="fld"><label for="ex">Details <span class="opt">(optional)</span></label><input class="inp" id="ex" maxlength="120" placeholder="e.g. 3:30 p.m. · families welcome" value="${esc(v&&v.details||'')}"></div><div class="fld"><label>Type</label><div class="radl kpick">${Object.entries(KLAB).map(([k,t])=>`<label><input type="radio" name="ekd" value="${k}" ${k===(v?kindOf(v):'ev')?'checked':''}><i class="${KCOL[k]}"></i>${t}</label>`).join('')}</div></div><div class="fld"><label>Program</label>${whoPick(to)}</div><p class="err" id="ee2" role="alert"></p><button class="btn fill blk" id="es">${ev?'Save':'Add to calendar'}</button>${ev?'<button class="rmlink" id="edl">Delete this event</button>':''}`);
   if(ev)$('#edl').onclick=()=>askDel('Delete this event?','Families won\'t see it anymore.',()=>{S.events=S.events.filter(x=>x!==ev);save();closeDlg();render();toast('Event deleted.')},()=>eventDlg(ev));
-  wireWho(v=>to=v);let kSet=!!ev;$$('[name=ekd]').forEach(r=>r.onchange=()=>{kSet=true});$('#et').addEventListener('input',()=>{if(!kSet){const r=document.querySelector(`[name=ekd][value=${kGuess($('#et').value)}]`);if(r)r.checked=true}});
-  $('#es').onclick=()=>{const t=$('#et').value.trim(),d=$('#ed').value;if(!t){$('#ee2').textContent='Please add a name for the event.';return}if(!d){$('#ee2').textContent='Please choose a date.';return}
+  wireWho(v=>to=v);let kSet=!!v;$$('[name=ekd]').forEach(r=>r.onchange=()=>{kSet=true});$('#et').addEventListener('input',()=>{if(!kSet){const r=document.querySelector(`[name=ekd][value=${kGuess($('#et').value)}]`);if(r)r.checked=true}});
+  $('#es').onclick=()=>{const t=$('#et').value.trim(),d=$('#ed').value;if(!t){$('#ee2').textContent='Please add a name for the event.';return}if(!d||(src&&d<today)){$('#ee2').textContent=d?'Please choose today or a later date.':'Please choose a date.';return}
     if(ev)Object.assign(ev,{title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});else S.events.push({id:'e'+Date.now(),title:t,date:d,details:$('#ex').value.trim(),to,kind:radVal('ekd')});calM=d.slice(0,7);save();closeDlg();render();toast(ev?'Event saved.':'Added to the calendar!')}}
 /* ---------- enrollment v2: waitlist, inquiries, offers, enrolled ---------- */
 const CAP={1:12,2:12,3:14};
@@ -1378,7 +1384,7 @@ function attHome(){const K=CLK.kids(),x=CLK.day(today),h=K.filter(k=>{const a=(x
   return `<button type="button" class="hms hat" data-at="att">${nic('att',25)}<span>${any?`${h} of ${K.length} children here<small>${e} of ${T.length} educators in${opnDay(today)?'':' · sample for the demo'}</small>`:`Attendance<small>${opnDay(today)?'No one has signed in yet today':'Clarke is closed today. See past days'}</small>`}</span>${GO}</button>`}
 /* who came, in one room: the same table for the director and for staff */
 function whoTable(d,r,tap){const x=attRoom(r,d),live=d===today,late=new Date().getHours()<11?'Not in yet':'Not in',sg=a=>a.out?[tmA(a.out),'']:live?['Here','ok']:['Missing','bad'];
-  return `${U.head('Educators','In','Out')}${x.edu.map(e=>{const a=e.a,[o,c]=a.in?(a.out||!live?sg(a):['On shift','ok']):[e.off?OFFL[e.off]:live?late:'Absent',''];return U.row(tap?`data-as="${esc(e.id)}"`:'',e.n,[[e.role,shTidy(e.sh)].filter(Boolean).join(', ')],tmA(a.in),o,c)}).join('')||'<p class="qno">No educators in this room yet.</p>'}
+  return `${U.head('Educators','In','Out')}${x.edu.map(e=>{const a=e.a,[o,c]=a.in?(a.out||!live?sg(a):['On shift','ok']):[e.off?OFFL[e.off]:live?late:'Absent',''];return U.row(tap==='att'?`data-as="${esc(e.id)}"`:'',e.n,[[e.role,shTidy(e.sh)].filter(Boolean).join(', ')],tmA(a.in),o,c)}).join('')||'<p class="qno">No educators in this room yet.</p>'}
   ${U.head('Children','In','Out')}${x.kids.map(k=>{const a=k.a,g=tap==='kid'?algOf(k.c):'',[o,c]=a.in?sg(a):[CLK.away(a)?'Away':live?late:'Absent',''];return U.row(`${tap==='kid'?'data-kc':'data-ak'}="${esc(k.id)}"`,k.n,[g&&['bad','Allergy: '+g]],tmA(a.in),o,c)}).join('')||'<p class="qno">No children in this room yet.</p>'}`}
 function whoBox(d){const live=d===today,R=[1,2,3].map(r=>attRoom(r,d)),sum=k=>R.reduce((a,x)=>a+x[k],0),nk=R.reduce((a,x)=>a+x.kids.length,0),rm=x=>[ROOMFULL(x.r),`${live?x.here:x.came} of ${x.kids.length}`];
   return live?U.box(`${sum('here')} of ${nk} children here`,[`${sum('ein')} of ${sum('en')} educators in`],R.map(rm).concat([['Away',String(sum('away'))]],sum('gone')?[['Gone home',String(sum('gone'))]]:[])):U.box(`${sum('came')} of ${nk} children attended`,[`${sum('ecame')} of ${sum('en')} educators worked`],R.map(rm).concat([['Absent',String(nk-sum('came'))]]))}
@@ -1412,7 +1418,7 @@ function attDlg(kind,id,d){const kid=kind==='kids',a=(CLK.day(d)[kind]||{})[id]|
     if(iv!==hmA(a.in)){p.in=iso(iv);if(a.in)p.editedIn=true;else if(kid)p.inBy='Admin';else p.editedIn=true}if(ov!==hmA(a.out)){p.out=iso(ov);if(a.out)p.editedOut=true;else if(kid)p.outBy='Admin';else p.editedOut=true}
     if(Object.keys(p).length){CLK.setRec(d,kind,id,p);toast('Time saved.')}closeDlg();render()}}
 /* a note staff see on the iPad, for one day or a few */
-function noteDlg(id){const fr=CLK.nextOpen(today),K=CLK.kids(),c=id&&CLK.child(id);
+function noteDlg(id){const fr=CLK.nextOpen(today),K=me.role==='staff'?CLK.kids().filter(k=>+k.room===myRm()):CLK.kids(),c=id&&CLK.child(id);
   openDlg(`<button class="x" aria-label="Close">×</button><h2>${c?`Note for ${esc(c.first)}`:'Add a note'}</h2><p>Educators see it on the iPad on those days.</p>
   ${c?'':`<div class="fld"><label for="nk">Child</label><select class="inp" id="nk"><option value="">Choose a child</option>${[1,2,3].map(r=>{const L=K.filter(k=>k.room===r);return L.length?`<optgroup label="${esc(ROOMFULL(r))}">${L.map(k=>`<option value="${esc(k.id)}">${esc(k.first+' '+k.last)}</option>`).join('')}</optgroup>`:''}).join('')}</select></div>`}
   <div class="row2 two"><div class="fld"><label for="nf">From</label><input class="inp" type="date" id="nf" min="${today}" value="${fr}"></div><div class="fld"><label for="nt">To</label><input class="inp" type="date" id="nt" min="${today}" value="${fr}"></div></div>
@@ -1509,18 +1515,16 @@ function eduDlg(p){const e=p||{},cur=p?CLK.regShift(p,today):CLK.SHIFTS[0],SH=[.
 CLK.on(()=>{staffSync();if(me&&(me.role==='staff'||(me.role==='admin'&&['home','att','staff'].includes(atab)))&&$('#ov').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))render()});
 staffSync();
 /* ---------- Families: every child, and birthdays by month ---------- */
-let famT='kids',famM=ym,famQ=false;
+let famT='kids',famM=ym,famBR='all';
 const noLogin=()=>{const seen=new Set();return live().filter(f=>!f.signedIn&&!seen.has(f.email)&&seen.add(f.email)).length};
 const pairN=f=>{const a=[f.parent,f.parent2].filter(Boolean);if(a.length<2)return a[0]||'';const l=x=>x.split(' ').slice(1).join(' ');return l(a[0])&&l(a[0])===l(a[1])?a[0].split(' ')[0]+' & '+a[1]:a.join(' & ')};
-const bShort=t=>t.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/,m=>m.slice(0,3));
-function aFam(){const n=noLogin();if(!n)famQ=false;const top=`${admT('Our','families.')}<div class="q qpg"><div class="qtr">${U.tabs([['kids','Children'],['bday','Birthdays']],famT,'data-ft')}${famT==='kids'?'<button type="button" class="qk" id="fadd">+ Add a family</button>':''}</div>`;
-  if(famT==='bday')return `${top}${U.bar(esc(fMon(famM)),'data-fb',famM<=monAdd(ym,-6),famM>=monAdd(ym,12),'month')}${U.bdays(famM,'data-fk',(k,d,t)=>t!==3||k.room===3?'':k.moveOk?['ok','Preschool spot confirmed'+(k.moveDate?', starts '+fShort(k.moveDate):'')]:['due','Preschool spot not confirmed'])}</div>`;
-  const F=live().filter(f=>(payRoom==='all'||f.room===payRoom)&&(!famQ||!f.signedIn)).sort((a,b)=>a.child.localeCompare(b.child)),rooms=payRoom==='all'?[1,2,3]:[payRoom];
+function aFam(){const n=noLogin();if(!n&&famT==='wait')famT='kids';const famQ=famT==='wait';const top=`${admT('Our','families.')}<div class="q qpg"><div class="qtr">${U.tabs([['kids','Children'],['bday','Birthdays']].concat(n?[['wait','Not Signed In ('+n+')']]:[]),famT,'data-ft')}${famT==='kids'?'<button type="button" class="qk" id="fadd">+ Add a family</button>':''}</div>`;
+  if(famT==='bday')return `${top}${U.tabs([['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']],famBR,'data-br','Room')}${U.bar(esc(fMon(famM)),'data-fb',famM<=monAdd(ym,-6),famM>=monAdd(ym,12),'month')}${U.bdays(famM,'data-fk',(k,d,t)=>t!==3||k.room===3?'':k.moveOk?['ok','Preschool spot confirmed'+(k.moveDate?', starts '+fShort(k.moveDate):'')]:['due','Preschool spot not confirmed'],famBR==='all'?0:famBR)}</div>`;
+  const F=live().filter(f=>(famQ?!f.signedIn:payRoom==='all'||f.room===payRoom)).sort((a,b)=>a.child.localeCompare(b.child)),rooms=famQ?[1,2,3].filter(r=>F.some(f=>f.room===r)):payRoom==='all'?[1,2,3]:[payRoom];
   const row=f=>{const c=kidOf(f),g=algOf(c),D=c.docs||{},mi=CLK.KDOCS.filter(([k])=>!CLK.hasFile(D[k])).map(x=>x[1]);
-    return U.line(`data-fo="${f.id}"`,f.child,[pairN(f),g&&['bad','Allergy: '+g],mi.length&&['bad',mi.join(' and ')+' missing'],!f.signedIn&&(f.invitedAt?'Invite sent '+fShort(f.invitedAt):['bad','Not invited'])],bShort(CLK.bdayText(c)))};
-  return `${top}${n?`<button type="button" class="hms fnl" id="fnl">${nic('fam',24)}<span>${famQ?'Showing families who haven\'t signed in':`${n} ${n===1?'family hasn\'t':'families haven\'t'} signed in yet`}</span>${famQ?'<em>Show everyone</em>':GO}</button>`:''}
-  ${U.tabs([['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']],payRoom,'data-prm','Room')}
-  ${rooms.map(r=>{const L=F.filter(f=>f.room===r);return `<div class="qth one"><b>${esc(ROOMFULL(r))}</b><span>${L.length} ${L.length===1?'child':'children'}</span></div>${L.map(row).join('')||`<p class="qno">${famQ?'Everyone here has signed in.':'No families yet.'}</p>`}`}).join('')}</div>`}
+    return U.line(`data-fo="${f.id}"`,f.child,[pairN(f),g&&['bad','Allergy: '+g],mi.length&&['bad',mi.length>1?mi.length+' forms missing':mi[0]+' missing'],!f.signedIn&&(f.invitedAt?['inv','Invite sent '+fShort(f.invitedAt)]:['bad','Not invited'])],U.bd(c))};
+  return `${top}${famQ?`<p class="qno">${n===1?'This family hasn\'t':'These families haven\'t'} signed in to the portal yet. Tap a name to send the invite again.</p>`:U.tabs([['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']],payRoom,'data-prm','Room')}
+  ${rooms.map(r=>{const L=F.filter(f=>f.room===r);return `<div class="qth one"><b>${esc(ROOMFULL(r))}</b><span>${L.length} ${L.length===1?'child':'children'}</span></div>${L.map(row).join('')||`<p class="qno">No families yet.</p>`}`}).join('')}</div>`}
 /* the application a family filled in goes with the child when they enrol */
 const appDoc=e=>({name:'Application - '+e.child+'.pdf',sample:true,title:'Application',who:e.child,at:new Date().toISOString(),lines:[e.bday&&'Birthday: '+fMed(e.bday),'Program: '+GRPL[grpOf(e)],e.start&&'Wanted to start: '+mLab(e.start),'Days: '+(e.days||'Mon-Fri').replace('–','-'),...eParents(e).map(([n,em,ph])=>'Parent: '+[n,em,ph].filter(Boolean).join(', '))].filter(Boolean)});
 
@@ -1561,8 +1565,8 @@ function reqSec(){const L=newReq();return L.length?`<div class="q qpg">${U.h2('T
 
 /* ---------- everything new on the director's pages, wired ---------- */
 function xWire(){const on=(q,f)=>$$(q).forEach(b=>b.onclick=()=>f(b.dataset,b)),up=()=>{render();window.scrollTo(0,0)};
-  on('[data-ft]',d=>{famT=d.ft;famM=ym;up()});on('[data-fb]',d=>{famM=monAdd(famM,+d.fb);render()});on('[data-fk]',d=>{const f=live().find(x=>x.childId===d.fk);if(f)famInfo(f)});
-  if($('#fnl'))$('#fnl').onclick=()=>{famQ=!famQ;payRoom='all';render()};if($('#hlate'))$('#hlate').onclick=lateDlg;if($('#hreq'))$('#hreq').onclick=()=>{atab='staff';stV='to';up()};
+  on('[data-ft]',d=>{famT=d.ft;famM=ym;famBR='all';up()});on('[data-br]',d=>{famBR=d.br==='all'?'all':+d.br;render()});on('[data-fb]',d=>{famM=monAdd(famM,+d.fb);render()});on('[data-fk]',d=>{const f=live().find(x=>x.childId===d.fk);if(f)famInfo(f)});
+  if($('#hlate'))$('#hlate').onclick=lateDlg;if($('#hreq'))$('#hreq').onclick=()=>{atab='staff';stV='to';up()};
   on('[data-sw]',d=>{const a=addD(monOf(shD),7*d.sw);let x=a;for(let i=0;i<5&&!opnDay(x);i++)x=addD(x,1);shD=x>addD(a,4)?a:x;render()});on('[data-sd]',d=>{shD=d.sd;render()});on('[data-sh]',d=>shiftDlg(d.sh,shD));on('[data-sa]',d=>coverDlg(+d.sa,shD));
   on('[data-ra]',d=>{const r=S.offReq.find(x=>x.id===d.ra);r.st='yes';S.off=S.off||[];S.off.push({id:'o'+Date.now(),sid:r.sid,type:r.type,from:r.from,to:r.to,req:r.id});save();render();toast('Approved. '+CLK.person(r.sid).name.split(' ')[0]+' will see it in their login.')});
   on('[data-rn]',d=>{const r=S.offReq.find(x=>x.id===d.rn);r.st='no';save();render();toast('Declined. '+CLK.person(r.sid).name.split(' ')[0]+' will see it in their login.')});
@@ -1576,9 +1580,12 @@ function pinSDlg(){const o=pinSOn()||{text:'',until:addD(today,14)};openDlg(`<bu
 
 /* ---------- the staff login: what families see, plus the children and their own shifts ---------- */
 const ALLR=[1,2,3].map(r=>({id:'room'+r,room:r,childFirst:'Room '+r,parent:'',email:''}));
-let stab='home',skT='today',skR=0,skM=ym,swA='';
+let stab='home',skT='today',skM=ym,swA='';
 const meS=()=>{const p=CLK.person(me.sid);return p&&p.active!==false?Object.assign({id:me.sid},p):null};
-function staffIn1(em,pw){const p=CLK.staff().find(x=>(x.email||'').toLowerCase()===em);if(!p)return 0;if(pw!==PW)return 1;setMe({role:'staff',sid:p.id,em,who:p.name});stab='home';skT='today';skR=0;swA='';view=null;calM=ym;return 2}
+/* an educator sees their own room, or the room they are covering today */
+const myRm=()=>CLK.roomFor(CLK.person(me.sid),opnDay(today)||attAny(today)?today:CLK.nextOpen(today))||1;
+function rmBox(r){const x=attRoom(r,today);return U.box(`${x.here} of ${x.kids.length} children here`,[x.away?x.away+(x.away===1?' child away':' children away'):'',x.gone?x.gone+' gone home':'',`${x.ein} of ${x.en} educators in`])}
+function staffIn1(em,pw){const p=CLK.staff().find(x=>(x.email||'').toLowerCase()===em);if(!p)return 0;if(pw!==PW)return 1;setMe({role:'staff',sid:p.id,em,who:p.name});stab='home';skT='today';swA='';view=null;calM=ym;return 2}
 function stSide(cur){const N=myNews(ALLR)[0],nw=N&&!nwSeen().includes(N.id);
   return `<div class="psd"><a class="plg" href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a>
   <nav id="pnav" class="pnv" aria-label="Staff portal">${[['home','Home','home'],['kids','Children','fam'],['cal','Calendar','cal'],['news','Newsletters','news'],['shift','Shifts','clk']].map(([k,n,ic])=>`<button type="button" data-st="${k}" ${cur===k?'class="on" aria-current="page"':''}><span class="pnc">${nic(ic)}${k==='news'&&nw?'<i class="pnd"></i>':''}</span><span>${n}${k==='news'&&nw?'<span class="sr">, new</span>':''}</span></button>`).join('')}</nav>
@@ -1589,15 +1596,15 @@ function shiftBox(p){const w=opnDay(today)&&!CLK.offWhy(p,today),done=w&&(CLK.da
 const pinS=(l,t)=>`<section class="ppin" aria-label="Pinned note">${PIN}<div><b>${l}</b><p>${esc(t)}</p></div></section>`;
 function sHome(p){const d=opnDay(today)?today:CLK.nextOpen(today),r=CLK.roomFor(p,d)||1,N=CLK.dayNotes(d,r),nl=myNews(ALLR)[0],ev=nxtEv(ALLR).slice(0,3).map(nowEv),fi=p.name.split(' ')[0],sp=pinSOn(),fp=pinOn(),I=CLK.docIssues(p).filter(x=>x.s!=='miss');
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:${fi.length}">Hi, <em>${esc(fi)}!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
-  ${shiftBox(p)}${I.map(x=>`<button type="button" class="hms" data-st="shift">${nic('staff',24)}<span>Your ${esc(x.t)}</span>${GO}</button>`).join('')}${sp?pinS('For staff',sp.text):''}${fp?pinS('For families',[fp.text,fp.more].filter(Boolean).join('. ')):''}
+  ${shiftBox(p)}${I.map(x=>`<button type="button" class="hms" data-st="shift">${nic('staff',24)}<span>Your ${esc(x.t)}</span>${GO}</button>`).join('')}${CLK.lastShift(p.id)&&CLK.stillHere().length?`<button type="button" class="hms" data-sl="1">${nic('fam',24)}<span>${CLK.stillHere().length===1?'1 child is':CLK.stillHere().length+' children are'} still here</span>${GO}</button>`:''}${sp?pinS('For staff',sp.text):''}${fp?pinS('For families',[fp.text,fp.more].filter(Boolean).join('. ')):''}
   <div class="q">${U.h2(d===today?'Today’s':wdL(d)+'’s','Notes.','<button type="button" class="qk" data-nn="1">+ Add a note</button>')}${U.notes(N,'data-kc')||`<p class="qno">No notes for Room ${r} yet.</p>`}</div>
   <div class="hcl"><div class="hc1"><section class="hnw">${secT('Latest','newsletter.')}<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
   <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>evRow(e,i,forWho(e,ALLR))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
-function sKids(p){const r=skR||CLK.roomFor(p,today)||1,rt=U.tabs([1,2,3].map(x=>[x,'Room '+x]),r,'data-sr','Room'),shut=!opnDay(today)&&!attAny(today),b={
-  today:()=>shut?`<div class="hop shut"><b>Clarke is closed today</b><span>Sign-ins show here when we reopen ${esc(fLong(CLK.nextOpen(today)))}</span></div>`:`${whoBox(today)}${U.h2('Who’s','Here.')}${rt}${whoTable(today,r,'kid')}`,
-  list:()=>`${rt}${CLK.kids().filter(k=>+k.room===r).map(k=>U.line(`data-kc="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],bShort(CLK.bdayText(k)))).join('')||'<p class="qno">No children in this room yet.</p>'}`,
-  bday:()=>`${U.bar(esc(fMon(skM)),'data-sm2',skM<=monAdd(ym,-6),skM>=monAdd(ym,12),'month')}${U.bdays(skM,'data-kc')}`}[skT]();
-  return `<div class="pg nar">${secT('Our','children.')}<div class="q">${U.tabs([['today','Today'],['list','Full List'],['bday','Birthdays']],skT,'data-sk')}${b}</div></div>`}
+function sKids(p){const r=myRm(),shut=!opnDay(today)&&!attAny(today),cov=r!==+p.room,b={
+  today:()=>shut?`<div class="hop shut"><b>Clarke is closed today</b><span>Sign-ins show here when we reopen ${esc(fLong(CLK.nextOpen(today)))}</span></div>`:`${rmBox(r)}${CLK.lastShift(p.id)?U.still('data-kc'):''}${U.h2('Who’s','Here.')}${whoTable(today,r,'kid')}`,
+  list:()=>CLK.kids().filter(k=>+k.room===r).map(k=>U.line(`data-kc="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],U.bd(k))).join('')||'<p class="qno">No children in this room yet.</p>',
+  bday:()=>`${U.bar(esc(fMon(skM)),'data-sm2',skM<=monAdd(ym,-6),skM>=monAdd(ym,12),'month')}${U.bdays(skM,'data-kc','',r)}`}[skT]();
+  return `<div class="pg nar">${secT('Room '+r,'children.')}<div class="q">${cov?`<p class="qno qcv">You're covering Room ${r} today, so you see their children.</p>`:''}${U.tabs([['today','Today'],['list','Full List'],['bday','Birthdays']],skT,'data-sk')}${b}</div></div>`}
 function sShifts(p){if(!swA)swA=monOf(CLK.nextOpen(today));const D=[0,1,2,3,4].map(i=>addD(swA,i)),st=d=>!opnDay(d)?{t:'Closed',x:evT(holName(d)||(brkOn(d)||{}).name||'')}:CLK.offWhy(p,d)?{t:OFFL[CLK.offWhy(p,d)],x:''}:!CLK.shiftFor(p,d)||(p.start&&p.start>d)?{t:'No shift yet',x:''}:{t:CLK.shf(CLK.shiftFor(p,d)),x:'Room '+CLK.roomFor(p,d),c:chg(p,d)?'Changed for this day':'',m:CLK.shiftMin(CLK.shiftFor(p,d))},W=D.map(d=>({d,...st(d)})),m=W.reduce((s,w)=>s+(w.m||0),0),n=W.filter(w=>w.m).length,hr=Math.round(m/6)/10;
   const mine=(S.off||[]).filter(o=>o.sid===p.id&&o.to>=today),rq=(S.offReq||[]).filter(r=>r.sid===p.id&&r.to>=today&&r.st!=='yes'),I=CLK.docIssues(p);
   return `<div class="pg nar">${secT('My','shifts.')}<div class="q">${U.bar(esc(wkLab(swA)),'data-sx',swA<=addD(monOf(today),-28),swA>=addD(monOf(today),182),'week')}
@@ -1619,7 +1626,7 @@ function renderStaff(r){const p=meS();if(!p){setMe(null);return render()}documen
   on('[data-st]',d=>go(d.st));$$('[data-go]').forEach(b=>b.onclick=()=>{const rep=b.dataset.rep;go(b.dataset.go);if(rep){shOp=1;render()}});on('[data-news]',d=>{view={news:d.news};render();window.scrollTo(0,0)});if($('#bk'))$('#bk').onclick=()=>go('news');
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news),b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
   on('[data-cm]',d=>{calM=monAdd(calM,+d.cm);render()});$$('.cpn [data-cd]').forEach(b=>b.onclick=()=>calHit(ALLR,b.dataset.cd));
-  on('[data-kc]',d=>kidCard(d.kc));on('[data-nn]',()=>noteDlg(null));on('[data-sk]',d=>{skT=d.sk;skM=ym;render()});on('[data-sr]',d=>{skR=+d.sr;render()});on('[data-sm2]',d=>{skM=monAdd(skM,+d.sm2);render()});on('[data-sx]',d=>{swA=addD(swA,7*d.sx);render()});
+  on('[data-kc]',d=>kidCard(d.kc));on('[data-nn]',()=>noteDlg(null));on('[data-sk]',d=>{skT=d.sk;skM=ym;render()});on('[data-sl]',()=>{skT='today';go('kids')});on('[data-sm2]',d=>{skM=monAdd(skM,+d.sm2);render()});on('[data-sx]',d=>{swA=addD(swA,7*d.sx);render()});
   if($('#ask'))$('#ask').onclick=askDlg;on('[data-rc]',d=>{S.offReq=S.offReq.filter(x=>x.id!==d.rc);save();render()})}
 /* sample birthdays are the same in every login, with one on the next open day */
 (()=>{famV3();if(S.bdV)return;S.bdV=1;const n=CLK.nextOpen(today);[['k6',n,2],['k10',CLK.nextOpen(addD(n,3)),2],['k30',CLK.nextOpen(addD(n,8)),4]].forEach(([c,d,y])=>{const f=live().find(x=>x.childId===c);if(f&&d.slice(5)!=='02-29'&&(f.room===3)===(y>3))f.bday=(+d.slice(0,4)-y)+d.slice(4)});save()})();
@@ -2292,7 +2299,7 @@ button.tr{cursor:default}
 @media (max-width:760px){.famr.fmr{display:grid;grid-template-columns:minmax(0,1fr) auto 10px;gap:2px 12px}.famr.fmr>span:first-child{display:contents}.famr.fmr b{grid-column:1;grid-row:1}.famr.fmr .tx{grid-column:2;grid-row:1}.famr.fmr .ti-ch{grid-column:3;grid-row:1/3;align-self:center}.famr.fmr small{grid-column:1/3;grid-row:2;margin:0}}
 
 /* 72: calendar colours */
-.dt.kr,.kr{background:#b5524a!important}.dt.ky,.ky{background:#dcb56c!important}.dt.ky{color:var(--n)!important}
+.dt.kr,.kr{background:#b5524a!important}.dt.ky,.ky{background:#f8cf5a!important}.dt.ky{color:var(--n)!important}
 .ckey{display:flex;flex-wrap:wrap;gap:6px 20px;margin:2px 0 18px;font-size:14.5px;font-weight:540;color:var(--soft)}
 .ckey span,.kpick label{display:inline-flex;align-items:center;gap:7px}
 .ckey i,.kpick i{width:13px;height:13px;border-radius:4px;flex:none}
@@ -2945,7 +2952,7 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 .fbtp{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}.fbh{display:flex;align-items:baseline;gap:9px;margin:30px 0 0;padding:0 0 9px;border-bottom:2px solid var(--n);font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.3;color:var(--n)}.fbh small{font-size:16px;font-weight:450;letter-spacing:0;color:var(--soft)}.fbe{margin:0;padding:16px 0;font-size:17px;color:var(--soft)}
 .fbh::before,.fbd.new .ddb::before,.fbd.rev .ddb::before,.fbd.res .ddb::before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:var(--g)}.fbh::before{align-self:center}.fbh.new::before,.fbd.new .ddb::before{background:var(--o)}.fbh.rev::before,.fbd.rev .ddb::before{background:#4676b0}
 .fbr{display:flex;gap:18px;padding:17px 0 15px;border-bottom:1px solid var(--ln2)}.fbr .t{flex:1;min-width:0}.fbn{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.fbn b{font-size:18px;font-weight:600;color:var(--n)}.fbn span{font-size:16px;color:var(--soft)}.fbn span+span::before{content:'·';margin:0 5px 0 -5px}.fbr p{margin:3px 0 0;max-width:none;font-size:17px;line-height:1.45;color:var(--n);white-space:pre-line;overflow-wrap:anywhere}.fbr p.yr{margin-top:7px;color:var(--soft);font-size:16px}
-.fbt{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}.fbt.love{background:var(--g)}.fbt.idea{background:#dcb56c;color:var(--n)}.fbt.talk{background:#fde4cb;color:#a34a06}.fbt.fb{background:#dfe7f5;color:var(--n)}
+.fbt{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}.fbt.love{background:var(--g)}.fbt.idea{background:#f8cf5a;color:var(--n)}.fbt.talk{background:#fde4cb;color:#a34a06}.fbt.fb{background:#dfe7f5;color:var(--n)}
 .fbr .ac{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;margin-top:6px;min-height:36px}.fbr .ac>button,.fbo{padding:6px 0;border:0;background:none;font-size:16.5px;font-weight:450;color:var(--gd)}.fbr .cl{display:inline-flex;align-items:center;gap:7px;font-size:16.5px;font-weight:450;color:var(--gd);text-decoration:none!important}.fbr .ac .fbd{margin-left:auto}.fbo{margin-top:8px}
 .fbd .ddb{gap:9px;padding:6px 0;font-size:16.5px;font-weight:540;letter-spacing:0}.fbd .ddb span{min-width:0;text-align:left}.fbd .ddb svg{width:13px;height:auto}.fbd .ddm{left:auto;right:-8px;transform:none;width:210px}.fbr .fbd .ddm{width:158px}
 #dlg .fbq{padding-left:14px;border-left:3px solid #c9d9b4;white-space:pre-line;overflow-wrap:anywhere}
@@ -3094,8 +3101,15 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 /* Upcoming spots: round dots, since a square looks like something to tick. green is open, orange is offered, grey is taken */
 .scn .sav::before,.scn .sof::before,.scn .stk::before{width:10px;height:10px;border-radius:50%;box-shadow:none}.scn .sav::before{background:var(--g)}.scn .stk::before{background:#aab6c9}.scn .sav{color:var(--gd)}.scn em.stk{color:var(--soft);font-weight:540!important}
 /* 151: full months with days gone by in grey, delete on Parent Feedback, one family of icons */
-.k .ccd .bgr.bgr i.pst{background:#eef1f6!important;color:#5f6c88!important}
-.cd.pst .ek.ek{background:#eef1f6!important;color:#5f6c88!important;font-weight:450}.cd.pst .ek em{display:none}
+.k .ccd .bgr.bgr i.dpst.g,.cd.dpst .ek.ek.g,.dt.dpst.dpst.g{background:#dfebd2!important;color:#55733b!important}.dt.dpst.dpst.g small,.dt.dpst.dpst.g b{color:#55733b!important}
+.k .ccd .bgr.bgr i.dpst.kr,.cd.dpst .ek.ek.kr,.dt.dpst.dpst.kr{background:#f3dcd9!important;color:#914c45!important}.dt.dpst.dpst.kr small,.dt.dpst.dpst.kr b{color:#914c45!important}
+.k .ccd .bgr.bgr i.dpst.ky,.cd.dpst .ek.ek.ky,.dt.dpst.dpst.ky{background:#fdf1cb!important;color:#80631a!important}.dt.dpst.dpst.ky small,.dt.dpst.dpst.ky b{color:#80631a!important}
+.k .ccd .bgr.bgr i.dpst.n,.cd.dpst .ek.ek.n,.dt.dpst.dpst.n{background:#dde3ee!important;color:#465680!important}.dt.dpst.dpst.n small,.dt.dpst.dpst.n b{color:#465680!important}
+.k .ccd .bgr.bgr i.dpst.kt,.cd.dpst .ek.ek.kt,.dt.dpst.dpst.kt{background:#fef1e4!important;color:#9a6236!important}.dt.dpst.dpst.kt small,.dt.dpst.dpst.kt b{color:#9a6236!important}
+.k .ccd .bgr.bgr i.dpst.kb,.cd.dpst .ek.ek.kb,.dt.dpst.dpst.kb{background:#dae5f3!important;color:#3f6391!important}.dt.dpst.dpst.kb small,.dt.dpst.dpst.kb b{color:#3f6391!important}
+.k .ccd .bgr.bgr i.dpst.kv,.cd.dpst .ek.ek.kv,.dt.dpst.dpst.kv{background:#edf1f8!important;color:#5f6c88!important}.dt.dpst.dpst.kv small,.dt.dpst.dpst.kv b{color:#5f6c88!important}
+.cd.dpst .ek em{display:none}.ckey i.dp{background:linear-gradient(135deg,#dfebd2 50%,#fdf1cb 50%);box-shadow:inset 0 0 0 1px #d3dcc4}
+.evp .t>span{display:block}.cgd .t .lnkb,.evp .t .lnkb{display:inline-block;margin-top:5px;font-size:16px}
 .ddm li.ddx{position:relative;margin-top:13px;color:#b0423a}.ddm li.ddx::before{content:'';position:absolute;left:6px;right:6px;top:-7px;border-top:1px solid var(--ln2)}.ddm li.ddx.at{background:#faeeec}
 .fbt.fbt{width:48px;height:48px;border-radius:14px}.fbt.talk{background:#f9e9e7;color:#a5443b}.fbt.idea{background:#faf0da;color:#7d5a14}.fbt.love{background:#e8f0dc;color:#4a7327}.fbt.fb{background:#e6ecf6;color:#2f5688}
 @media (max-width:760px){.fbt.fbt{width:42px;height:42px;border-radius:13px}.fbt svg{width:21px;height:21px}}

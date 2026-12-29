@@ -211,7 +211,13 @@ function pickFile(cb,err){const i=document.createElement('input');i.type='file';
 
 readOv();rebuild();
 addEventListener('storage',e=>{if(e.key===SK||e.key===PK||e.key===null){if(e.key===null)ov={v:1,d:{}};readOv();rebuild();tell()}});
-window.CLK={kids,staff,child:id=>store['children/'+id],person:id=>store['staff/'+id],settings:()=>store['settings/main'],day,rec,setDoc,setRec,again,sync:P=>sync(P,true),on:f=>subs.push(f),
+/* the last hour of the day: whoever is on the last shift sees every child who hasn't been picked up, from all rooms */
+const endM=x=>{const v=(shiftFor(x,today())||'').split('-')[1];if(!v)return 0;const[h,m]=v.split(':').map(Number);return h*60+m};
+function lastShift(id){const T=today(),D=day(T),R=D.staff||{},on=staff().filter(x=>!offWhy(x,T)&&shiftFor(x,T)&&(!x.start||x.start<=T)&&!(R[x.id]||{}).out),p=on.find(x=>x.id===id);
+  if(!p||!Object.values(D.kids||{}).some(k=>k&&k.in))return false;
+  const inn=on.filter(x=>(R[x.id]||{}).in),last=Math.max(...(inn.length?inn:on).map(endM)),n=new Date();return endM(p)>=last&&n.getHours()*60+n.getMinutes()>=last-60}
+const stillHere=()=>{const K=day(today()).kids||{};return kids().filter(k=>(K[k.id]||{}).in&&!K[k.id].out).sort((a,b)=>a.room-b.room)};
+window.CLK={lastShift,stillHere,kids,staff,child:id=>store['children/'+id],person:id=>store['staff/'+id],settings:()=>store['settings/main'],day,rec,setDoc,setRec,again,sync:P=>sync(P,true),on:f=>subs.push(f),
   codeCheck,newCode,addNote,delNote,notesOf,away,upcoming,birthday,SHIFTS,shf,shS,shiftFor,worked,paidMin,paidHours,visits,mins,lunch,regShift,dayS,offWhy,roomFor,shiftMin,setDayShift,setShiftFrom,planHours,dayNotes,bdays,nextBday,bdayText,ageText,contacts,calEvents,shutOn,open,nextOpen,addD,today,holName,brk,KDOCS,SDOCS,hasFile,fYr,expState,docIssues,openFile,pickFile,
   firstDay:()=>Object.keys(store).filter(isDay).sort()[0].slice(5)};
 })();
@@ -227,32 +233,38 @@ const date=(d,c)=>`<span class="qt d ${c||''}"><i>${esc(mon(d))}</i><b>${+d.slic
 const GO='<svg class="qgo" viewBox="0 0 10 16" width="9" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const CH=d=>`<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M14.500 5.500 8 12l6.500 6.500':'M9.500 5.500 16 12l-6.500 6.500'}"/></svg>`;
 const h2=(a,b,x)=>`<div class="qh"><h2>${a} <em>${b}</em></h2>${x||''}</div>`;
+const CAKE='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.500h16M5 20.500V13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.500M5 16c1.200 0 1.200 1 2.300 1s1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1M12 11V8.200M12 5.600c.9-.7.9-1.500 0-2.600-.9 1.100-.9 1.900 0 2.600z"/></svg>',ENV='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13.500" rx="2.500"/><path d="M4.500 7.500 12 13l7.500-5.500"/></svg>';
+const ln=l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${l[0]==='inv'?ENV:''}${esc(l[1])}</small>`;
+/* a child's next birthday, on the right of a list */
+const bd=k=>{const b=CLK.nextBday(k);return b&&b.n>0?{h:`<span class="qbd"><b>${CAKE}${esc(b.d===CLK.today()?'Today':short(b.d))}</b><small>Turns ${b.n}</small></span>`}:''};
 /* one row: a tile, a name in bold, then quiet lines. it opens something when it has an attribute */
-const item=(t,name,lines,o={})=>`<${o.at?`button type="button" ${o.at}`:'div'} class="qe">${t}<span class="qx"><b>${esc(name)}</b>${lines.filter(Boolean).map(l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${esc(l[1])}</small>`).join('')}</span>${o.right?`<span class="qs">${esc(o.right)}</span>`:''}${o.at&&!o.noGo?GO:''}</${o.at?'button':'div'}>`;
+const item=(t,name,lines,o={})=>`<${o.at?`button type="button" ${o.at}`:'div'} class="qe">${t}<span class="qx"><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${o.right?`<span class="qs">${esc(o.right)}</span>`:''}${o.at&&!o.noGo?GO:''}</${o.at?'button':'div'}>`;
 const notes=(N,at)=>N.map(n=>item(tile(n.L[0].t),n.name,n.L.map(l=>l.x),{at:at?`${at}="${esc(n.id)}"`:'',noGo:1})).join('');
 const box=(big,lines,rows)=>`<div class="qb"><div class="qbt"><span class="qok">${svg('<path d="M5 12.500 10 17 19 7"/>',28,3)}</span><span><b>${esc(big)}</b>${lines.filter(Boolean).map(l=>`<small>${esc(l)}</small>`).join('')}</span></div>${rows&&rows.length?`<div class="qbr">${rows.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('')}</div>`:''}</div>`;
 const tabs=(L,on,at,lab)=>`<div class="qtb" role="group" aria-label="${esc(lab||'View')}">${L.map(([k,t])=>`<button type="button" ${at}="${esc(k)}" aria-pressed="${String(on)===String(k)}">${esc(t)}</button>`).join('')}</div>`;
 const head=(t,a,b)=>`<div class="qth"><b>${esc(t)}</b><span>${esc(a||'')}</span><span>${esc(b||'')}</span></div>`;
 /* name, in and out */
-const row=(at,name,lines,a,b,c)=>`<${at?`button type="button" ${at}`:'div'} class="qr"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${esc(l[1])}</small>`).join('')}</span><span class="qv">${esc(a)}</span><span class="qv ${c||''}">${esc(b)}</span></${at?'button':'div'}>`;
+const row=(at,name,lines,a,b,c)=>`<${at?`button type="button" ${at}`:'div'} class="qr"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span><span class="qv">${esc(a)}</span><span class="qv ${c||''}">${esc(b)}</span></${at?'button':'div'}>`;
 /* a plain list line: name on the left, one thing on the right */
-const line=(at,name,lines,r,rc)=>`<${at?`button type="button" ${at}`:'div'} class="ql"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${esc(l[1])}</small>`).join('')}</span>${r?`<span class="qv ${rc||''}">${esc(r)}</span>`:''}</${at?'button':'div'}>`;
+const line=(at,name,lines,r,rc)=>`<${at?`button type="button" ${at}`:'div'} class="ql${r&&r.h?' bd':''}"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${r&&r.h?r.h:r?`<span class="qv ${rc||''}">${esc(r)}</span>`:''}</${at?'button':'div'}>`;
 const bar=(t,at,lo,hi,w)=>`<div class="qm"><button type="button" ${at}="-1" aria-label="Earlier ${w}" ${lo?'disabled':''}>${CH(-1)}</button><b>${t}</b><button type="button" ${at}="1" aria-label="Later ${w}" ${hi?'disabled':''}>${CH(1)}</button></div>`;
 const monthName=m=>new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'}),monAdd=(m,n)=>{const d=new Date(m+'-15T12:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const KO=['cl','pa','im','ev'],KN={cl:'Closed',im:'Important date',pa:'Celebration',ev:'Special day'};
 /* a whole month, first day to last. days that have passed are lighter */
 function month(m){const T=CLK.today(),E=CLK.calEvents(),[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
   for(let d=1;d<=n;d++){const k=m+'-'+String(d).padStart(2,'0'),D=E.filter(e=>e.k==='cl'?CLK.shutOn(e,k):e.d===k),top=KO.find(x=>D.some(e=>e.k===x)),w=new Date(k+'T12:00').getDay();c+=`<span class="${top?'k '+top:w%6?'':'w'}${k<T?' p':''}${k===T?' t':''}"${D.length?` title="${esc(D.map(e=>e.t).join(', '))}"`:''}>${d}</span>`}
-  return `<div class="qcal">${bar(esc(monthName(m)),'data-qm',m<=monAdd(T.slice(0,7),-6),m>=monAdd(T.slice(0,7),12),'month')}<div class="qcg"><em>Sun</em><em>Mon</em><em>Tue</em><em>Wed</em><em>Thu</em><em>Fri</em><em>Sat</em>${c}</div></div><div class="qkey">${KO.map(k=>`<span><i class="${k}"></i>${KN[k]}</span>`).join('')}</div>`}
+  return `<div class="qcal">${bar(esc(monthName(m)),'data-qm',m<=monAdd(T.slice(0,7),-6),m>=monAdd(T.slice(0,7),12),'month')}<div class="qcg"><em>Sun</em><em>Mon</em><em>Tue</em><em>Wed</em><em>Thu</em><em>Fri</em><em>Sat</em>${c}</div></div><div class="qkey">${KO.map(k=>`<span><i class="${k}"></i>${KN[k]}</span>`).join('')}${E.some(e=>e.d<T&&e.d.slice(0,7)<=m&&e.end.slice(0,7)>=m)?'<span><i class="dp"></i>Past event</span>':''}</div>`}
 const closedTx=e=>e.end===e.d?'Centre closed '+long(e.d):'Centre closed until '+long(e.end)+', '+short(e.end);
 function coming(m){const T=CLK.today(),E=CLK.calEvents().filter(e=>e.end>=T),br=E.filter(e=>e.k==='cl'&&!e.stat),L=E.filter(e=>!(e.stat&&br.some(b=>b.d<=e.d&&e.d<=b.end))&&(e.d.slice(0,7)===m||(e.d.slice(0,7)<m&&e.end.slice(0,7)>=m)));
   if(m===T.slice(0,7)&&L.length<3)E.filter(e=>!L.includes(e)&&e.d.slice(0,7)>m&&!(e.stat&&br.some(b=>b.d<=e.d&&e.d<=b.end))).slice(0,3-L.length).forEach(e=>L.push(e));
   return L.map(e=>item(date(e.d<T?T:e.d,e.k),e.t,e.k==='cl'?[closedTx(e)]:[long(e.d),[e.x,e.to==='all'||!e.to?'':'Room '+e.to].filter(Boolean).join(', ')])).join('')||'<p class="qno">Nothing planned this month.</p>'}
 /* birthdays, month by month */
-const bdays=(m,at,extra)=>CLK.bdays(m).map(({k,d,n})=>item(date(d,'bd'),k.first+' '+k.last,[(d<CLK.today()?'Turned ':'Turns ')+n+(d===CLK.today()?' today':''),extra?extra(k,d,n):''],{at:at?`${at}="${esc(k.id)}"`:'',noGo:1,right:'Room '+k.room})).join('')||'<p class="qno">No birthdays this month.</p>';
+const bdays=(m,at,extra,room)=>CLK.bdays(m).filter(x=>!room||+x.k.room===room).map(({k,d,n})=>item(date(d,'bd'),k.first+' '+k.last,[(d<CLK.today()?'Turned ':'Turns ')+n+(d===CLK.today()?' today':''),extra?extra(k,d,n):''],{at:at?`${at}="${esc(k.id)}"`:'',noGo:1,right:room?'':'Room '+k.room})).join('')||`<p class="qno">No birthdays${room?' in Room '+room:''} this month.</p>`;
 const algOf=k=>k&&k.allergy&&(k.allergyList||'').trim()?k.allergyList.trim():'';
 /* facts about one child, in a pop-up */
 const kid=k=>{const b=CLK.bdayText(k),g=algOf(k);return `<div class="qf">${b?`<div><span>Birthday</span><b>${esc(b)}</b></div>`:''}<div><span>Allergies</span><b${g?' class="bad"':''}>${esc(g||'None')}</b></div></div>`};
 const picks=k=>{const L=CLK.contacts(k);return `<div class="qp"><h3>Who can pick up</h3>${L.map(p=>`<div><span><b>${esc(p.name)}</b><small>${esc(p.rel)}</small></span>${p.phone?`<a href="tel:${esc(p.phone.replace(/[^\d+]/g,''))}">${esc(p.phone)}</a>`:''}</div>`).join('')||'<p>Parents only. No one else is on the list.</p>'}</div>`};
-window.CLKUI={esc,tile,date,h2,item,notes,box,tabs,head,row,line,bar,month,coming,bdays,monthName,monAdd,kid,picks,algOf,GO,closedTx};
+/* children from every room who haven't been picked up, for the last shift */
+const still=at=>{const L=CLK.stillHere(),nm=p=>/^(Parent|Authorized pickup)$/.test(p.rel)?p.name:p.rel+' '+p.name;return L.length?h2('Still','Here.',`<span class="qv">${L.length} ${L.length===1?'child':'children'}</span>`)+L.map(k=>line(`${at}="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)],'Pick-up: '+(CLK.contacts(k).map(nm).join(', ')||'parents only')],'Room '+k.room)).join(''):`<div class="qall">${box('Everyone has been picked up',['No children are here now'])}</div>`};
+window.CLKUI={bd,still,esc,tile,date,h2,item,notes,box,tabs,head,row,line,bar,month,coming,bdays,monthName,monAdd,kid,picks,algOf,GO,closedTx};
 })();

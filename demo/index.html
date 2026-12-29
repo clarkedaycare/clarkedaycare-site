@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=2">
+<link rel="stylesheet" href="/demo/look.css?v=3">
 <style>
 /* The iPad at the door: parents sign children in and out, educators clock in and see their room.
    Same look as the family portal: white, navy lines, light green bands, Outfit. */
@@ -97,7 +97,7 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 </header>
 <main class="wrap"><section class="view" id="view"></section></main>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=2"></script>
+<script src="/demo/data.js?v=3"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -110,7 +110,7 @@ const fD=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'
 const GO='<svg class="go" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const IC=(p,s)=>`<span class="ci"><svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;
 const FAM='<circle cx="9" cy="8.300" r="3.300"/><path d="M3 19.500c.500-3.400 2.900-5.300 6-5.300s5.500 1.900 6 5.300M15.600 5.300a3.200 3.200 0 0 1 0 6M17.600 14.600c1.900.700 3.100 2.400 3.400 4.900"/>',CLKI='<circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/>';
-let today=key(new Date()),view='home',fam='',who=null,rTab='today',rRoom=1,bMon='',cMon='';const U=CLKUI;
+let today=key(new Date()),view='home',fam='',who=null,rTab='today',bMon='',cMon='';const U=CLKUI;
 const kidRec=id=>(CLK.day(today).kids||{})[id]||{},edRec=id=>(CLK.day(today).staff||{})[id]||{};
 const algOf=k=>k.allergy&&(k.allergyList||'').trim()?k.allergyList.trim():'';
 const write=(kind,id,p)=>{const ok=CLK.setRec(today,kind,id,p);if(!ok)banner('That didn\'t save. Please tell Fara.');return ok};
@@ -131,7 +131,7 @@ function render(){const el=$('#view');if(view==='family'&&!famKids().length)view
   el.innerHTML=view==='family'?vFamily():view==='room'?vRoom():vHome();
   if(view==='home'){$('#gp').onclick=parentCode;$('#ge').onclick=staffCode}
   $$('[data-fk]').forEach(b=>b.onclick=()=>tapKid(b.dataset.fk));$$('[data-k]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.k));if($('#out'))$('#out').onclick=()=>go('home');
-  $$('[data-tb]').forEach(b=>b.onclick=()=>{rTab=b.dataset.tb;const m=today.slice(0,7);if(rTab==='bday')bMon=m;if(rTab==='cal')cMon=m;if(rTab==='kids')rRoom=myRoom();render();window.scrollTo(0,0)});$$('[data-rr]').forEach(b=>b.onclick=()=>{rRoom=+b.dataset.rr;render()});
+  $$('[data-tb]').forEach(b=>b.onclick=()=>{rTab=b.dataset.tb;const m=today.slice(0,7);if(rTab==='bday')bMon=m;if(rTab==='cal')cMon=m;render();window.scrollTo(0,0)});
   $$('[data-qb]').forEach(b=>b.onclick=()=>{bMon=U.monAdd(bMon,+b.dataset.qb);render()});$$('[data-qm]').forEach(b=>b.onclick=()=>{cMon=U.monAdd(cMon,+b.dataset.qm);render()});$$('[data-n]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.n))}
 function vHome(){const h=new Date().getHours();return `<div class="hello"><h1>Good <em>${h<12?'Morning!':h<17?'Afternoon!':'Evening!'}</em></h1><img src="/img/bear-sweater.webp" width="440" height="621" alt="Clarke the bear waving"></div>
   <button type="button" class="hc" id="gp">${IC(FAM,42)}<span><b>Parents</b><small>Enter your family code to sign in or out</small></span>${GO}</button>
@@ -173,13 +173,14 @@ function pToday(){const r=myRoom(),L=roomKids(r),inn=L.filter(x=>x.a.in).sort((x
   const E=CLK.staff().map(p=>({p,a:edRec(p.id),off:CLK.offWhy(p,today),sh:CLK.shiftFor(p,today)})).filter(e=>(e.a.in?+e.a.room:CLK.roomFor(e.p,today))===r&&(e.a.in||!e.off)).sort((x,y)=>CLK.shS(x.sh)-CLK.shS(y.sh)||(x.p.name<y.p.name?-1:1)),on=E.filter(e=>e.a.in&&!e.a.out).length;
   const kr=({k,a},t,c)=>U.row(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],a.in?tm(a.in):'',t,c);
   return `<h1>${r===3?'Preschool':'Infant &amp; Toddler'} <em>Room&nbsp;${r}.</em></h1>
-  ${U.box(`${here} of ${L.length} children here`,[aw.length?aw.length+(aw.length===1?' child away':' children away'):'',`${on} of ${E.length} educators in`])}
+  ${U.box(`${here} of ${L.length} children here`,[aw.length?aw.length+(aw.length===1?' child away':' children away'):'',`${on} of ${E.length} educators in`])}${CLK.lastShift(who.id)?U.still('data-k'):''}
   <div id="nts">${U.h2('Today’s','Notes.')}${U.notes(N,'data-n')||'<p class="qno">No notes today.</p>'}</div>
   ${U.h2('Who’s','Here.')}${U.head('Educators','In','Out')}${E.map(e=>U.row('',e.p.name,[[e.p.role,sh0(e.sh)].filter(Boolean).join(', ')],e.a.in?tm(e.a.in):'',e.a.in?(e.a.out?tm(e.a.out):'On shift'):'Not in',e.a.in&&!e.a.out?'ok':'')).join('')||'<p class="qno">No one is scheduled in this room today.</p>'}
   ${U.head('Children','In','Out')}${inn.map(x=>kr(x,x.a.out?tm(x.a.out):'Here',x.a.out?'':'ok')).join('')}${not.map(x=>kr(x,'Sign in','ok')).join('')}${aw.map(x=>kr(x,'Away')).join('')}
   <p class="hint">Tap a child to sign them in or out, see who can pick up, or add a note.</p>`}
-function pKids(){const L=CLK.kids().filter(k=>+k.room===rRoom);return `<h1>Our <em>Children.</em></h1>${U.tabs([1,2,3].map(r=>[r,innerWidth<700?'Room '+r:room(r)]),rRoom,'data-rr','Room')}${L.map(k=>U.line(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],CLK.bdayText(k).replace(/(January|February|March|April|May|June|July|August|September|October|November|December)/,m=>m.slice(0,3)))).join('')||'<p class="qno">No children in this room yet.</p>'}`}
-const pBdays=()=>`<h1>Our <em>Birthdays.</em></h1>${U.bar(esc(U.monthName(bMon)),'data-qb',false,false,'month')}${U.bdays(bMon,'data-n')}`;
+/* an educator sees their own room, or the room they are covering today */
+function pKids(){const r=myRoom(),L=CLK.kids().filter(k=>+k.room===r);return `<h1>Room&nbsp;${r} <em>Children.</em></h1>${L.map((k,i)=>U.line(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],U.bd(k))).join('')||'<p class="qno">No children in this room yet.</p>'}`}
+const pBdays=()=>`<h1>Room&nbsp;${myRoom()} <em>Birthdays.</em></h1>${U.bar(esc(U.monthName(bMon)),'data-qb',false,false,'month')}${U.bdays(bMon,'data-n','',myRoom())}`;
 const pCal=()=>`<h1>The <em>Calendar.</em></h1>${U.month(cMon)}${U.h2('Coming','Up.')}${U.coming(cMon)}`;
 function todayPop(){const r=myRoom(),N=CLK.dayNotes(today,r),B=N.filter(x=>x.L[0].t==='bday'),M=N.filter(x=>x.L.some(l=>l.t!=='bday'));if(!N.length)return;
   openDlg(`${X}<h2>Today in Room ${r}</h2>${B.length?`<div class="bday" style="margin-top:14px"><img src="/img/bear-party.webp" alt="">${B.map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.L[0].x.replace(/^Turns/,'turns'))}!</p>`).join('')}</div>`:''}${M.length?`<div class="q" style="margin-top:14px">${U.notes(M.map(x=>({...x,L:x.L.filter(l=>l.t!=='bday')})),'')}</div>`:''}<div class="btns"><button type="button" class="btn go1" id="ns">Got it</button></div>`);$('#ns').onclick=closeDlg}
