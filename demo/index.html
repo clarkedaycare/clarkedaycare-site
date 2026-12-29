@@ -16,6 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/demo/look.css?v=2">
 <style>
 /* The iPad at the door: parents sign children in and out, educators clock in and see their room.
    Same look as the family portal: white, navy lines, light green bands, Outfit. */
@@ -84,6 +85,8 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 .row.ed .shm{display:block}.sts b{font-size:21px}.sts span{font-size:15px}.notes{padding:13px 16px 16px;border-radius:20px}.notes h2{font-size:18px}.notes p{font-size:16.5px}.card{border-radius:20px}
 .fk{padding:18px;border-radius:20px}.fk b{font-size:24px}.fk small{font-size:16px}.fk .act{font-size:18px}.dlg{padding:24px 20px;border-radius:22px}.dlg h2{font-size:25px}.btn{min-height:56px;font-size:19px}.pad button{min-height:64px}.x{right:10px;top:12px}}
 @media (min-width:601px){.row.ed .shm{display:none}}
+.q{font-size:19px}.room .qh{margin-top:2.3em}.room h1{margin-top:.6em}.room .out{margin-top:46px}.view:has(.room){padding-top:22px}.dlg .qf,.dlg .qp{font-size:18.5px}.dlg .qn{margin:16px 0 0}.qn p{margin:0;padding:3px 0;font-size:18px;line-height:1.4}.room .qtb.qtop{margin-top:0;gap:2em;font-size:1.02em}
+@media (max-width:760px){.q{font-size:16.5px}.dlg .qf,.dlg .qp{font-size:17px}.room .qtb.qtop{gap:1.35em}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -94,7 +97,7 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 </header>
 <main class="wrap"><section class="view" id="view"></section></main>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=1"></script>
+<script src="/demo/data.js?v=2"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -107,7 +110,7 @@ const fD=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'
 const GO='<svg class="go" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const IC=(p,s)=>`<span class="ci"><svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg></span>`;
 const FAM='<circle cx="9" cy="8.300" r="3.300"/><path d="M3 19.500c.500-3.400 2.900-5.300 6-5.300s5.500 1.900 6 5.300M15.600 5.300a3.200 3.200 0 0 1 0 6M17.600 14.600c1.900.700 3.100 2.400 3.400 4.900"/>',CLKI='<circle cx="12" cy="12" r="8.500"/><path d="M12 7.300V12l3.200 2"/>';
-let today=key(new Date()),view='home',fam='',who=null;
+let today=key(new Date()),view='home',fam='',who=null,rTab='today',rRoom=1,bMon='',cMon='';const U=CLKUI;
 const kidRec=id=>(CLK.day(today).kids||{})[id]||{},edRec=id=>(CLK.day(today).staff||{})[id]||{};
 const algOf=k=>k.allergy&&(k.allergyList||'').trim()?k.allergyList.trim():'';
 const write=(kind,id,p)=>{const ok=CLK.setRec(today,kind,id,p);if(!ok)banner('That didn\'t save. Please tell Fara.');return ok};
@@ -127,7 +130,9 @@ function go(v){view=v;if(v==='home'){fam='';who=null}closeDlg();render();window.
 function render(){const el=$('#view');if(view==='family'&&!famKids().length)view='home';if(view==='room'&&(!who||!(who=CLK.staff().find(s=>s.id===who.id))))view='home';
   el.innerHTML=view==='family'?vFamily():view==='room'?vRoom():vHome();
   if(view==='home'){$('#gp').onclick=parentCode;$('#ge').onclick=staffCode}
-  $$('[data-fk]').forEach(b=>b.onclick=()=>tapKid(b.dataset.fk));$$('[data-k]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.k));if($('#out'))$('#out').onclick=()=>go('home')}
+  $$('[data-fk]').forEach(b=>b.onclick=()=>tapKid(b.dataset.fk));$$('[data-k]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.k));if($('#out'))$('#out').onclick=()=>go('home');
+  $$('[data-tb]').forEach(b=>b.onclick=()=>{rTab=b.dataset.tb;const m=today.slice(0,7);if(rTab==='bday')bMon=m;if(rTab==='cal')cMon=m;if(rTab==='kids')rRoom=myRoom();render();window.scrollTo(0,0)});$$('[data-rr]').forEach(b=>b.onclick=()=>{rRoom=+b.dataset.rr;render()});
+  $$('[data-qb]').forEach(b=>b.onclick=()=>{bMon=U.monAdd(bMon,+b.dataset.qb);render()});$$('[data-qm]').forEach(b=>b.onclick=()=>{cMon=U.monAdd(cMon,+b.dataset.qm);render()});$$('[data-n]').forEach(b=>b.onclick=()=>kidMenu(b.dataset.n))}
 function vHome(){const h=new Date().getHours();return `<div class="hello"><h1>Good <em>${h<12?'Morning!':h<17?'Afternoon!':'Evening!'}</em></h1><img src="/img/bear-sweater.webp" width="440" height="621" alt="Clarke the bear waving"></div>
   <button type="button" class="hc" id="gp">${IC(FAM,42)}<span><b>Parents</b><small>Enter your family code to sign in or out</small></span>${GO}</button>
   <button type="button" class="hc sm" id="ge">${IC(CLKI,32)}<span><b>Educators</b><small>Clock in, clock out or see your room</small></span>${GO}</button>`}
@@ -150,42 +155,48 @@ function staffCode(){pad('Educators','Enter your code',v=>byPin(v)||'That code d
 function setCode(s,then,hi){pad(hi,'Choose your own 4-digit code',v=>CLK.codeCheck(v,[s.id])||{},(r,v)=>pad('Enter it again','Confirm your new code',x=>x===v?{}:'Those didn\'t match. Try again.',()=>{CLK.setDoc('staff/'+s.id,{pin:v,temp:false});then()}))}
 function staffMenu(id){const s=CLK.staff().find(x=>x.id===id),a=edRec(id),out=a.in&&!a.out,f=s.name.split(' ')[0],I=CLK.docIssues(s).filter(x=>x.s!=='miss');
   openDlg(`${X}<h2>Hi, ${esc(f)}!</h2><p class="lead">${a.in?`Clocked in at ${esc(tm(a.in))}${a.out?', out at '+esc(tm(a.out)):''}`:'What would you like to do?'}</p>${I.length?`<p class="warn">${I.map(x=>'Your '+esc(x.t)+'.').join('<br>')} Please give Fara your renewed copy.</p>`:''}
-  <div class="btns">${out?`<button type="button" class="btn go1" id="m2">See ${esc(room(s.room))}</button><button type="button" class="btn" id="m1">Clock out</button>`:`<button type="button" class="btn go1" id="m1">Clock in</button><button type="button" class="btn" id="m2">See ${esc(room(s.room))}</button>`}</div>`);
+  <div class="btns">${out?`<button type="button" class="btn go1" id="m2">See ${esc(room(CLK.roomFor(s,today)))}</button><button type="button" class="btn" id="m1">Clock out</button>`:`<button type="button" class="btn go1" id="m1">Clock in</button><button type="button" class="btn" id="m2">See ${esc(room(CLK.roomFor(s,today)))}</button>`}</div>`);
   $('#m1').onclick=()=>clock(s);$('#m2').onclick=()=>seeRoom(s)}
-function seeRoom(s){who=s;go('room');const k='seen'+s.id+today;if(!window[k]){window[k]=1;setTimeout(()=>{if(view==='room')todayPop()},350)}}
+function seeRoom(s){who=s;rTab='today';go('room');const k='seen'+s.id+today;if(!window[k]){window[k]=1;setTimeout(()=>{if(view==='room')todayPop()},350)}}
 function clock(s){const f=s.name.split(' ')[0],a=edRec(s.id),inn=!a.in||!!a.out,now=()=>new Date().toISOString();
   openDlg(`${X}<h2>Clock ${inn?'in':'out'}, ${esc(f)}?</h2><div class="facts">${inn?'':`<div><span>Clocked in</span><b>${esc(tm(a.in))}</b></div>`}<div><span>Clocking ${inn?'in':'out'}</span><b>${esc(tm(now()))}</b></div></div><div class="btns"><button type="button" class="btn go1" id="dy">Yes, clock ${inn?'in':'out'}</button><button type="button" class="btn" id="dn">Go back</button></div>`);
-  $('#dn').onclick=()=>staffMenu(s.id);$('#dy').onclick=()=>{const t=now();write('staff',s.id,inn?Object.assign({name:s.name,role:s.role||'',room:+s.room||0,shift:CLK.shiftFor(s,today),in:t},CLK.again(a)):{out:t});done(`${f}, you're clocked ${inn?'in':'out'}`,tm(t),inn?()=>seeRoom(s):null,inn?2000:0)}}
+  $('#dn').onclick=()=>staffMenu(s.id);$('#dy').onclick=()=>{const t=now();write('staff',s.id,inn?Object.assign({name:s.name,role:s.role||'',room:CLK.roomFor(s,today),shift:CLK.shiftFor(s,today),in:t},CLK.again(a)):{out:t});done(`${f}, you're clocked ${inn?'in':'out'}`,tm(t),inn?()=>seeRoom(s):null,inn?2000:0)}}
 
-/* an educator's room: notes, who's working, who's in and who isn't */
+/* an educator's pages: today, every child, birthdays and the calendar */
+const myRoom=()=>CLK.roomFor(who,today)||1;
 const roomKids=r=>CLK.kids().filter(k=>+k.room===r).map(k=>({k,a:kidRec(k.id)}));
-const roomNotes=L=>{const o=[];L.forEach(({k,a})=>{const b=CLK.birthday(k,today),n=k.first+' '+k.last;if(b)o.push({n,b});if(k.moveOk&&k.moveDate&&k.room!==3){const d=Math.round((new Date(k.moveDate+'T12:00')-new Date(today+'T12:00'))/864e5);if(d>=0&&d<=7)o.push({n,t:'Moving to Preschool · Room 3 '+(d?'on '+fD(k.moveDate):'today')})}CLK.notesOf(a).forEach(x=>o.push({n,l:x.by==='Admin'?'Note from Fara':x.l,t:x.t+(x.to&&x.to!==x.from?` (${fD(x.from)} – ${fD(x.to)})`:'')}))});return o};
-function vRoom(){const r=+who.room||1,L=roomKids(r),inn=L.filter(x=>x.a.in).sort((x,y)=>x.a.in<y.a.in?-1:1),not=L.filter(x=>!x.a.in),here=inn.filter(x=>!x.a.out).length,N=roomNotes(L);
-  const E=CLK.staff().filter(p=>+p.room===r).map(p=>({p,a:edRec(p.id),sh:CLK.shf(CLK.shiftFor(p,today)),s0:CLK.shS(CLK.shiftFor(p,today))})).sort((x,y)=>x.s0-y.s0||(x.p.name<y.p.name?-1:1)),on=E.filter(e=>e.a.in&&!e.a.out).length;
-  const by=a=>[a.inBy&&'Signed in by '+(a.inBy==='Admin'?'Fara':a.inBy),a.outBy&&'Signed out by '+(a.outBy==='Admin'?'Fara':a.outBy)].filter(Boolean).join(' · ');
-  const nm=(k,a)=>`<span><b>${esc(k.first+' '+k.last)}</b>${algOf(k)?`<small class="alg">Allergy: ${esc(algOf(k))}</small>`:''}${by(a)?`<small>${esc(by(a))}</small>`:''}</span>`;
+const sh0=v=>v?(innerWidth<700?CLK.shf(v).replace(/ [AP]M/g,''):CLK.shf(v)):'';
+function vRoom(){const T=[['today','Today'],['kids','Children'],['bday','Birthdays'],['cal','Calendar']],b={today:pToday,kids:pKids,bday:pBdays,cal:pCal}[rTab]();
+  return `<div class="q room">${U.tabs(T,rTab,'data-tb','Pages').replace('qtb','qtb qtop')}${b}<button type="button" class="out" id="out">Log out</button></div>`}
+const lastFirst=(x,y)=>(x.k.first+x.k.last).localeCompare(y.k.first+y.k.last);
+function pToday(){const r=myRoom(),L=roomKids(r),inn=L.filter(x=>x.a.in).sort((x,y)=>x.a.in<y.a.in?-1:1),aw=L.filter(x=>!x.a.in&&CLK.away(x.a)).sort(lastFirst),not=L.filter(x=>!x.a.in&&!CLK.away(x.a)).sort(lastFirst),here=inn.filter(x=>!x.a.out).length,N=CLK.dayNotes(today,r);
+  const E=CLK.staff().map(p=>({p,a:edRec(p.id),off:CLK.offWhy(p,today),sh:CLK.shiftFor(p,today)})).filter(e=>(e.a.in?+e.a.room:CLK.roomFor(e.p,today))===r&&(e.a.in||!e.off)).sort((x,y)=>CLK.shS(x.sh)-CLK.shS(y.sh)||(x.p.name<y.p.name?-1:1)),on=E.filter(e=>e.a.in&&!e.a.out).length;
+  const kr=({k,a},t,c)=>U.row(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],a.in?tm(a.in):'',t,c);
   return `<h1>${r===3?'Preschool':'Infant &amp; Toddler'} <em>Room&nbsp;${r}.</em></h1>
-  <div class="sts"><div><span>Children here</span><b>${here} of ${L.length}</b></div><div><span>Educators in</span><b>${on} of ${E.length}</b></div><div><span>Notes today</span><b>${N.length}</b></div></div>
-  ${N.length?`<div class="notes" id="nts"><h2>Notes</h2>${N.map(x=>`<p><b>${esc(x.n)}</b>${x.b?`Birthday today, ${x.b} ${x.b===1?'year':'years'} old`:(x.l?`<span>${esc(x.l)}:</span> `:'')+esc(x.t)}</p>`).join('')}</div>`:''}
-  <div class="card"><div class="band"><h2>Who's Working</h2><span>${on} of ${E.length} in</span></div>${E.map(e=>`<div class="row ed"><span><b>${esc(e.p.name)}</b><small>${esc(e.p.role||'')}</small><small class="shm">${esc(e.sh)}</small></span><span class="t sh">${esc(e.sh)}</span><span class="t ${e.a.in&&!e.a.out?'ok':''}">${e.a.in?(e.a.out?'Gone home':'On shift'):'Not in'}</span></div>`).join('')}</div>
-  <div class="card"><div class="band"><h2>Children</h2><span>${here} of ${L.length} here</span></div>${inn.length?`<div class="th"><span>Signed in</span><span>In</span><span>Out</span></div>${inn.map(({k,a})=>`<button type="button" class="row" data-k="${esc(k.id)}">${nm(k,a)}<span class="t">${esc(tm(a.in))}</span><span class="t ${a.out?'':'ok'}">${a.out?esc(tm(a.out)):'Here'}</span></button>`).join('')}`:''}${not.length?`<div class="th"><span>Not signed in</span></div>${not.map(({k,a})=>`<button type="button" class="row" data-k="${esc(k.id)}">${nm(k,a)}<span></span><span class="t ${CLK.away(a)?'':'ok'}">${CLK.away(a)?'Away':'Sign in'}</span></button>`).join('')}`:''}</div>
-  <p class="hint">Tap a child to sign them in or out, see who can pick up, or add a note.</p><button type="button" class="out" id="out">Log out</button>`}
-function todayPop(){const N=roomNotes(roomKids(+who.room||1)),B=N.filter(x=>x.b),M=[...new Set(N.filter(x=>!x.b).map(x=>x.n))];if(!N.length)return;
-  openDlg(`${X}<h2>Today in Room ${+who.room}</h2>${B.length?`<div class="sec bday"><img src="/img/bear-party.webp" alt="">${B.map(x=>`<p><b>${esc(x.n)}</b> is ${x.b} today!</p>`).join('')}</div>`:''}${M.length?`<div class="sec"><h3>Notes for</h3>${M.map(n=>`<p>${esc(n)}</p>`).join('')}</div>`:''}<div class="btns"><button type="button" class="btn go1" id="ns">${M.length?'See the notes':'Got it'}</button></div>`);
-  $('#ns').onclick=()=>{closeDlg();if(M.length&&$('#nts'))$('#nts').scrollIntoView({behavior:'smooth',block:'start'})}}
+  ${U.box(`${here} of ${L.length} children here`,[aw.length?aw.length+(aw.length===1?' child away':' children away'):'',`${on} of ${E.length} educators in`])}
+  <div id="nts">${U.h2('Today’s','Notes.')}${U.notes(N,'data-n')||'<p class="qno">No notes today.</p>'}</div>
+  ${U.h2('Who’s','Here.')}${U.head('Educators','In','Out')}${E.map(e=>U.row('',e.p.name,[[e.p.role,sh0(e.sh)].filter(Boolean).join(', ')],e.a.in?tm(e.a.in):'',e.a.in?(e.a.out?tm(e.a.out):'On shift'):'Not in',e.a.in&&!e.a.out?'ok':'')).join('')||'<p class="qno">No one is scheduled in this room today.</p>'}
+  ${U.head('Children','In','Out')}${inn.map(x=>kr(x,x.a.out?tm(x.a.out):'Here',x.a.out?'':'ok')).join('')}${not.map(x=>kr(x,'Sign in','ok')).join('')}${aw.map(x=>kr(x,'Away')).join('')}
+  <p class="hint">Tap a child to sign them in or out, see who can pick up, or add a note.</p>`}
+function pKids(){const L=CLK.kids().filter(k=>+k.room===rRoom);return `<h1>Our <em>Children.</em></h1>${U.tabs([1,2,3].map(r=>[r,innerWidth<700?'Room '+r:room(r)]),rRoom,'data-rr','Room')}${L.map(k=>U.line(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],CLK.bdayText(k).replace(/(January|February|March|April|May|June|July|August|September|October|November|December)/,m=>m.slice(0,3)))).join('')||'<p class="qno">No children in this room yet.</p>'}`}
+const pBdays=()=>`<h1>Our <em>Birthdays.</em></h1>${U.bar(esc(U.monthName(bMon)),'data-qb',false,false,'month')}${U.bdays(bMon,'data-n')}`;
+const pCal=()=>`<h1>The <em>Calendar.</em></h1>${U.month(cMon)}${U.h2('Coming','Up.')}${U.coming(cMon)}`;
+function todayPop(){const r=myRoom(),N=CLK.dayNotes(today,r),B=N.filter(x=>x.L[0].t==='bday'),M=N.filter(x=>x.L.some(l=>l.t!=='bday'));if(!N.length)return;
+  openDlg(`${X}<h2>Today in Room ${r}</h2>${B.length?`<div class="bday" style="margin-top:14px"><img src="/img/bear-party.webp" alt="">${B.map(x=>`<p><b>${esc(x.name)}</b> ${esc(x.L[0].x.replace(/^Turns/,'turns'))}!</p>`).join('')}</div>`:''}${M.length?`<div class="q" style="margin-top:14px">${U.notes(M.map(x=>({...x,L:x.L.filter(l=>l.t!=='bday')})),'')}</div>`:''}<div class="btns"><button type="button" class="btn go1" id="ns">Got it</button></div>`);$('#ns').onclick=closeDlg}
 
 /* one child, for educators. the pickup list is changed in the director's portal, not here */
-const secs=k=>`${algOf(k)?`<div class="sec"><h3>Allergies</h3><p class="alg">${esc(algOf(k))}</p></div>`:''}<div class="sec"><h3>Authorized pickup</h3>${(k.pickups||[]).filter(p=>p.name).map(p=>`<div class="pr"><b>${esc(p.name)}</b><a href="tel:${esc((p.phone||'').replace(/[^\d+]/g,''))}">${esc(p.phone)}</a></div>`).join('')||'<p>No one added yet. Please check with Fara.</p>'}</div>`;
-function kidMenu(id){const k=CLK.child(id),a=kidRec(id),out=a.in&&!a.out;
-  openDlg(`${X}<h2>${esc(k.first+' '+k.last)}</h2><p class="lead">${!a.in?(CLK.away(a)?'Away today':'Not signed in today'):out?'Here since '+esc(tm(a.in)):'Signed out at '+esc(tm(a.out))}</p>${secs(k)}
+const secs=k=>U.kid(k)+U.picks(k);
+const by=a=>[a.inBy&&'Signed in by '+(a.inBy==='Admin'?'Fara':a.inBy),a.outBy&&'Signed out by '+(a.outBy==='Admin'?'Fara':a.outBy)].filter(Boolean).join('. ');
+function kidMenu(id){const k=Object.assign({id},CLK.child(id)),a=kidRec(id),out=a.in&&!a.out,N=(CLK.dayNotes(today).find(x=>x.id===id)||{L:[]}).L.filter(l=>l.t!=='bday'),ag=CLK.ageText(k),st=!a.in?(CLK.away(a)?'away today':'not signed in today'):out?'here since '+tm(a.in):'signed out at '+tm(a.out);
+  openDlg(`${X}<h2>${esc(k.first+' '+k.last)}</h2><p class="lead">${esc(ag?ag+', '+st:st[0].toUpperCase()+st.slice(1))}</p>${by(a)?`<p class="lead" style="margin-top:0">${esc(by(a))}</p>`:''}${N.length?`<div class="qn">${N.map(l=>`<p>${esc(l.x)}</p>`).join('')}</div>`:''}${secs(k)}
   <div class="btns"><button type="button" class="btn go1" id="ma">${!a.in?'Sign in':out?'Sign out':'Change sign-out time'}</button><button type="button" class="btn" id="mn">Add a note</button></div>`);
   $('#ma').onclick=()=>byStaff(id);$('#mn').onclick=()=>noteDlg(id)}
 function byStaff(id){const k=CLK.child(id),a=kidRec(id),m=!a.in?'in':'out',fix=!!a.out;
-  openDlg(`${X}<h2>${fix?'Change the sign-out time':'Sign '+m+' '+esc(k.first)}</h2><p class="lead">${esc(room(k.room))} · By ${esc(who.name)}</p>${m==='out'?secs(k)+`<p class="hint" style="margin-top:10px">Only release ${esc(k.first)} to a parent or someone on this list.</p>`:''}
+  openDlg(`${X}<h2>${fix?'Change the sign-out time':'Sign '+m+' '+esc(k.first)}</h2><p class="lead">By ${esc(who.name)}</p>${m==='out'?secs(k)+`<p class="hint" style="margin-top:10px">Only release ${esc(k.first)} to a parent or someone on this list.</p>`:''}
   <label class="fld"><span>${m==='in'?'Sign-in':'Sign-out'} time</span><input class="inp" type="time" id="bt" value="${fix?hm(a.out):hm()}"></label><p class="err" id="be" role="alert"></p><div><button type="button" class="btn go1" id="by">${fix?'Save':'Sign '+m}</button><button type="button" class="btn" id="bn">Go back</button></div>`);
   $('#bn').onclick=()=>kidMenu(id);$('#by').onclick=()=>{const t=$('#bt').value;if(!t)return $('#be').textContent='Please choose a time.';if(t>hm())return $('#be').textContent='That time hasn\'t happened yet.';if(m==='out'&&t<hm(a.in))return $('#be').textContent='The sign-out time is before the sign-in time.';
     const iso=new Date(today+'T'+t).toISOString();write('kids',id,m==='in'?{in:iso,inBy:who.name}:Object.assign({out:iso,outBy:who.name},fix?{editedOut:true}:{}));done(fix?'Time changed':`${k.first} is signed ${m}`,tm(iso),()=>go('room'),2000)}}
-function noteDlg(id){const k=CLK.child(id);let f=today;while(new Date(f+'T12:00').getDay()%6===0)f=addD(f,1);
+function noteDlg(id){const k=CLK.child(id);let f=today;f=CLK.nextOpen(f);
   openDlg(`${X}<h2>Note for ${esc(k.first)}</h2><p class="lead">By ${esc(who.name)}</p><label class="fld"><span>Note</span><textarea class="inp" id="nx" maxlength="300" placeholder="e.g. Nap was short today"></textarea></label><div class="two"><label class="fld"><span>From</span><input class="inp" type="date" id="nf" min="${today}" value="${f}"></label><label class="fld"><span>To</span><input class="inp" type="date" id="nt2" min="${today}" value="${f}"></label></div><p class="err" id="ne" role="alert"></p><div><button type="button" class="btn go1" id="ny">Save note</button><button type="button" class="btn" id="nn">Go back</button></div>`);
   $('#nf').onchange=()=>{if($('#nt2').value<$('#nf').value)$('#nt2').value=$('#nf').value};$('#nn').onclick=()=>kidMenu(id);
   $('#ny').onclick=()=>{const t=$('#nx').value.trim(),a=$('#nf').value,b=$('#nt2').value||a;if(!t)return $('#ne').textContent='Please type a note.';if(!a||a<today)return $('#ne').textContent='Please choose today or a later date.';const ok=CLK.addNote(id,who.name,t,a,b);go('room');banner(ok?`Note saved for ${k.first}.`:'That didn\'t save. Please tell Fara.')}}
