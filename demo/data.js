@@ -97,7 +97,7 @@ function rebuild(){store=clone(base);
   sync(readP(),false)}
 
 /* the director's Families list is the one list of children; the iPad follows it */
-function sync(P,make){if(!P||!P.fam)return;PC={closures:P.closures||PC.closures,events:P.events,off:P.off,enr:P.enr};const T=today();let ch=false;
+function sync(P,make){if(!P||!P.fam)return;PC={closures:P.closures||PC.closures,events:P.events,off:P.off,enr:P.enr,fam:P.fam.filter(f=>f.start&&!f.removed).map(f=>({id:f.id,child:f.child,childFirst:f.childFirst||f.child.split(' ')[0],room:f.room,start:f.start}))};const T=today();let ch=false;
   /* start from no parent absences, so one that was cancelled is gone everywhere */
   const strip=o=>Object.values(o||{}).forEach(r=>{if(r&&r.staffNotes)Object.keys(r.staffNotes).forEach(n=>{if(n.startsWith('pa'))delete r.staffNotes[n]})});
   Object.keys(store).filter(isDay).forEach(p=>strip(store[p].kids));Object.keys(ov.d).filter(isDay).forEach(p=>strip(ov.d[p].kids));
@@ -160,12 +160,21 @@ const evT=t=>(t||'').replace(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’]*/g,(x,i)=>i&&/^(a|a
 /* tours, for staff: when, and which program. never the family's name. before the portal has been opened, the same two samples */
 function tours(){const T=today(),P={inf:'Infant',tod:'Toddler',pk:'Preschool'},t12=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')},nth=w=>{let d=T;while(!open(d)||new Date(d+'T12:00').getDay()!==w)d=addD(d,1);return d},
   pg=e=>{if(e.prog)return e.prog;if(!e.bday)return 'tod';const B=new Date(e.bday+'T12:00'),S=new Date((e.start&&e.start>T?e.start:T)+'T12:00'),m=(S.getFullYear()-B.getFullYear())*12+S.getMonth()-B.getMonth()-(S.getDate()<B.getDate()?1:0);return m<18?'inf':m<36?'tod':'pk'};
-  return(PC.enr||[{stage:'inq',prog:'inf',tour:{date:nth(2),time:'10:00'}},{stage:'inq',prog:'tod',tour:{date:nth(5),time:'15:30'}}]).filter(e=>e.tour&&e.tour.date>=T&&e.tour.time&&!e.toured&&['inq','wait'].includes(e.stage)).map(e=>({d:e.tour.date,end:e.tour.date,at:e.tour.time,t:'Tour',n:'Tour '+t12(e.tour.time),x:t12(e.tour.time)+(+e.tour.time.slice(0,2)>=12?' p.m.':' a.m.')+', '+P[pg(e)],k:'to'})).sort((a,b)=>a.d+a.at<b.d+b.at?-1:1)}
+  return(PC.enr||[{stage:'inq',prog:'inf',tour:{date:nth(2),time:'10:00'}},{stage:'inq',prog:'tod',tour:{date:nth(5),time:'15:30'}}]).filter(e=>e.tour&&e.tour.date>=T&&e.tour.time&&!e.toured&&['inq','wait'].includes(e.stage)).map(e=>({d:e.tour.date,end:e.tour.date,at:e.tour.time,t:'Tour',n:'Tour '+t12(e.tour.time),x:t12(e.tour.time)+(+e.tour.time.slice(0,2)>=12?' p.m.':' a.m.')+', '+P[pg(e)],k:'to',to:pg(e)==='pk'?3:e.tour.room||'1,2'})).sort((a,b)=>a.d+a.at<b.d+b.at?-1:1)}
 /* who an event is for: 'all', a room, or a few rooms ('1,2'). short for the calendar, in full for lists */
 const roomsOf=t=>String(t||'').split(',').map(Number).filter(Boolean),
   progOf=(t,full)=>{const L=roomsOf(t),it=L.filter(r=>r<3),nm=a=>((a.length>1?'Rooms ':'Room ')+a.join(' & ')).replace(/ /g,'\u00a0');return !L.length?'':!full?nm(L):[it.length?'Infant & Toddler '+nm(it):'',L.includes(3)?'Preschool '+nm([3]):''].filter(Boolean).join(', ')};
+/* a child's first day at Clarke: the first open day on or after their start date */
+const startDay=f=>{let d=f.start,i=0;while(!open(d)&&i++<60)d=addD(d,1);return d};
+/* first days, by date. a few on one day share one box */
+function starts(L){const G={};L.filter(f=>f.start&&!f.removed).forEach(f=>{const d=startDay(f);(G[d]=G[d]||[]).push(f)});
+  return Object.keys(G).sort().map(d=>{const F=G[d].sort((a,b)=>a.room-b.room||(a.child<b.child?-1:1)),R=[...new Set(F.map(f=>+f.room))],n=F.length,N=F.map(f=>f.childFirst),nm=n>5?N.slice(0,4).join(', ')+' and '+(n-4)+' more':N.join(', ').replace(/, ([^,]*)$/,' and $1');
+    return{d,F,n,lab:n>1?n+' First Days':N[0]+"'s First Day",full:n>1?n+' First Days':F[0].child,x:n>1?nm:'First day at Clarke',to:R.length===3?'all':R.length===1?R[0]:R.join(',')}})}
+/* before the portal has been opened, the same two samples it has */
+const sampleStarts=()=>{const mon=n=>{let d=addD(today(),n);while(new Date(d+'T12:00').getDay()!==1||!open(d))d=addD(d,1);return d},a=mon(10);return[{childId:'k34',child:'Ivy Cho',childFirst:'Ivy',room:3,start:a},{childId:'k19',child:'Elijah Novak',childFirst:'Elijah',room:2,start:mon(Math.round((new Date(a+'T12:00')-new Date(today()+'T12:00'))/864e5)+1)}]};
+const startEvs=r=>starts((PC.fam||sampleStarts()).filter(f=>!r||+f.room===+r)).map(g=>({d:g.d,end:g.d,k:'fd',t:g.full,n:g.lab,x:g.x,to:g.to}));
 /* the calendar an educator sees: closures, tours, and the events for everyone or for their own room */
-const calFor=r=>calEvents().filter(e=>{const L=roomsOf(e.to);return !r||e.k==='cl'||e.k==='to'||!L.length||L.includes(+r)});
+const calFor=r=>calEvents().filter(e=>{const L=roomsOf(e.to);return !r||e.k==='cl'||e.k==='to'||!L.length||L.includes(+r)}).concat(startEvs(r)).sort((a,b)=>a.d<b.d?-1:1);
 function calEvents(){const y=+today().slice(0,4),o=[];[y-1,y,y+1].forEach(q=>Object.entries(statHols(q)).forEach(([d,n])=>o.push({d,end:d,t:n,k:'cl',stat:1})));closures().forEach(c=>o.push({d:c.from,end:c.to,t:evT(c.name),k:'cl'}));
   (PC.events||sampleEvents()).filter(e=>e.to!=='tour').forEach(e=>o.push({d:e.date,end:e.date,t:evT(e.title),x:e.details||'',to:e.to,k:['ev','im','pa'].includes(e.kind)?e.kind:kGuess(e.title)}));return o.concat(tours()).sort((a,b)=>a.d<b.d?-1:1)}
 const shutOn=(e,d)=>e.d<=d&&d<=e.end&&(!!e.stat||(!wkend(d)&&!holName(d)));
@@ -226,7 +235,7 @@ function lastShift(id){const T=today(),D=day(T),R=D.staff||{},on=staff().filter(
   if(!p||!Object.values(D.kids||{}).some(k=>k&&k.in))return false;
   const inn=on.filter(x=>(R[x.id]||{}).in),last=Math.max(...(inn.length?inn:on).map(endM)),n=new Date();return endM(p)>=last&&n.getHours()*60+n.getMinutes()>=last-60}
 const stillHere=()=>{const K=day(today()).kids||{};return kids().filter(k=>(K[k.id]||{}).in&&!K[k.id].out).sort((a,b)=>a.room-b.room)};
-window.CLK={calFor,progOf,roomsOf,tours,lastShift,stillHere,kids,staff,child:id=>store['children/'+id],person:id=>store['staff/'+id],settings:()=>store['settings/main'],day,rec,setDoc,setRec,again,sync:P=>sync(P,true),on:f=>subs.push(f),
+window.CLK={starts,startDay,sampleStarts,calFor,progOf,roomsOf,tours,lastShift,stillHere,kids,staff,child:id=>store['children/'+id],person:id=>store['staff/'+id],settings:()=>store['settings/main'],day,rec,setDoc,setRec,again,sync:P=>sync(P,true),on:f=>subs.push(f),
   codeCheck,newCode,addNote,delNote,notesOf,away,upcoming,birthday,SHIFTS,shf,shS,shiftFor,worked,paidMin,paidHours,visits,mins,lunch,regShift,dayS,offWhy,roomFor,shiftMin,setDayShift,setShiftFrom,planHours,dayNotes,bdays,nextBday,bdayText,ageText,contacts,calEvents,shutOn,open,nextOpen,addD,today,holName,brk,KDOCS,SDOCS,hasFile,fYr,expState,docIssues,openFile,pickFile,
   firstDay:()=>Object.keys(store).filter(isDay).sort()[0].slice(5)};
 })();
@@ -258,7 +267,7 @@ const row=(at,name,lines,a,b,c)=>`<${at?`button type="button" ${at}`:'div'} clas
 const line=(at,name,lines,r,rc)=>`<${at?`button type="button" ${at}`:'div'} class="ql${r&&r.h?' bd':''}"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${r&&r.h?r.h:r?`<span class="qv ${rc||''}">${esc(r)}</span>`:''}</${at?'button':'div'}>`;
 const bar=(t,at,lo,hi,w)=>`<div class="qm"><button type="button" ${at}="-1" aria-label="Earlier ${w}" ${lo?'disabled':''}>${CH(-1)}</button><b>${t}</b><button type="button" ${at}="1" aria-label="Later ${w}" ${hi?'disabled':''}>${CH(1)}</button></div>`;
 const monthName=m=>new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'}),monAdd=(m,n)=>{const d=new Date(m+'-15T12:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const KO=['cl','pa','im','ev','to'],KN={cl:'Closed',ev:'Event',to:'Tour'};
+const KO=['cl','fd','pa','im','ev','to'],KN={cl:'Closed',ev:'Event',to:'Tour'};
 /* the same month with room for words: names sit under the dates and a break is one bar, like the portal's calendar */
 /* a long word gets slightly smaller letters, so names are never split */
 const fit=()=>document.querySelectorAll('.qnw i').forEach(i=>{i.style.fontSize='';if(!i.offsetWidth)return;const g=document.createRange();g.selectNodeContents(i);for(let z=parseFloat(getComputedStyle(i).fontSize);z>10.5&&g.getBoundingClientRect().right>i.getBoundingClientRect().right-5;)i.style.fontSize=(z-=.5)+'px'});
@@ -268,12 +277,12 @@ function named(m,E){requestAnimationFrame(fit);const T=CLK.today(),[y,mo]=m.spli
     for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<1||d>n){num+='<span></span>';continue}
       const k=m+'-'+String(d).padStart(2,'0');num+=`<span class="${k===T?'t':c%6===0||k<T?'w':''}">${d}</span>`;
       E.filter(e=>e.k==='cl'?CLK.shutOn(e,k):e.d===k).sort((a,b)=>KO.indexOf(a.k)-KO.indexOf(b.k)).forEach(e=>{const l=e.k==='cl'&&B.find(b=>b.e===e&&b.c+b.s===c);if(l){l.s++;l.k=k}else B.push({e,c,s:1,k})})}
-    h+=`<div class="qnw">${num}${B.map(b=>`<i class="${b.e.k}${b.k<T?' p':''}${b.s>1?' wd':''}" style="grid-column:${b.c+1}/span ${b.s}">${b.e.k==='cl'?'<u>Closed</u> ':''}${esc(b.e.n||b.e.t)}${b.e.k==='cl'||b.e.k==='to'?'':`<small>${esc(CLK.progOf(b.e.to)||'All rooms')}</small>`}</i>`).join('')}</div>`}
+    h+=`<div class="qnw">${num}${B.map(b=>`<i class="${b.e.k}${b.k<T?' p':''}${b.s>1?' wd':''}" style="grid-column:${b.c+1}/span ${b.s}">${b.e.k==='cl'?'<u>Closed</u> ':''}${esc(b.e.n||b.e.t)}${b.e.k==='cl'?'':`<small>${esc(CLK.progOf(b.e.to)||'All rooms')}</small>`}</i>`).join('')}</div>`}
   return `<div class="qnm"><div class="qnh">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map(x=>`<span>${x}</span>`).join('')}</div>${h}</div>`}
 /* a whole month, first day to last. days that have passed are lighter. phones get the small one, tablets the one with names */
 function month(m,room){const T=CLK.today(),E=CLK.calFor(room),[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
   for(let d=1;d<=n;d++){const k=m+'-'+String(d).padStart(2,'0'),D=E.filter(e=>e.k==='cl'?CLK.shutOn(e,k):e.d===k),top=KO.find(x=>D.some(e=>e.k===x)),w=new Date(k+'T12:00').getDay();c+=`<span class="${top?'k '+top:w%6?'':'w'}${k<T?' p':''}${k===T?' t':''}"${D.length?` title="${esc(D.map(e=>e.t).join(', '))}"`:''}>${d}</span>`}
-  return `<div class="qcal">${bar(esc(monthName(m)),'data-qm',m<=monAdd(T.slice(0,7),-6),m>=monAdd(T.slice(0,7),12),'month')}<div class="qcg"><em>Sun</em><em>Mon</em><em>Tue</em><em>Wed</em><em>Thu</em><em>Fri</em><em>Sat</em>${c}</div>${named(m,E)}</div><div class="qkey">${Object.keys(KN).map(k=>`<span><i class="${k}"></i>${KN[k]}</span>`).join('')}${m<=T.slice(0,7)&&E.some(e=>e.d<T&&e.d.slice(0,7)<=m&&e.end.slice(0,7)>=m)?'<span><i class="dp"></i>Past event</span>':''}</div>`}
+  return `<div class="qcal">${bar(esc(monthName(m)),'data-qm',m<=monAdd(T.slice(0,7),-6),m>=monAdd(T.slice(0,7),12),'month')}<div class="qcg"><em>Sun</em><em>Mon</em><em>Tue</em><em>Wed</em><em>Thu</em><em>Fri</em><em>Sat</em>${c}</div>${named(m,E)}</div><div class="qkey">${Object.keys(KN).map(k=>`<span><i class="${k}"></i>${KN[k]}</span>`).join('')}${E.some(e=>e.k==='fd'&&e.d.startsWith(m))?'<span><i class="fd"></i>First day</span>':''}${m<=T.slice(0,7)&&E.some(e=>e.d<T&&e.d.slice(0,7)<=m&&e.end.slice(0,7)>=m)?'<span><i class="dp"></i>Past event</span>':''}</div>`}
 const wkDate=(d,c)=>`<span class="qt d wk ${c||''}"><i>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'short'}).replace('.',''))}</i><b>${+d.slice(8)}</b></span>`;
 const closedTx=e=>e.end===e.d?'Centre closed '+long(e.d):'Centre closed until '+long(e.end)+', '+short(e.end);
 /* the same list as the portal: this month, then what's next until there are four. a break that ends on a holiday names the holiday */
@@ -281,7 +290,7 @@ function coming(m,room){const T=CLK.today(),E=CLK.calFor(room).filter(e=>e.end>=
   inM=e=>{if(e.d.startsWith(m))return true;if(!brk(e)||e.d>m)return false;for(let d=m+'-01';d<=e.end&&d.startsWith(m);d=CLK.addD(d,1))if(CLK.shutOn(e,d))return true;return false},
   A=E.filter(e=>!inB(e)),M0=A.filter(inM),M=M0.concat(E.filter(e=>inB(e)&&e.d.startsWith(m)&&!M0.some(b=>brk(b)&&b.d<=e.d&&e.d<=b.end))).sort((a,b)=>a.d<b.d?-1:1),L=M.concat(A.filter(e=>!M.includes(e)&&e.d>m+'-31').slice(0,Math.max(0,4-M.length)));
   const ds=L.map(e=>e.d<T?T:e.d),many=new Set(ds.map(d=>d.slice(0,7))).size>1;
-  return L.map((e,i)=>(many&&(!i||ds[i].slice(0,7)!==ds[i-1].slice(0,7))?`<div class="wkm">${esc(monthName(ds[i].slice(0,7)).split(' ')[0])}</div>`:'')+item(wkDate(ds[i],e.k),e.t,[e.k!=='cl'?(e.x||'').replace(/ ([ap]\.m\.)/g,'\u00a0$1'):e.end>ds[i]&&!e.stat?'Centre closed until '+long(e.end)+', '+short(e.end):ds[i]===T?'Centre closed today':'Centre closed'],{tag:e.k==='cl'||e.k==='to'?'':CLK.progOf(e.to)||'All rooms'})).join('')||'<p class="qno">Nothing planned this month.</p>'}
+  return L.map((e,i)=>(many&&(!i||ds[i].slice(0,7)!==ds[i-1].slice(0,7))?`<div class="wkm">${esc(monthName(ds[i].slice(0,7)).split(' ')[0])}</div>`:'')+item(wkDate(ds[i],e.k),e.t,[e.k!=='cl'?(e.x||'').replace(/ ([ap]\.m\.)/g,'\u00a0$1'):e.end>ds[i]&&!e.stat?'Centre closed until '+long(e.end)+', '+short(e.end):ds[i]===T?'Centre closed today':'Centre closed'],{tag:e.k==='cl'?'':CLK.progOf(e.to)||'All rooms'})).join('')||'<p class="qno">Nothing planned this month.</p>'}
 /* birthdays, month by month */
 const bdays=(m,at,extra,room)=>CLK.bdays(m).filter(x=>!room||+x.k.room===room).map(({k,d,n})=>item(date(d,'bd'),k.first+' '+k.last,[(d<CLK.today()?'Turned ':'Turns ')+n+(d===CLK.today()?' today':''),extra?extra(k,d,n):''],{at:at?`${at}="${esc(k.id)}"`:'',noGo:1,right:room?'':'Room '+k.room})).join('')||`<p class="qno">No birthdays${room?' in Room '+room:''} this month.</p>`;
 const algOf=k=>k&&k.allergy&&(k.allergyList||'').trim()?k.allergyList.trim():'';
@@ -291,6 +300,6 @@ const picks=k=>{const L=CLK.contacts(k);return `<div class="qp"><h3>Who can pick
 /* children from every room who haven't been picked up, for the last shift */
 const still=at=>{const L=CLK.stillHere(),nm=p=>/^(Parent|Authorized pickup)$/.test(p.rel)?p.name:p.rel+' '+p.name;return L.length?h2('Still','Here.',`<span class="qv">${L.length} ${L.length===1?'child':'children'}</span>`)+L.map(k=>line(`${at}="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)],'Pick-up: '+(CLK.contacts(k).map(nm).join(', ')||'parents only')],'Room '+k.room)).join(''):`<div class="qall">${box('Everyone has been picked up',['No children are here now'])}</div>`};
 /* a tour today, at the top of the day's notes, so the rooms are tidy and ready */
-const tourNote=d=>CLK.tours().filter(e=>e.d===d).map(e=>item(date(d,'to'),'Tour'+(d===CLK.today()?' Today':''),[e.x,'Please have the rooms tidy and ready'])).join('');
+const tourNote=d=>CLK.tours().filter(e=>e.d===d).map(e=>item(date(d,'to'),'Tour'+(d===CLK.today()?' Today':''),[e.x,'Please have the rooms tidy and ready'],{tag:CLK.progOf(e.to)})).join('');
 window.CLKUI={tourNote,bd,still,esc,tile,date,h2,item,notes,box,tabs,head,row,line,bar,month,coming,bdays,monthName,monAdd,kid,picks,algOf,GO,closedTx};
 })();
