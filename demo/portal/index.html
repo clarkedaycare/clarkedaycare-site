@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=5">
+<link rel="stylesheet" href="/demo/look.css?v=6">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,7 +370,7 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=5"></script>
+<script src="/demo/data.js?v=6"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -519,9 +519,7 @@ const kGuess=t=>{t=(t||'').toLowerCase();return /party|celebrat|birthday|valenti
 const kindOf=e=>e.k?e.k:e.cl?'cl':e.to==='tour'?'to':KLAB[e.kind]?e.kind:kGuess(e.title);
 const kTop=L=>KORD.find(k=>L.some(e=>kindOf(e)===k))||'ev';
 /* families always see the same four colours; the director's calendars list what is in the month */
-const calKey=(seen,past)=>seen&&!seen.size&&!past?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','ev'].includes(k)).filter((k,i,a)=>a.findIndex(x=>KNAM[x]===KNAM[k])===i).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}${past?'<span><i class="dp"></i>Past event</span>':''}</div>`,
-/* is there anything faded in the month on screen */
-hasPast=E=>E.some(e=>e.k!=='due'&&e.date<today&&inMon(e,calM));
+const calKey=seen=>seen&&!seen.size?'':`<div class="ckey" aria-label="Colour key">${Object.keys(KNAM).filter(k=>seen?seen.has(k):['cl','ev'].includes(k)).filter((k,i,a)=>a.findIndex(x=>KNAM[x]===KNAM[k])===i).map(k=>`<span><i class="${KCOL[k]}"></i>${KNAM[k]}</span>`).join('')}</div>`;
 const dTile=(d,i,k)=>`<div class="dt ${k?KCOL[k]:DCOL[i%4]}"><small>${esc(new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}))}</small><b>${+d.slice(8)}</b></div>`;
 const SHAPES='<span class="s1" aria-hidden="true"></span><span class="s2" aria-hidden="true"></span><span class="s3" aria-hidden="true"></span>';
 function render(){const r=$('#root');try{closInit();pinInit();if(me&&me.role==='admin')pinSInit();if(!me)return renderSignIn(r);if(me.role==='admin')renderAdmin(r);else if(me.role==='staff')renderStaff(r);else renderParent(r);calFit()}catch(e){console.error(e);r.innerHTML=`<div style="max-width:520px;margin:80px auto;padding:0 20px;text-align:center"><h1 style="font-size:34px;margin-bottom:10px">Let's refresh the demo.</h1><p style="margin-bottom:22px">Some demo data saved in this browser is from an older version of the portal. Resetting it signs you back in with fresh demo data.</p><button class="btn fill" id="rstd">Reset demo data</button><p style="margin-top:18px;font-size:13px;color:#5f6984">${esc(String(e&&e.message||e))}</p></div>`;$('#rstd').onclick=()=>{try{localStorage.removeItem(KEY);sessionStorage.clear()}catch(x){}location.reload()}}}
@@ -672,10 +670,10 @@ function pCal(K){if(calM<monAdd(ym,-6)||calM>monAdd(ym,3))calM=ym;const E=famEv(
   /* a holiday at the end of a break that began last month is named here, since the break itself isn't */
   M=M0.concat(E.filter(e=>e.auto&&e.date.startsWith(calM)&&inBrk(e,E)&&!M0.some(b=>b.cl&&!b.auto&&b.date<=e.date&&e.date<=(b.end||b.date)))).sort((a,b)=>a.date<b.date?-1:1),L=M.concat(A.filter(e=>!M.includes(e)&&e.date>calM+'-31').slice(0,Math.max(0,4-M.length)));
   return `<div class="pg cpg cpn"><div class="chd"><div>${secT('The','calendar.')}<p>${me.role==='staff'?'Closures, tours and events for Room '+myCal()[0].room+'.':'Closures, special days and important dates.'}</p></div></div>
-  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(new Set(['cl','ev',...(me.role==='staff'?['to']:[]),...famAll(K).filter(e=>e.k==='fd'&&inMon(e,calM)).map(kindOf)]),hasPast(famAll(K)))}</div>
+  <div class="cgr"><div><div class="ccd"><img class="cbr" src="/img/bear-toddler.png" width="480" height="438" alt="">${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,3))}<div class="pbig">${bigCal(calM,famAll(K),1)}</div><div class="calm" aria-label="Month view">${mCells(calM,famAll(K))}</div></div>${calKey(new Set(['cl','ev',...(me.role==='staff'?['to']:[]),...famAll(K).filter(e=>e.k==='fd'&&inMon(e,calM)).map(kindOf)]))}</div>
   <section class="hup">${secT('Coming','up.')}<div class="soft">${L.length?L.map((e,i)=>wkMon(L.map(x=>nowEv(x).date),i)+wkRow(nowEv(e),forWho(e,K),1)).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div>`}
 /* tapping a coloured day points to it in the list */
-const oldTile=(d,e)=>dTile(d,0,kindOf(e)).replace('class="dt ','class="dt dpst ');
+const oldTile=(d,e)=>dTile(d,0,kindOf(e));
 function pastDlg(E,d){if(E.length)openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(fLong(d))}</h2>${E.map(e=>`<div class="ev evp">${oldTile(d,e)}<div class="t"><b>${esc(evNm(e))}</b>${e.details&&!e.cl?`<span>${esc(dotC(e.details))}</span>`:''}<span>${e.cl?'Clarke was closed this day':'This event has passed'}</span></div></div>`).join('')}`)}
 let hitT=0;function calHit(K,d){const F=famEv(K),el=e=>e&&$$('[data-ev]').find(x=>x.dataset.ev===e.id),R=onDay(F,d).map(e=>el(e)||el(F.find(b=>b.cl&&!b.auto&&b.date<=d&&d<=b.end))).filter(Boolean);if(!R.length)return d<today?pastDlg(onDay(famAll(K),d),d):undefined;
   clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));[...$$(`.cpn [data-cd="${d}"]`),...R].forEach(x=>x.classList.add('hit'));
@@ -1013,7 +1011,7 @@ const onDay=(E,d)=>E.filter(e=>e.cl?shutOn(e,d):e.date===d);
 const inMon=(e,m)=>{if(e.date.startsWith(m))return true;if(!e.cl||e.auto||e.date>m)return false;for(let d=m+'-01';d<=e.end&&d.startsWith(m);d=addD(d,1))if(shutOn(e,d))return true;return false};
 const WDN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const mGrid=(m,o)=>{const[y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();let c='<i></i>'.repeat(new Date(y,mo-1,1).getDay());
-  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),old=k<today&&!(D&&D.c===KCOL.due),cl=`cd${k===today?' td':''}${WK(k)||k<today?' we':''}${old?' dpst':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
+  for(let d=1;d<=days;d++){const k=m+'-'+String(d).padStart(2,'0'),D=o.day(k),old=k<today&&!(D&&D.c===KCOL.due),cl=`cd${k===today?' td':''}${WK(k)?' we':''}${k===o.sel?' sl':''}`,n=`<span${D?` class="ek ${D.c}"`:''}>${d}${D&&D.c2?`<em class="${D.c2}"></em>`:''}</span>`;
     c+=D||o.all?`<button type="button" class="${cl}" ${o.attr||'data-cd'}="${k}" aria-label="${esc(fLong(k)+(D?': '+D.t.join(', '):''))}">${n}</button>`:`<div class="${cl}">${n}</div>`}
   return `<div class="cg">${WDN.map(x=>`<span>${x.slice(0,3)}</span>`).join('')}${c}</div>`};
 /* a day with more than one kind of thing shows the main colour, and a dot for the next */
@@ -1120,12 +1118,12 @@ function bigCal(m,E,fam){const[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0)
   for(let w=0;w<Math.ceil((f+n)/7);w++){let num='',hit='';const B=[];
     for(let c=0;c<7;c++){const d=w*7+c-f+1;if(d<1||d>n){num+='<span></span>';hit+='<i></i>';continue}
       const k=m+'-'+String(d).padStart(2,'0'),D=onDay(E,k).sort((a,b)=>KORD.indexOf(kindOf(a))-KORD.indexOf(kindOf(b)));
-      num+=`<span class="${k===today?'td':WK(k)||k<today?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
+      num+=`<span class="${k===today?'td':WK(k)?'we':''}">${d}</span>`;hit+=fam&&!D.length?'<i></i>':`<button type="button" ${fam?'data-cd':'data-cd2'}="${k}" aria-label="${esc(fLong(k)+(D.length?': '+D.map(e=>e.title).join(', '):''))}"></button>`;
       D.forEach(e=>{const l=e.cl&&B.find(b=>b.e.id===e.id&&b.c+b.s===c);if(l){l.s++;l.k=k}else B.push({e,c,s:1,k})})}
-    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}${b.k<today&&b.e.k!=='due'?' dpst':''}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}${progTo(b.e,1)?`<small>${esc(progTo(b.e)||'All rooms')}</small>`:''}</i>`).join('')}</div></div>`}
+    h+=`<div class="bwk"><div class="bht">${hit}</div><div class="bgr" aria-hidden="true">${num}${B.map(b=>`<i class="${KCOL[kindOf(b.e)]}" ${b.s>1?' data-w':''} style="grid-column:${b.c+1}/span ${b.s}">${b.e.cl?'<u>Closed</u> ':''}${esc(evLab(b.e))}${progTo(b.e,1)?`<small>${esc(progTo(b.e)||'All rooms')}</small>`:''}</i>`).join('')}</div></div>`}
   return `<div class="bcal"><div class="bhd" aria-hidden="true">${WDN.map(x=>`<span>${x.slice(0,3)}<em>${x.slice(3)}</em></span>`).join('')}</div>${h}</div>`}
 /* director's Home: is the centre open, anything new from parents, and the calendar right away */
-const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(['cl','ev','to',...dirAll().filter(e=>inMon(e,calM)).map(kindOf)]),hasPast(dirAll()))}`;
+const mCard=(E,bear)=>`<div class="ccd">${bear||''}${monBar('cm',calM,calM<=monAdd(ym,-6),calM>=monAdd(ym,12))}<div class="pbig">${bigCal(calM,dirAll())}</div><div class="calm" aria-label="Month view">${mCells(calM,dirAll(),{attr:'data-cd2'})}</div></div>${calKey(new Set(['cl','ev','to',...dirAll().filter(e=>inMon(e,calM)).map(kindOf)]))}`;
 function aHome(){famV3();const E=dirEv(),c=cenNow(),n=fbNew(),UP=E.filter(e=>notPast(e)&&!inBrk(e,E)).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
   return `<div class="hom"><div class="htp"><div class="hhi"><h1 class="h1" style="--nl:9">Welcome <em>Back!</em></h1><p class="hdt">${esc(fLong(today))}</p></div><img class="hcb" src="/img/bear-sweater.webp" width="440" height="621" alt=""></div>
   <div class="hop${c.o?'':' shut'}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>
@@ -3133,14 +3131,14 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 /* Upcoming spots: round dots, since a square looks like something to tick. green is open, orange is offered, grey is taken */
 .scn .sav::before,.scn .sof::before,.scn .stk::before{width:10px;height:10px;border-radius:50%;box-shadow:none}.scn .sav::before{background:var(--g)}.scn .stk::before{background:#aab6c9}.scn .sav{color:var(--gd)}.scn em.stk{color:var(--soft);font-weight:540!important}
 /* 151: full months with days gone by in grey, delete on Parent Feedback, one family of icons */
-.k .ccd .bgr.bgr i.dpst.g,.cd.dpst .ek.ek.g,.dt.dpst.dpst.g{background:#dfebd2!important;color:#55733b!important}.dt.dpst.dpst.g small,.dt.dpst.dpst.g b{color:#55733b!important}
-.k .ccd .bgr.bgr i.dpst.kr,.cd.dpst .ek.ek.kr,.dt.dpst.dpst.kr{background:#f3dcd9!important;color:#914c45!important}.dt.dpst.dpst.kr small,.dt.dpst.dpst.kr b{color:#914c45!important}
-.k .ccd .bgr.bgr i.dpst.ky,.cd.dpst .ek.ek.ky,.dt.dpst.dpst.ky{background:#fdf1cb!important;color:#80631a!important}.dt.dpst.dpst.ky small,.dt.dpst.dpst.ky b{color:#80631a!important}
-.k .ccd .bgr.bgr i.dpst.n,.cd.dpst .ek.ek.n,.dt.dpst.dpst.n{background:#dde3ee!important;color:#465680!important}.dt.dpst.dpst.n small,.dt.dpst.dpst.n b{color:#465680!important}
-.k .ccd .bgr.bgr i.dpst.kt,.cd.dpst .ek.ek.kt,.dt.dpst.dpst.kt{background:#fef1e4!important;color:#9a6236!important}.dt.dpst.dpst.kt small,.dt.dpst.dpst.kt b{color:#9a6236!important}
-.k .ccd .bgr.bgr i.dpst.kb,.cd.dpst .ek.ek.kb,.dt.dpst.dpst.kb{background:#dae5f3!important;color:#3f6391!important}.dt.dpst.dpst.kb small,.dt.dpst.dpst.kb b{color:#3f6391!important}
-.k .ccd .bgr.bgr i.dpst.kv,.cd.dpst .ek.ek.kv,.dt.dpst.dpst.kv{background:#edf1f8!important;color:#5f6c88!important}.dt.dpst.dpst.kv small,.dt.dpst.dpst.kv b{color:#5f6c88!important}
-.cd.dpst .ek em{display:none}.ckey i.dp{background:#fdf1cb;box-shadow:inset 0 0 0 1px #ecd793}
+
+
+
+
+
+
+
+
 .evp .t>span{display:block}.cgd .t .lnkb,.evp .t .lnkb{display:inline-block;margin-top:5px;font-size:16px}
 .ddm li.ddx{position:relative;margin-top:13px;color:#b0423a}.ddm li.ddx::before{content:'';position:absolute;left:6px;right:6px;top:-7px;border-top:1px solid var(--ln2)}.ddm li.ddx.at{background:#faeeec}
 .fbt.fbt{width:48px;height:48px;border-radius:14px}.fbt.talk{background:#f9e9e7;color:#a5443b}.fbt.idea{background:#faf0da;color:#7d5a14}.fbt.love{background:#e8f0dc;color:#4a7327}.fbt.fb{background:#e6ecf6;color:#2f5688}
@@ -3157,7 +3155,7 @@ em.trw.tnv{color:var(--n)!important}
 .dt.wk small{text-transform:none!important;letter-spacing:.01em!important;font-size:15px!important;line-height:1.3}.dt.wk b{font-size:29px!important}.hup .ev.ev:not(.multi){align-items:center!important}.hup .evg:not(.multi) .evs{align-self:center!important}.hup .evg:not(.multi) .evi{width:100%;align-items:center!important;margin:0!important;padding-top:0!important;padding-bottom:0!important}.evk{gap:12px}.rmt{flex:none;align-self:center;padding:4px 10px;border-radius:9px;background:#eef2f8;color:#102a5c;font-size:14.5px;line-height:1.35;font-weight:500;white-space:nowrap}.wkm{padding:20px 0 4px;font-size:16px;font-weight:600;color:var(--soft)}.wkm:first-child{padding-top:12px}
 /* a child's first day: light green with navy words, so it never looks like a closure */
 .k .bgr.bgr i.fd,.k .dt.fd.fd,.k .cd .ek.fd.fd,.ek em.fd,.k .ckey i.fd{background:#8cba5c;color:#102a5c}.k .dt.fd.fd *{color:#102a5c!important}
-.k .ccd .bgr.bgr i.dpst.fd,.cd.dpst .ek.ek.fd,.dt.dpst.dpst.fd{background:#e2eed6!important;color:#4a6632!important}.dt.dpst.dpst.fd *{color:#4a6632!important}
+
 .k .bgr.bgr i.n small{background:rgba(255,255,255,.9);color:#102a5c}
 /* answers due: an orange outline, so solid colours always mean closed, event, tour or first day */
 .k .cd .ek.o.o,.k .dt.o.o,.k .bgr.bgr i.o.o{background:#fff!important;color:#a64f05!important;box-shadow:inset 0 0 0 2px #e06c0a}.k .dt.o.o *{color:#a64f05!important}.k .cd.td .ek.o.o{box-shadow:inset 0 0 0 2px #e06c0a,0 0 0 2px #fff,0 0 0 4px var(--g)}
