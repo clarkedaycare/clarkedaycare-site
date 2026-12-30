@@ -861,7 +861,7 @@ function offRoom(r){const p=CLK.person(r.sid)||{},rm=+p.room,N={};let lo=99,tot=
   const runs=L=>L.reduce((a,[i,d])=>{const z=a[a.length-1];if(z&&z.i===i-1){z.i=i;z.b=d}else a.push({i,a:d,b:d});return a},[]).map(z=>longR(z.a,z.b)).join(', '),
     row=(a,b)=>`<i>${esc(a)}</i><span>${b}</span>`;
   if(!n)return row('Clarke','<em class="enred">Closed then</em>');
-  return row('Also off',Object.entries(N).map(([w,L])=>`<em class="enred">${esc(w)}<br>${esc(runs(L).replace(/ (\d)/g,' $1'))}</em>`).join('')||'<em>No one</em>')+(tot?row('Room '+rm,`<em>${lo} of ${tot} educators left</em>`):'')}
+  return row('Also off',Object.entries(N).map(([w,L])=>`<em class="enred">${esc(w)}<br>${esc(runs(L).replace(/ (\d)/g,' $1'))}</em>`).join('')||'<em>No one</em>')+(tot?row('Room '+rm,`<em>${lo} of ${tot} educators left if approved</em>`):'')}
 /* what one educator has */
 function offBal(p){const y=today.slice(0,4),yd=addD(today,-1),yr=yrsAt(p,today),from=p.start>y+'-01-01'?p.start:y+'-01-01',P=payOf(p,hrs(p,from,yd),yd),hd=hireOf(p),ent=yr>=5?15:yr>=1?10:0,cnt=t=>{let n=0;for(let d=y+'-01-01';d<=y+'-12-31';d=addD(d,1)){const o=offOn(p,d);if(o&&o.type===t&&wkday(d)&&!holName(d)&&(t==='vac'||d<today))n++}return n},used=cnt('vac'),sk=empH(p,today,90),sick=Math.min(5,cnt('sick'));
   return{pay:P.vac,hd,vac:ent?Math.max(0,ent-used)+' left':'None yet',vacX:ent?`${used} of ${ent} used`:'From '+longY(String(+hd.slice(0,4)+1)+hd.slice(4)),sick:sk?5-sick+' left':'None yet',sickX:sk?`${sick} of 5 used`:'From '+longY(addD(hd,90))}}
@@ -3210,11 +3210,11 @@ em.trw.tnv{color:var(--n)!important}
 /* Coming Up: weekday tiles and room tags */
 .dt.wk small{text-transform:none!important;letter-spacing:.01em!important;font-size:15px!important;line-height:1.3}.dt.wk b{font-size:29px!important}.hup .ev.ev:not(.multi){align-items:center!important}.hup .evg:not(.multi) .evs{align-self:center!important}.hup .evg:not(.multi) .evi{width:100%;align-items:center!important;margin:0!important;padding-top:0!important;padding-bottom:0!important}.evk{gap:12px}.rmt{flex:none;align-self:center;padding:4px 10px;border-radius:9px;background:#eef2f8;color:#102a5c;font-size:14.5px;line-height:1.35;font-weight:500;white-space:nowrap}.wkm{padding:20px 0 4px;font-size:16px;font-weight:600;color:var(--soft)}.wkm:first-child{padding-top:12px}
 /* a child's first day: light green with navy words, so it never looks like a closure */
-.k .bgr.bgr i.tgn,.k .dt.tgn.tgn,.k .cd .ek.tgn.tgn,.ek em.tgn,.k .ckey i.tgn{background:#8cba5c;color:#102a5c}.k .dt.tgn.tgn *{color:#102a5c!important}
+.k .bgr.bgr i.tgn,:is(.k,#dlg) .dt.tgn.tgn,:is(.k,#dlg) .cd .ek.tgn.tgn,.ek em.tgn,:is(.k,#dlg) .ckey i.tgn{background:#8cba5c;color:#102a5c}:is(.k,#dlg) .dt.tgn.tgn *{color:#102a5c!important}
 
 .k .bgr.bgr i.n small{background:rgba(255,255,255,.9);color:#102a5c}
 /* answers due: an orange outline, so solid colours always mean closed, event, tour or first day */
-.k .cd .ek.o.o,.k .dt.o.o,.k .bgr.bgr i.o.o{background:#fff!important;color:#a64f05!important;box-shadow:inset 0 0 0 2px #e06c0a}.k .dt.o.o *{color:#a64f05!important}.k .cd.td .ek.o.o{box-shadow:inset 0 0 0 2px #e06c0a,0 0 0 2px #fff,0 0 0 4px var(--g)}
+:is(.k,#dlg) .cd .ek.o.o,:is(.k,#dlg) .dt.o.o,.k .bgr.bgr i.o.o{background:#fff!important;color:#a64f05!important;box-shadow:inset 0 0 0 2px #e06c0a}:is(.k,#dlg) .dt.o.o *{color:#a64f05!important}.k .cd.td .ek.o.o{box-shadow:inset 0 0 0 2px #e06c0a,0 0 0 2px #fff,0 0 0 4px var(--g)}
 .k .ckey i.o.o{background:#fff;box-shadow:inset 0 0 0 2px #e06c0a}
 @media (max-width:760px){.k .cgr .ckey.ckey:has(span:nth-child(4)){display:flex;flex-wrap:wrap;justify-content:center;gap:7px 20px}.k .cgr .ckey.ckey:has(span:nth-child(5)){max-width:300px;margin-left:auto!important;margin-right:auto!important}}
 /* Families: names only, with a tag when something matters */
