@@ -133,20 +133,20 @@ function notesOf(r){if(!r)return[];const o=[];if(r.note)o.push({k:'in',l:'Drop-o
 const away=r=>!!r&&!r.in&&Object.values(r.staffNotes||{}).some(n=>n.by==='Parent'||/^away\b/i.test(n.text));
 function upcoming(from,to){const m={};Object.keys(store).filter(p=>isDay(p)&&p.slice(5)>=from&&p.slice(5)<=to).forEach(p=>Object.entries(store[p].kids||{}).forEach(([kid,r])=>Object.entries(r.staffNotes||{}).forEach(([nid,n])=>{const k=kid+'|'+nid;m[k]=m[k]||{kid,nid,by:n.by,text:n.text,from:n.from||p.slice(5),to:n.to||p.slice(5)}})));
   return Object.values(m).filter(n=>(store['children/'+n.kid]||{}).active!==false).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0)}
-/* what everyone should know on one day, each child once: birthdays, who is away, who is away next, then the rest */
+/* what everyone should know on one day, each child once: notes from the iPad first, then birthdays, who is away and who is away next */
 const LOW=new Set("we we're we’ll we'll home on at visiting family sick going in out doctor doctor's dentist vacation trip appointment not has he she they feeling travelling traveling staying with her his our my the a an for to back taking fever cold flu spring summer winter beach swimming skiing camping no had having picking dropping".split(' '));
 const lowF=t=>{const w=(t.match(/^[A-Za-z’']+/)||[''])[0];return LOW.has(w.toLowerCase())?w[0].toLowerCase()+t.slice(1):null};
 const join=(a,t)=>{t=String(t||'').replace(/^away\b[\s,.:]*/i,'').trim();if(!t)return a;const l=lowF(t);return l?a+', '+l:a+'. '+t[0].toUpperCase()+t.slice(1)};
 const fS=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'}),wDay=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
 const isAway=n=>n.by==='Parent'||/^away\b/i.test(n.text);
-function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||{},N=day(nx).kids||{},O=['bday','away','soon','move','note'],when=d===T?' today':d<T?' that day':' '+wDay(d);
+function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||{},N=day(nx).kids||{},O=['note','bday','away','soon','move'],when=d===T?' today':d<T?' that day':' '+wDay(d);
   return kids().filter(k=>!room||+k.room===room).map(k=>{const L=[],r=D[k.id]||{},q=N[k.id]||{},add=(t,x)=>L.push({t,x}),b=birthday(k,d);
     if(b)add('bday',yrs(b)+(d===T?' old today':d<T?when:' on'+when));
     const aw=Object.values(r.staffNotes||{}).filter(isAway);if(aw.length&&!r.in){const n=aw.sort((x,y)=>(y.to||'')<(x.to||'')?-1:1)[0];add('away',join(n.to&&n.to>d?'Away until '+fS(n.to):'Away'+when,n.text))}
     else{const s=Object.values(q.staffNotes||{}).find(n=>isAway(n)&&(n.from||nx)>d);if(s)add('soon',join(nx===addD(d,1)&&d===T?'Away tomorrow':'Away from '+wDay(nx),s.text))}
     if(k.moveOk&&k.moveDate&&k.room!==3&&k.moveDate>=d&&k.moveDate<=addD(d,7))add('move','Moving to Preschool, Room 3'+(k.moveDate===d?when:' on '+fS(k.moveDate)));
     if(r.note)add('note',r.note);Object.values(r.staffNotes||{}).filter(n=>!isAway(n)).sort((x,y)=>x.at<y.at?-1:1).forEach(n=>add('note',n.text+(n.to&&n.to>d?' (until '+fS(n.to)+')':'')));if(r.noteOut)add('note','At pick-up: '+r.noteOut);
-    return{id:k.id,name:k.first+' '+k.last,room:+k.room,L,o:L.length?O.indexOf(L[0].t):9}}).filter(x=>x.L.length).sort((a,b)=>a.o-b.o||a.room-b.room||a.name.localeCompare(b.name))}
+    L.sort((x,y)=>O.indexOf(x.t)-O.indexOf(y.t));return{id:k.id,name:k.first+' '+k.last,room:+k.room,L,o:L.length?O.indexOf(L[0].t):9}}).filter(x=>x.L.length).sort((a,b)=>a.o-b.o||a.room-b.room||a.name.localeCompare(b.name))}
 /* birthdays in one month (YYYY-MM), with the age they turn */
 const bdays=m=>kids().filter(k=>k.bday&&k.bday.slice(5,7)===m.slice(5,7)&&k.bday.slice(0,4)<m.slice(0,4)).map(k=>({k,d:m+'-'+k.bday.slice(8),n:+m.slice(0,4)-+k.bday.slice(0,4)})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const nextBday=k=>{if(!k||!k.bday)return null;const T=today();let y=+T.slice(0,4),md=k.bday.slice(5);if(y+'-'+md<T)y++;return{d:y+'-'+md,n:y-+k.bday.slice(0,4)}};

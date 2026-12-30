@@ -39,7 +39,6 @@
 /* a birthday on the right of a list, and an invite that is waiting */
 .q .ql.bd{align-items:flex-start}.qbd{flex:none;text-align:right;white-space:nowrap}.q .qbd b{display:flex;align-items:center;justify-content:flex-end;gap:.4em;font-size:1.06em;line-height:1.45;font-weight:600;color:#2f6fb3!important}.q .inv{display:flex;align-items:center;gap:.4em;font-weight:500;color:#a64f05}.inv svg{flex:none}.qall{margin-top:1.4em}
 @media (max-width:760px){.q{font-size:16.5px}.qth,.q .qr{grid-template-columns:minmax(0,1fr) 4.6em 4.7em;gap:0 .5em}.qcal{padding:.6em .7em .9em}.qcg{gap:.35em .2em}.qkey{gap:.35em 1.2em;font-size:.95em}.qtb{gap:1.35em}}
-@media (hover:hover){.q button.qe:hover b,.q button.qr:hover b,.q button.ql:hover b{color:#4f7a2a}}
 /* the month with names under the dates, from a tablet up */
 .qnm{display:none}
 @media (min-width:700px){.qcal .qcg{display:none}.qnm{display:block;margin-top:.5em}

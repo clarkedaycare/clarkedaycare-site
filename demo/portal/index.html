@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=8">
+<link rel="stylesheet" href="/demo/look.css?v=9">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,7 +370,7 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=7"></script>
+<script src="/demo/data.js?v=8"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -956,16 +956,16 @@ function famInfo(f){const c=kidOf(f),D=c.docs||{},g=algOf(c),t3=turn3(f),up=CLK.
   ${g?`<div class="fal"><b>Allergies:</b> ${esc(g)}</div>`:''}
   <h3>About</h3>${sd&&sd>=today?one('First day',fLong(sd)):''}${U.bdt(c)?`<div class="fr"><span>Birthday</span>${U.bdt(c)}</div>`:''}${g?'':one('Allergies','None')}
   ${up.length?more('notes','Notes',up.length+' coming up',0,up.map(n=>`<p><b>${esc(rangeT(n.from,n.to))}</b> ${esc(n.text)}</p>`).join('')):''}
-  <h3>Parents</h3>${PR.map(([n,e,ph])=>`<div class="fr"><b class="fcn">${esc(n)}</b><span class="fcl">${ph?tel(ph)+'Call</a>':''}${e?`<a href="mailto:${esc(e)}">Email</a>`:''}</span></div>`).join('')}
+  <h3>Parents</h3>${PR.map(([n,e,ph])=>`<div class="fr"><b class="fcn">${esc(n)}</b><span class="fcl">${ph?tel(ph)+'Call</a>':''}${e?`<a href="mailto:${esc(e)}">Email</a>`:''}</span></div>`).join('')}${BL?more('bill','Billing emails',BL.find(([k])=>k===(f.bill||'both'))[1],0,`<div class="bpt" role="group" aria-label="Send billing emails to">${BL.map(([k,n])=>`<button type="button" data-bl="${k}" aria-pressed="${(f.bill||'both')===k}">${esc(n)}</button>`).join('')}</div>`):''}
   <h3>More</h3>
   ${more('pick','Can pick up',pk.length?pk.length+(pk.length===1?' other person':' other people'):'Parents only',0,PR.map(([n,,ph])=>`<div class="xr"><b>${esc(n)}</b>${ph?tel(ph)+esc(ph)+'</a>':''}</div>`).concat(pk.map(p=>`<div class="xr"><b>${esc(p.name)}</b>${p.phone?tel(p.phone)+esc(p.phone)+'</a>':''}</div>`)).join(''))}
   ${more('forms','Forms',mi?mi+' missing':'All in',mi,(CLK.hasFile(D.app)?'<div class="xr"><b>Application</b><span><button type="button" class="lnkb" data-fv="app">View</button></span></div>':'')+CLK.KDOCS.map(([k,l])=>{const on=CLK.hasFile(D[k]);return `<div class="xr"><b>${esc(l)}</b><span>${on?`<button type="button" class="lnkb" data-fv="${k}">View</button>`:'<i class="bad">Missing</i>'}<button type="button" class="lnkb" data-fa="${k}">${on?'Replace':'Attach'}</button></span></div>`}).join(''))}
   ${t3?more('spot','Preschool spot',f.moveOk?'Confirmed':'Not confirmed',!f.moveOk,`<div class="xr"><b class="nb">${f.moveOk?'Starts '+esc(fShort(f.moveDate||t3)):'3 years on '+esc(fShort(t3))}</b><button type="button" class="lnkb" id="xsp">${f.moveOk?'Change':'Confirm'}</button></div>`):''}
   ${more('code','iPad code',c.fam||'None',0,`<div class="xr"><b class="nb">Parents use it to sign in at the door</b></div><div class="xr"><span><button type="button" class="lnkb" id="xec">Email code</button><button type="button" class="lnkb" id="xrc">Reset</button></span></div>`)}
-  ${more('login','Portal login',f.signedIn?'Active':f.invitedAt?'Invite sent '+fShort(f.invitedAt):'Not invited',!f.signedIn,`${PR.filter(x=>x[1]).map(x=>`<p>${esc(x[1])}</p>`).join('')}${sb.length?`<p>Same login as ${sb.map(x=>esc(x.child)).join(' and ')}</p>`:''}${BL?`<div class="bpk"><span id="bpl">Send billing emails to</span><div class="bpt" role="group" aria-labelledby="bpl">${BL.map(([k,n])=>`<button type="button" data-bl="${k}" aria-pressed="${(f.bill||'both')===k}">${esc(n)}</button>`).join('')}</div></div>`:''}<div class="xr${BL?' bsd':''}"><button type="button" class="lnkb" id="${f.signedIn?'fip':'fii'}">${f.signedIn?'Reset password':f.invitedAt?'Send the invite again':'Send invite'}</button></div>`)}
+  ${more('login','Portal login',f.signedIn?'Active':f.invitedAt?'Invite sent '+fShort(f.invitedAt):'Not invited',!f.signedIn,`${PR.filter(x=>x[1]).map(x=>`<p>${esc(x[1])}</p>`).join('')}${sb.length?`<p>Same login as ${sb.map(x=>esc(x.child)).join(' and ')}</p>`:''}<div class="xr"><button type="button" class="lnkb" id="${f.signedIn?'fip':'fii'}">${f.signedIn?'Reset password':f.invitedAt?'Send the invite again':'Send invite'}</button></div>`)}
   </div><button class="btn blk xan" id="fie">Edit family</button>`);
   $$('#dlg .fm').forEach(d=>d.ontoggle=()=>{if(d.open){fiO=d.dataset.fm;$$('#dlg .fm').forEach(o=>{if(o!==d)o.open=false})}else if(fiO===d.dataset.fm)fiO=''});
-  $$('#dlg [data-bl]').forEach(b=>b.onclick=()=>{f.bill=b.dataset.bl;save();$$('#dlg [data-bl]').forEach(x=>x.setAttribute('aria-pressed',x===b));toast(f.bill==='both'?'Billing emails go to both parents.':'Billing emails go to '+b.textContent+'.')});
+  $$('#dlg [data-bl]').forEach(b=>b.onclick=()=>{f.bill=b.dataset.bl;save();$$('#dlg [data-bl]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#dlg [data-fm=bill] summary b').textContent=b.textContent;toast(f.bill==='both'?'Billing emails go to both parents.':'Billing emails go to '+b.textContent+'.')});
   kidWire(f);$('#fie').onclick=()=>famDlg(f);if($('#fip'))$('#fip').onclick=()=>resetPw(f);if($('#fii'))$('#fii').onclick=()=>invite(f)}
 /* a sibling uses the login the parents already have */
 const PSLOT=[['parent','email','phone'],['parent2','email2','phone2']],sameLogin=s=>s?{signedIn:s.signedIn,invitedAt:s.invitedAt,pw:s.pw}:{};
@@ -1433,14 +1433,14 @@ function attRoom(r,d){const x=CLK.day(d),K=x.kids||{},T=x.staff||{},live=d===tod
 const attBy=b=>b==='Admin'?'you':b;
 const algOf=c=>c&&c.allergy&&(c.allergyList||'').trim()?c.allergyList.trim():'';
 const rangeT=(a,b)=>a===b||!b?SDN(a):fShort(a)+' – '+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):fShort(b));
-function attHome(){const K=CLK.kids(),x=CLK.day(today),h=K.filter(k=>{const a=(x.kids||{})[k.id];return a&&a.in&&!a.out}).length,T=CLK.staff().filter(p=>!CLK.offWhy(p,today)&&(!p.start||p.start<=today)),e=T.filter(p=>{const a=(x.staff||{})[p.id];return a&&a.in&&!a.out}).length,any=attAny(today);
-  return `<button type="button" class="hms hat" data-at="att">${nic('att',25)}<span>${any?`${h} of ${K.length} children here<small>${e} of ${T.length} educators in${opnDay(today)?'':' · sample for the demo'}</small>`:`Attendance<small>${opnDay(today)?'No one has signed in yet today':'Clarke is closed today. See past days'}</small>`}</span>${GO}</button>`}
+function attHome(){const K=CLK.kids(),x=CLK.day(today),h=K.filter(k=>{const a=(x.kids||{})[k.id];return a&&a.in&&!a.out}).length,T=CLK.staff().filter(p=>!CLK.offWhy(p,today)&&(!p.start||p.start<=today)),e=T.filter(p=>{const a=(x.staff||{})[p.id];return a&&a.in&&!a.out}).length,came=K.filter(k=>((x.kids||{})[k.id]||{}).in).length,done=!h&&came,any=attAny(today);
+  return `<button type="button" class="hms hat" data-at="att">${nic('att',25)}<span>${any?`${done?came:h} of ${K.length} children ${done?'attended':'here'}<small>${done?'All children have gone home':`${e} of ${T.length} educators in`}${opnDay(today)?'':' · sample for the demo'}</small>`:`Attendance<small>${opnDay(today)?'No one has signed in yet today':'Clarke is closed today. See past days'}</small>`}</span>${GO}</button>`}
 /* who came, in one room: the same table for the director and for staff */
 function whoTable(d,r,tap){const x=attRoom(r,d),live=d===today,late=new Date().getHours()<11?'Not in yet':'Not in',sg=a=>a.out?[tmA(a.out),'']:live?['Here','ok']:['Missing','bad'];
   return `${U.head('Educators','In','Out')}${x.edu.map(e=>{const a=e.a,[o,c]=a.in?(a.out||!live?sg(a):['On shift','ok']):[e.off?OFFL[e.off]:live?late:'Absent',''];return U.row(tap==='att'?`data-as="${esc(e.id)}"`:'',e.n,[[e.role,shTidy(e.sh)].filter(Boolean).join(', ')],tmA(a.in),o,c)}).join('')||'<p class="qno">No educators in this room yet.</p>'}
   ${U.head('Children','In','Out')}${x.kids.map(k=>{const a=k.a,g=tap==='kid'?algOf(k.c):'',[o,c]=a.in?sg(a):[CLK.away(a)?'Away':live?late:'Absent',''];return U.row(`${tap==='kid'?'data-kc':'data-ak'}="${esc(k.id)}"`,k.n,[g&&['bad','Allergy: '+g]],tmA(a.in),o,c)}).join('')||'<p class="qno">No children in this room yet.</p>'}`}
-function whoBox(d){const live=d===today,R=[1,2,3].map(r=>attRoom(r,d)),sum=k=>R.reduce((a,x)=>a+x[k],0),nk=R.reduce((a,x)=>a+x.kids.length,0),rm=x=>[ROOMFULL(x.r),`${live?x.here:x.came} of ${x.kids.length}`];
-  return live?U.box(`${sum('here')} of ${nk} children here`,[`${sum('ein')} of ${sum('en')} educators in`],R.map(rm).concat([['Away',String(sum('away'))]],sum('gone')?[['Gone home',String(sum('gone'))]]:[])):U.box(`${sum('came')} of ${nk} children attended`,[`${sum('ecame')} of ${sum('en')} educators worked`],R.map(rm).concat([['Absent',String(nk-sum('came'))]]))}
+function whoBox(d){const live=d===today,R=[1,2,3].map(r=>attRoom(r,d)),sum=k=>R.reduce((a,x)=>a+x[k],0),nk=R.reduce((a,x)=>a+x.kids.length,0),rm=x=>[ROOMFULL(x.r),`${live&&R.some(y=>y.here)?x.here:x.came} of ${x.kids.length}`];
+  const done=live&&!sum('here')&&sum('came');return live?U.box(done?`${sum('came')} of ${nk} children attended`:`${sum('here')} of ${nk} children here`,[done&&'All children have gone home',(!done||sum('ein'))&&`${sum('ein')} of ${sum('en')} educators in`],R.map(rm).concat([['Away',String(sum('away'))]],sum('gone')&&!done?[['Gone home',String(sum('gone'))]]:[])):U.box(`${sum('came')} of ${nk} children attended`,[`${sum('ecame')} of ${sum('en')} educators worked`],R.map(rm).concat([['Absent',String(nk-sum('came'))]]))}
 const roomTabs=on=>U.tabs([1,2,3].map(r=>[r,'Room '+r]),on,'data-ar','Room');
 function aAtt(){if(!attLogo)attLogoLoad();if(!attD)attD=attDef();const d=attD,live=d===today,shut=!opnDay(d),none=shut&&!(live&&attAny(today)),N=CLK.dayNotes(d),up=CLK.upcoming(addD(today,1),addD(today,120));
   return `<div class="atw">${admT(live?"Today's":'Daily','attendance.')}<div class="q qpg">
@@ -1632,7 +1632,7 @@ let stab='home',skT='today',skM=ym,swA='';
 const meS=()=>{const p=CLK.person(me.sid);return p&&p.active!==false?Object.assign({id:me.sid},p):null};
 /* an educator sees their own room, or the room they are covering today */
 const myRm=()=>CLK.roomFor(CLK.person(me.sid),opnDay(today)||attAny(today)?today:CLK.nextOpen(today))||1;
-function rmBox(r){const x=attRoom(r,today);return U.box(`${x.here} of ${x.kids.length} children here`,[x.away?x.away+(x.away===1?' child away':' children away'):'',x.gone?x.gone+' gone home':'',`${x.ein} of ${x.en} educators in`])}
+function rmBox(r){const x=attRoom(r,today);const done=!x.here&&x.came;return U.box(done?`${x.came} of ${x.kids.length} children attended`:`${x.here} of ${x.kids.length} children here`,[done?'All children have gone home':'',x.away?x.away+(x.away===1?' child away':' children away'):'',x.gone&&!done?x.gone+' gone home':'',`${x.ein} of ${x.en} educators in`])}
 function staffIn1(em,pw){const p=CLK.staff().find(x=>(x.email||'').toLowerCase()===em);if(!p)return 0;if(pw!==PW)return 1;setMe({role:'staff',sid:p.id,em,who:p.name});stab='home';skT='today';swA='';view=null;calM=ym;return 2}
 function stSide(cur){const N=myNews(ALLR)[0],nw=N&&!nwSeen().includes(N.id);
   return `<div class="psd"><a class="plg" href="/" aria-label="Clarke Daycare Centre website"><img src="/img/clarke-logo.png" alt="Clarke Daycare Centre"></a>
@@ -3190,7 +3190,7 @@ em.trw.tnv{color:var(--n)!important}
 .fcard .fr>span:first-child{color:var(--soft);flex:none}.fcard .fr>b{flex:1;text-align:right;font-weight:500;color:var(--n)}.fcard .fr>b.fcn{text-align:left;font-weight:600}.fcard .fcl{display:flex;gap:22px;flex:none}.fcard .fcl a{position:relative;color:var(--gd)!important;font-weight:500;text-decoration:none}.fcard .fcl a::after{content:'';position:absolute;inset:-13px -10px}
 .fcard summary{list-style:none;cursor:pointer}.fcard summary::-webkit-details-marker{display:none}.fcard summary svg{transition:transform .2s}.fcard [open]>summary svg{transform:rotate(90deg)}.fcard summary:focus-visible{outline:3px solid var(--g);outline-offset:2px;border-radius:6px}
 .fcard .fmb{margin:0 0 14px;padding:8px 14px;border-radius:12px;background:#f5f7fb}.dlg .fcard .fmb p{margin:5px 0;font-size:16.5px}.fcard .fmb .xr{min-height:38px}.fcard .fmb .xr a{color:var(--gd)}
-.dlg .fcard+.xan{display:block;width:100%;margin-top:22px!important;text-align:center}
+.dlg .fcard+.xan{display:block;width:100%;margin:22px 0 0!important;text-align:center}
 /* 134: the menu at the top right on phones and tablets, dropping down from its own tab. the main pages stay at the bottom */
 .mnw{display:none}
 .mnb{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:112px;height:58px;margin:0;padding:0;border:1.5px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;background:none;font:inherit;font-size:17.5px;font-weight:600;color:var(--n);cursor:pointer}
@@ -3206,7 +3206,7 @@ em.trw.tnv{color:var(--n)!important}
 @media (max-width:1239px){.mop::after{content:'';position:fixed;inset:0;z-index:25}}
 @media (min-width:1001px){.k.par.mop::after{content:none}}
 /* billing emails, chosen on the child's card */
-.fcard .bpk{margin:14px 0 0;padding:14px 0 0;border-top:1px solid #dbe2ec}.bpk>span{display:block;font-size:16.5px;line-height:1.4;color:var(--soft)}.bpt{display:flex;flex-wrap:wrap;gap:0 24px}.bpt button{min-height:44px;margin:0;padding:6px 0 5px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--soft);cursor:pointer}.bpt [aria-pressed=true]{color:var(--n);border-color:var(--g)}.fcard .fmb .xr.bsd{margin:14px 0 0;padding:8px 0 0;border-top:1px solid #dbe2ec}
+.fcard .fm>.fr{border-top:1px solid #dbe2ec}.bpt{display:flex;flex-wrap:wrap;gap:0 24px}.bpt button{min-height:44px;margin:0;padding:6px 0 5px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:inherit;font-size:17px;font-weight:600;color:var(--soft);cursor:pointer}.bpt [aria-pressed=true]{color:var(--n);border-color:var(--g)}
 .edm.tom{margin-top:20px}
 </style>
 </body>
