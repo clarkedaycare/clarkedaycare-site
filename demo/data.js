@@ -267,7 +267,7 @@ const head=(t,a,b)=>`<div class="qth"><b>${esc(t)}</b><span>${esc(a||'')}</span>
 const row=(at,name,lines,a,b,c)=>`<${at?`button type="button" ${at}`:'div'} class="qr"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span><span class="qv">${esc(a)}</span><span class="qv ${c||''}">${esc(b)}</span></${at?'button':'div'}>`;
 /* a plain list line: name on the left, one thing on the right */
 const line=(at,name,lines,r,rc)=>`<${at?`button type="button" ${at}`:'div'} class="ql${r&&r.h?' bd':''}"><span><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${r&&r.h?r.h:r?`<span class="qv ${rc||''}">${esc(r)}</span>`:''}</${at?'button':'div'}>`;
-const bar=(t,at,lo,hi,w)=>`<div class="qm"><button type="button" ${at}="-1" aria-label="Earlier ${w}" ${lo?'disabled':''}>${CH(-1)}</button><b>${t}</b><button type="button" ${at}="1" aria-label="Later ${w}" ${hi?'disabled':''}>${CH(1)}</button></div>`;
+const bar=(t,at,lo,hi,w,bear)=>`${bear?'<div class="qmbear"><img src="/img/bear-party.webp" alt=""></div>':''}<div class="qm"><button type="button" ${at}="-1" aria-label="Earlier ${w}" ${lo?'disabled':''}>${CH(-1)}</button><b>${t}</b><button type="button" ${at}="1" aria-label="Later ${w}" ${hi?'disabled':''}>${CH(1)}</button></div>`;
 const monthName=m=>new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'long',year:'numeric'}),monAdd=(m,n)=>{const d=new Date(m+'-15T12:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const KO=['cl','fd','pa','im','ev','to'],KN={cl:'Closed',ev:'Event',to:'Tour'};
 /* the same month with room for words: names sit under the dates and a break is one bar, like the portal's calendar */

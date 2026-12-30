@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=10">
+<link rel="stylesheet" href="/demo/look.css?v=11">
 <style>
 /* The iPad at the door: parents sign children in and out, educators clock in and see their room.
    Same look as the family portal: white, navy lines, light green bands, Outfit. */
@@ -97,7 +97,7 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 </header>
 <main class="wrap"><section class="view" id="view"></section></main>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=9"></script>
+<script src="/demo/data.js?v=10"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -180,7 +180,7 @@ function pToday(){const r=myRoom(),L=roomKids(r),inn=L.filter(x=>x.a.in).sort((x
   <p class="hint">Tap a child to sign them in or out, see who can pick up, or add a note.</p>`}
 /* an educator sees their own room, or the room they are covering today */
 function pKids(){const r=myRoom(),L=CLK.kids().filter(k=>+k.room===r);return `<h1>Room&nbsp;${r} <em>Children.</em></h1>${L.map((k,i)=>U.line(`data-k="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)]],U.bd(k))).join('')||'<p class="qno">No children in this room yet.</p>'}`}
-const pBdays=()=>`<h1>Room&nbsp;${myRoom()} <em>Birthdays.</em></h1>${U.bar(esc(U.monthName(bMon)),'data-qb',false,false,'month')}${U.bdays(bMon,'data-n','',myRoom())}`;
+const pBdays=()=>`<h1>Room&nbsp;${myRoom()} <em>Birthdays.</em></h1>${U.bar(esc(U.monthName(bMon)),'data-qb',false,false,'month',1)}${U.bdays(bMon,'data-n','',myRoom())}`;
 const pCal=()=>`<h1>The <em>Calendar.</em></h1>${U.month(cMon,who.room)}${U.h2('Coming','Up.')}${U.coming(cMon,who.room)}`;
 function todayPop(){const r=myRoom(),N=CLK.dayNotes(today,r),B=N.filter(x=>x.L.some(l=>l.t==='bday')),M=N.filter(x=>x.L.some(l=>l.t!=='bday'));if(!N.length)return;
   openDlg(`${X}<h2>Today in Room ${r}</h2>${B.length?`<div class="bday" style="margin-top:14px"><img src="/img/bear-party.webp" alt="">${B.map(x=>`<p><b>${esc(x.name)}</b> is ${esc(x.L.find(l=>l.t==='bday').x)}!</p>`).join('')}</div>`:''}${M.length?`<div class="q" style="margin-top:14px">${U.notes(M.map(x=>({...x,L:x.L.filter(l=>l.t!=='bday')})),'')}</div>`:''}<div class="btns"><button type="button" class="btn go1" id="ns">Got it</button></div>`);$('#ns').onclick=closeDlg}
