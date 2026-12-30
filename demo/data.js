@@ -131,7 +131,7 @@ function notesOf(r){if(!r)return[];const o=[];if(r.note)o.push({k:'in',l:'Drop-o
   Object.entries(r.staffNotes||{}).sort((a,b)=>a[1].at<b[1].at?-1:1).forEach(([nid,n])=>o.push({k:'n',nid,by:n.by,l:n.by==='Parent'||/^away\b/i.test(n.text)?'Away':isAdm(n.by)?'Note from Fara':'Note by '+n.by,t:n.text,from:n.from,to:n.to}));
   if(r.noteOut)o.push({k:'out',l:'Pick-up',t:r.noteOut});return o}
 const away=r=>!!r&&!r.in&&Object.values(r.staffNotes||{}).some(n=>n.by==='Parent'||/^away\b/i.test(n.text));
-function upcoming(from,to){const m={};Object.keys(store).filter(p=>isDay(p)&&p.slice(5)>=from&&p.slice(5)<=to).forEach(p=>Object.entries(store[p].kids||{}).forEach(([kid,r])=>Object.entries(r.staffNotes||{}).forEach(([nid,n])=>{const k=kid+'|'+nid;m[k]=m[k]||{kid,nid,by:n.by,text:n.text,from:n.from||p.slice(5),to:n.to||p.slice(5)}})));
+function upcoming(from,to){const m={};Object.keys(store).filter(p=>isDay(p)&&p.slice(5)>=from&&p.slice(5)<=to).forEach(p=>Object.entries(store[p].kids||{}).forEach(([kid,r])=>Object.entries(r.staffNotes||{}).forEach(([nid,n])=>{const k=kid+'|'+nid;m[k]=m[k]||{kid,nid,by:n.by,text:n.text,at:n.at,from:n.from||p.slice(5),to:n.to||p.slice(5)}})));
   return Object.values(m).filter(n=>(store['children/'+n.kid]||{}).active!==false).sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0)}
 /* what everyone should know on one day, each child once: notes from the iPad first, then birthdays, who is away and who is away next */
 const LOW=new Set("we we're we’ll we'll home on at visiting family sick going in out doctor doctor's dentist vacation trip appointment not has he she they feeling travelling traveling staying with her his our my the a an for to back taking fever cold flu spring summer winter beach swimming skiing camping no had having picking dropping".split(' '));
@@ -139,7 +139,7 @@ const lowF=t=>{const w=(t.match(/^[A-Za-z’']+/)||[''])[0];return LOW.has(w.toL
 const join=(a,t)=>{t=String(t||'').replace(/^away\b[\s,.:]*/i,'').trim();if(!t)return a;const l=lowF(t);return l?a+', '+l:a+'. '+t[0].toUpperCase()+t.slice(1)};
 const fS=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'}),wDay=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{weekday:'long'});
 const isAway=n=>n.by==='Parent'||/^away\b/i.test(n.text);
-function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||{},N=day(nx).kids||{},O=['note','bday','away','soon','move'],when=d===T?' today':d<T?' that day':' '+wDay(d);
+function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||{},N=day(nx).kids||{},O=['bday','note','away','soon','move'],when=d===T?' today':d<T?' that day':' '+wDay(d);
   return kids().filter(k=>!room||+k.room===room).map(k=>{const L=[],r=D[k.id]||{},q=N[k.id]||{},add=(t,x)=>L.push({t,x}),b=birthday(k,d);
     if(b)add('bday',yrs(b)+(d===T?' old today':d<T?when:' on'+when));
     const aw=Object.values(r.staffNotes||{}).filter(isAway);if(aw.length&&!r.in){const n=aw.sort((x,y)=>(y.to||'')<(x.to||'')?-1:1)[0];add('away',join(n.to&&n.to>d?'Away until '+fS(n.to):'Away'+when,n.text))}
