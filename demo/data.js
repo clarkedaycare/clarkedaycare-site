@@ -141,7 +141,7 @@ const fS=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'
 const isAway=n=>n.by==='Parent'||/^away\b/i.test(n.text);
 function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||{},N=day(nx).kids||{},O=['bday','away','soon','move','note'],when=d===T?' today':d<T?' that day':' '+wDay(d);
   return kids().filter(k=>!room||+k.room===room).map(k=>{const L=[],r=D[k.id]||{},q=N[k.id]||{},add=(t,x)=>L.push({t,x}),b=birthday(k,d);
-    if(b)add('bday',(d<T?'Turned ':'Turns ')+b+when);
+    if(b)add('bday',yrs(b)+(d===T?' old today':d<T?when:' on'+when));
     const aw=Object.values(r.staffNotes||{}).filter(isAway);if(aw.length&&!r.in){const n=aw.sort((x,y)=>(y.to||'')<(x.to||'')?-1:1)[0];add('away',join(n.to&&n.to>d?'Away until '+fS(n.to):'Away'+when,n.text))}
     else{const s=Object.values(q.staffNotes||{}).find(n=>isAway(n)&&(n.from||nx)>d);if(s)add('soon',join(nx===addD(d,1)&&d===T?'Away tomorrow':'Away from '+wDay(nx),s.text))}
     if(k.moveOk&&k.moveDate&&k.room!==3&&k.moveDate>=d&&k.moveDate<=addD(d,7))add('move','Moving to Preschool, Room 3'+(k.moveDate===d?when:' on '+fS(k.moveDate)));
@@ -150,7 +150,7 @@ function dayNotes(d,room){const T=today(),nx=nextOpen(addD(d,1)),D=day(d).kids||
 /* birthdays in one month (YYYY-MM), with the age they turn */
 const bdays=m=>kids().filter(k=>k.bday&&k.bday.slice(5,7)===m.slice(5,7)&&k.bday.slice(0,4)<m.slice(0,4)).map(k=>({k,d:m+'-'+k.bday.slice(8),n:+m.slice(0,4)-+k.bday.slice(0,4)})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 const nextBday=k=>{if(!k||!k.bday)return null;const T=today();let y=+T.slice(0,4),md=k.bday.slice(5);if(y+'-'+md<T)y++;return{d:y+'-'+md,n:y-+k.bday.slice(0,4)}};
-const bdayText=k=>{const b=nextBday(k);return b&&b.n>0?`Turns ${b.n} ${b.d===today()?'today':'on '+new Date(b.d+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'})}`:''};
+const yrs=n=>n+(n===1?' year':' years'),bdayText=k=>{const b=nextBday(k);return b&&b.n>0?`${yrs(b.n)} ${b.d===today()?'today':'on '+new Date(b.d+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'})}`:''};
 const ageText=k=>{if(!k||!k.bday)return'';const T=today();let m=(+T.slice(0,4)-+k.bday.slice(0,4))*12+ +T.slice(5,7)-+k.bday.slice(5,7);if(T.slice(8)<k.bday.slice(8))m--;return m<0?'':m<12?m+(m===1?' month':' months')+' old':Math.floor(m/12)+(m<24?' year':' years')+' old'};
 /* who can pick up: parents first, then the people on the list */
 const contacts=k=>{const P=(k.parents||[]),L=(k.pickups||[]).filter(p=>p.name),o=P.map(p=>({name:p.name,rel:'Parent',phone:p.phone||(L.find(x=>x.name===p.name)||{}).phone||''}));L.filter(p=>!P.some(x=>x.name===p.name)).forEach(p=>{const m=/^(Grandma|Grandpa|Nana|Auntie|Aunt|Uncle)\s+(.+)$/.exec(p.name);o.push(m?{name:m[2],rel:m[1],phone:p.phone}:{name:p.name,rel:'Authorized pickup',phone:p.phone})});return o};
@@ -236,7 +236,7 @@ function lastShift(id){const T=today(),D=day(T),R=D.staff||{},on=staff().filter(
   const inn=on.filter(x=>(R[x.id]||{}).in),last=Math.max(...(inn.length?inn:on).map(endM)),n=new Date();return endM(p)>=last&&n.getHours()*60+n.getMinutes()>=last-60}
 const stillHere=()=>{const K=day(today()).kids||{};return kids().filter(k=>(K[k.id]||{}).in&&!K[k.id].out).sort((a,b)=>a.room-b.room)};
 window.CLK={starts,startDay,sampleStarts,calFor,progOf,roomsOf,tours,lastShift,stillHere,kids,staff,child:id=>store['children/'+id],person:id=>store['staff/'+id],settings:()=>store['settings/main'],day,rec,setDoc,setRec,again,sync:P=>sync(P,true),on:f=>subs.push(f),
-  codeCheck,newCode,addNote,delNote,notesOf,away,upcoming,birthday,SHIFTS,shf,shS,shiftFor,worked,paidMin,paidHours,visits,mins,lunch,regShift,dayS,offWhy,roomFor,shiftMin,setDayShift,setShiftFrom,planHours,dayNotes,bdays,nextBday,bdayText,ageText,contacts,calEvents,shutOn,open,nextOpen,addD,today,holName,brk,KDOCS,SDOCS,hasFile,fYr,expState,docIssues,openFile,pickFile,
+  codeCheck,newCode,addNote,delNote,notesOf,away,upcoming,birthday,SHIFTS,shf,shS,shiftFor,worked,paidMin,paidHours,visits,mins,lunch,regShift,dayS,offWhy,roomFor,shiftMin,setDayShift,setShiftFrom,planHours,dayNotes,bdays,nextBday,bdayText,yrs,ageText,contacts,calEvents,shutOn,open,nextOpen,addD,today,holName,brk,KDOCS,SDOCS,hasFile,fYr,expState,docIssues,openFile,pickFile,
   firstDay:()=>Object.keys(store).filter(isDay).sort()[0].slice(5)};
 })();
 
@@ -254,7 +254,9 @@ const h2=(a,b,x)=>`<div class="qh"><h2>${a} <em>${b}</em></h2>${x||''}</div>`;
 const CAKE='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.500h16M5 20.500V13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.500M5 16c1.200 0 1.200 1 2.300 1s1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1M12 11V8.200M12 5.600c.9-.7.9-1.500 0-2.600-.9 1.100-.9 1.900 0 2.600z"/></svg>',ENV='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13.500" rx="2.500"/><path d="M4.500 7.500 12 13l7.500-5.500"/></svg>';
 const ln=l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${l[0]==='inv'?ENV:''}${esc(l[1])}</small>`;
 /* a child's next birthday, on the right of a list */
-const bd=k=>{const b=CLK.nextBday(k);return b&&b.n>0?{h:`<span class="qbd"><b>${CAKE}${esc(b.d===CLK.today()?'Today':short(b.d))}</b><small>Turns ${b.n}</small></span>`}:''};
+const bd=k=>{const b=CLK.nextBday(k);return b&&b.n>0?{h:`<span class="qbd"><b>${CAKE}${esc(b.d===CLK.today()?'Today':short(b.d))}</b><small>${CLK.yrs(b.n)}</small></span>`}:''};
+/* the same birthday in words, with the cake */
+const bdt=k=>{const t=CLK.bdayText(k);return t?`<b class="bdt">${CAKE}<span>${esc(t)}</span></b>`:''};
 /* one row: a tile, a name in bold, then quiet lines. it opens something when it has an attribute */
 const item=(t,name,lines,o={})=>`<${o.at?`button type="button" ${o.at}`:'div'} class="qe">${t}<span class="qx"><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${o.tag?`<span class="rmt">${esc(o.tag)}</span>`:''}${o.right?`<span class="qs">${esc(o.right)}</span>`:''}${o.at&&!o.noGo?GO:''}</${o.at?'button':'div'}>`;
 const notes=(N,at)=>N.map(n=>item(tile(n.L[0].t),n.name,n.L.map(l=>l.x),{at:at?`${at}="${esc(n.id)}"`:'',noGo:1})).join('');
@@ -292,14 +294,14 @@ function coming(m,room){const T=CLK.today(),E=CLK.calFor(room).filter(e=>e.end>=
   const ds=L.map(e=>e.d<T?T:e.d),many=new Set(ds.map(d=>d.slice(0,7))).size>1;
   return L.map((e,i)=>(many&&(!i||ds[i].slice(0,7)!==ds[i-1].slice(0,7))?`<div class="wkm">${esc(monthName(ds[i].slice(0,7)).split(' ')[0])}</div>`:'')+item(wkDate(ds[i],e.k),e.t,[e.k!=='cl'?(e.x||'').replace(/ ([ap]\.m\.)/g,'\u00a0$1'):e.end>ds[i]&&!e.stat?'Centre closed until '+long(e.end)+', '+short(e.end):ds[i]===T?'Centre closed today':'Centre closed'],{tag:e.k==='cl'?'':CLK.progOf(e.to)||'All rooms'})).join('')||'<p class="qno">Nothing planned this month.</p>'}
 /* birthdays, month by month */
-const bdays=(m,at,extra,room)=>CLK.bdays(m).filter(x=>!room||+x.k.room===room).map(({k,d,n})=>item(date(d,'bd'),k.first+' '+k.last,[(d<CLK.today()?'Turned ':'Turns ')+n+(d===CLK.today()?' today':''),extra?extra(k,d,n):''],{at:at?`${at}="${esc(k.id)}"`:'',noGo:1,right:room?'':'Room '+k.room})).join('')||`<p class="qno">No birthdays${room?' in Room '+room:''} this month.</p>`;
+const bdays=(m,at,extra,room)=>CLK.bdays(m).filter(x=>!room||+x.k.room===room).map(({k,d,n})=>item(date(d,'bd'),k.first+' '+k.last,[CLK.yrs(n)+(d===CLK.today()?' old today':''),extra?extra(k,d,n):''],{at:at?`${at}="${esc(k.id)}"`:'',noGo:1,right:room?'':'Room '+k.room})).join('')||`<p class="qno">No birthdays${room?' in Room '+room:''} this month.</p>`;
 const algOf=k=>k&&k.allergy&&(k.allergyList||'').trim()?k.allergyList.trim():'';
 /* facts about one child, in a pop-up */
-const kid=k=>{const b=CLK.bdayText(k),g=algOf(k);return `<div class="qf">${b?`<div><span>Birthday</span><b>${esc(b)}</b></div>`:''}<div><span>Allergies</span><b${g?' class="bad"':''}>${esc(g||'None')}</b></div></div>`};
+const kid=k=>{const b=bdt(k),g=algOf(k);return `<div class="qf">${b?`<div><span>Birthday</span>${b}</div>`:''}<div><span>Allergies</span><b${g?' class="bad"':''}>${esc(g||'None')}</b></div></div>`};
 const picks=k=>{const L=CLK.contacts(k);return `<div class="qp"><h3>Who can pick up</h3>${L.map(p=>`<div><span><b>${esc(p.name)}</b><small>${esc(p.rel)}</small></span>${p.phone?`<a href="tel:${esc(p.phone.replace(/[^\d+]/g,''))}">${esc(p.phone)}</a>`:''}</div>`).join('')||'<p>Parents only. No one else is on the list.</p>'}</div>`};
 /* children from every room who haven't been picked up, for the last shift */
 const still=at=>{const L=CLK.stillHere(),nm=p=>/^(Parent|Authorized pickup)$/.test(p.rel)?p.name:p.rel+' '+p.name;return L.length?h2('Still','Here.',`<span class="qv">${L.length} ${L.length===1?'child':'children'}</span>`)+L.map(k=>line(`${at}="${esc(k.id)}"`,k.first+' '+k.last,[algOf(k)&&['bad','Allergy: '+algOf(k)],'Pick-up: '+(CLK.contacts(k).map(nm).join(', ')||'parents only')],'Room '+k.room)).join(''):`<div class="qall">${box('Everyone has been picked up',['No children are here now'])}</div>`};
 /* a tour today, at the top of the day's notes, so the rooms are tidy and ready */
 const tourNote=d=>CLK.tours().filter(e=>e.d===d).map(e=>item(date(d,'to'),'Tour'+(d===CLK.today()?' Today':''),[e.x,'Please have the rooms tidy and ready'],{tag:CLK.progOf(e.to)})).join('');
-window.CLKUI={tourNote,bd,still,esc,tile,date,h2,item,notes,box,tabs,head,row,line,bar,month,coming,bdays,monthName,monAdd,kid,picks,algOf,GO,closedTx};
+window.CLKUI={tourNote,bd,bdt,still,esc,tile,date,h2,item,notes,box,tabs,head,row,line,bar,month,coming,bdays,monthName,monAdd,kid,picks,algOf,GO,closedTx};
 })();
