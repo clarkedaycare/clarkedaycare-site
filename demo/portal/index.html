@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=11">
+<link rel="stylesheet" href="/demo/look.css?v=12">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,7 +370,7 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=10"></script>
+<script src="/demo/data.js?v=11"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1488,7 +1488,7 @@ function attHome(){const K=CLK.kids(),x=CLK.day(today),h=K.filter(k=>{const a=(x
 function whoTable(d,r,tap){const x=attRoom(r,d),live=d===today,late=new Date().getHours()<11?'Not in yet':'Not in',sg=a=>a.out?[tmA(a.out),'']:live?['Here','ok']:['Missing','bad'];
   return `${U.head('Educators','In','Out')}${x.edu.map(e=>{const a=e.a,[o,c]=a.in?(a.out||!live?sg(a):['On shift','ok']):[e.off?OFFL[e.off]:live?late:'Absent',''];return U.row(tap==='att'?`data-as="${esc(e.id)}"`:'',e.n,[[e.role,shTidy(e.sh)].filter(Boolean).join(', ')],tmA(a.in),o,c)}).join('')||'<p class="qno">No educators in this room yet.</p>'}
   ${U.head('Children','In','Out')}${x.kids.map(k=>{const a=k.a,g=tap==='kid'?algOf(k.c):'',[o,c]=a.in?sg(a):[CLK.away(a)?'Away':live?late:'Absent',''];return U.row(`${tap==='kid'?'data-kc':'data-ak'}="${esc(k.id)}"`,k.n,[g&&['bad','Allergy: '+g]],tmA(a.in),o,c)}).join('')||'<p class="qno">No children in this room yet.</p>'}`}
-function whoBox(d){const live=d===today,R=[1,2,3].map(r=>attRoom(r,d)),sum=k=>R.reduce((a,x)=>a+x[k],0),nk=R.reduce((a,x)=>a+x.kids.length,0),rm=x=>[ROOMFULL(x.r),`${live&&R.some(y=>y.here)?x.here:x.came} of ${x.kids.length}`];
+function whoBox(d){const live=d===today,R=[1,2,3].map(r=>attRoom(r,d)),sum=k=>R.reduce((a,x)=>a+x[k],0),nk=R.reduce((a,x)=>a+x.kids.length,0),rm=x=>['Room '+x.r,`${live&&R.some(y=>y.here)?x.here:x.came} of ${x.kids.length}`,x.r===3?'Preschool':'Infant and Toddler'];
   const done=live&&!sum('here')&&sum('came');return live?U.box(done?`${sum('came')} of ${nk} children attended`:`${sum('here')} of ${nk} children here`,[done&&'All children have gone home',(!done||sum('ein'))&&`${sum('ein')} of ${sum('en')} educators in`],R.map(rm).concat([['Away',String(sum('away'))]],sum('gone')&&!done?[['Gone home',String(sum('gone'))]]:[])):U.box(`${sum('came')} of ${nk} children attended`,[`${sum('ecame')} of ${sum('en')} educators worked`],R.map(rm).concat([['Absent',String(nk-sum('came'))]]))}
 const roomTabs=on=>U.tabs([1,2,3].map(r=>[r,'Room '+r]),on,'data-ar','Room');
 /* coming notes: the child and the days on the left, the note on the right, under This Week, Next Week, then by month. the time it was added shows when you point at or tap who added it */
@@ -1628,7 +1628,7 @@ function aFam(){const n=noLogin();if(!n&&famT==='wait')famT='kids';const famQ=fa
 const T=famQ?[['a',f.invitedAt?'Invite sent '+fShort(f.invitedAt):'Not invited']]:[g&&['r','Allergy'],mi.length&&['a',mi.length+(mi.length===1?' form':' forms')+' missing']].filter(Boolean);
     return `<button type="button" class="ql fx" data-fo="${f.id}"><b>${esc(f.child)}</b><span class="tgs">${T.map(([k,t])=>`<i class="tg ${k}">${esc(t)}</i>`).join('')}</span>${GO}</button>`};
   return `${top}${famQ?`<p class="qno">${n===1?'This family hasn\'t':'These families haven\'t'} signed in to the portal yet. Tap a name to send the invite again.</p>`:U.tabs([['all','All rooms'],[1,'Room 1'],[2,'Room 2'],[3,'Room 3']],payRoom,'data-prm','Room')}
-  ${rooms.map(r=>{const L=F.filter(f=>f.room===r);return `<div class="qth one"><b>${esc(ROOMFULL(r).replace(' · ',' '))}</b><span>${L.length} ${L.length===1?'child':'children'}</span></div>${L.map(row).join('')||`<p class="qno">No families yet.</p>`}`}).join('')}</div>`}
+  ${rooms.map(r=>{const L=F.filter(f=>f.room===r);return `<div class="rmbar"><h3>Room ${r}<small>${r===3?'Preschool':'Infant and Toddler'}</small></h3><span>${L.length} ${L.length===1?'child':'children'}</span></div>${L.map(row).join('')||`<p class="qno">No families yet.</p>`}`}).join('')}</div>`}
 /* the application a family filled in goes with the child when they enrol */
 const appDoc=e=>({name:'Application - '+e.child+'.pdf',sample:true,title:'Application',who:e.child,at:new Date().toISOString(),lines:[e.bday&&'Birthday: '+fMed(e.bday),'Program: '+GRPL[grpOf(e)],e.start&&'Wanted to start: '+mLab(e.start),'Days: '+(e.days||'Mon-Fri').replace('–','-'),...eParents(e).map(([n,em,ph])=>'Parent: '+[n,em,ph].filter(Boolean).join(', '))].filter(Boolean)});
 
@@ -3132,7 +3132,7 @@ input[type=password].inp{font-family:'Clarke Dots',Outfit,Arial,sans-serif}
 @media (max-width:350px){.k:is(.par,.adm) .cpn .chd .tit h2{font-size:37px}.cbr{width:100px}.hcb{width:98px}.k:is(.par,.adm) .hom .h1{max-width:calc(100% - 98px);font-size:clamp(26px,calc((100vw - 140px)/((var(--nl) + 4.2)*.5)),40px)}.hdt{font-size:15.5px}.pnv button{font-size:11.5px}}
 /* 132: director: the same look. Every page is in the menu at the side; on phones and tablets the menu is at the top right and the main pages sit at the bottom too */
 .k.adm .asd .plg img{width:172px}.anv button,.abr button{display:flex;align-items:center;margin:0;border:0;background:none;color:var(--n)}
-.pnd.num{display:grid;place-items:center;right:-8px;top:-8px;width:auto;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border:0;border-radius:9px;background:var(--o);box-shadow:0 0 0 2px #fff;font-size:11px;font-weight:700;font-style:normal;line-height:1;color:#fff}
+.pnd.num{display:grid;place-items:center;right:-8px;top:-8px;width:auto;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border:0;border-radius:9px;background:#d0342c;box-shadow:0 0 0 2px #fff;font-size:11px;font-weight:700;font-style:normal;line-height:1;color:#fff}
 .k.adm .hdr{display:none}.k.adm .pg{max-width:1100px;margin:0 auto}
 .k.adm .tit.lt{margin-top:0;padding-top:0}.k.adm .tit.lt h2{letter-spacing:-.035em;line-height:1.06}.k.adm .fbtp .tit.lt{margin-bottom:0}
 .hms{display:flex;align-items:center;gap:13px;width:100%;margin:12px 0 0;padding:14px 22px;border:1.5px solid var(--bx);border-radius:18px;background:#fff;text-align:left;font-size:17.5px;font-weight:540;color:var(--n)}.hms>svg:first-child{flex:none;color:#c2600a}.hms span{flex:1}.hms .go{flex:none;width:8px;height:13px;color:var(--gd)}
@@ -3250,11 +3250,11 @@ em.trw.tnv{color:var(--n)!important}
 /* 134: the menu at the top right on phones and tablets, dropping down from its own tab. the main pages stay at the bottom */
 .mnw{display:none}
 .mnb{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:112px;height:58px;margin:0;padding:0;border:1.5px solid transparent;border-bottom:0;border-radius:14px 14px 0 0;background:none;font:inherit;font-size:17.5px;font-weight:600;color:var(--n);cursor:pointer}
-.mnb i{position:relative;width:19px;height:14px;border:solid currentColor;border-width:2.2px 0;box-sizing:border-box}.mnb i::before{content:'';position:absolute;left:0;right:0;top:calc(50% - 1.1px);height:2.2px;background:currentColor}.mnb i.mnD::after{content:'';position:absolute;right:-7px;top:-9px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:var(--o)}
+.mnb i{position:relative;width:19px;height:14px;border:solid currentColor;border-width:2.2px 0;box-sizing:border-box}.mnb i::before{content:'';position:absolute;left:0;right:0;top:calc(50% - 1.1px);height:2.2px;background:currentColor}.mnb i.mnD::after{content:'';position:absolute;right:-7px;top:-9px;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#d0342c}
 .mnb .mnC,.mop .mnb .mnO{display:none}.mop .mnb .mnC{display:inline}
 .mop .mnb{border-color:var(--n);background:#fff;padding:0 15px}
 .mnp{display:none;position:absolute;z-index:1;top:calc(100% - 1.5px);right:0;width:236px;padding:8px 18px 6px;box-sizing:border-box;border:1.5px solid var(--n);border-radius:16px 0 16px 16px;background:#fff;box-shadow:0 16px 38px rgba(16,42,92,.17)}.mop .mnp{display:block}
-.mnp button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:17px;font-weight:500;text-align:left;color:var(--n);cursor:pointer}.mnp .on{color:#3f6d1f;font-weight:600}.mnp em{font-style:normal;font-size:15px;font-weight:600;color:#a64f05}
+.mnp button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:17px;font-weight:500;text-align:left;color:var(--n);cursor:pointer}.mnp .on{color:#3f6d1f;font-weight:600}.mnp em{font-style:normal;font-size:15px;font-weight:600;color:#c62f27}
 .mnp b{display:block;margin:7px 0 0;padding:14px 0 2px;border-top:1px solid #dbe2ec;font-size:14.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;text-transform:uppercase;color:var(--n)}.mnp .mso2{margin-top:7px;min-height:50px;border-top:1px solid #dbe2ec;font-weight:450;color:var(--soft)}
 @media (hover:hover){.mnp button:hover{color:#44701f}}
 @media (max-width:1000px){.k.par .mnw{display:block;position:relative;margin:-6px 0}.k.par #so.pso{display:none!important}.k.par.mop .psd{position:relative;z-index:30}}
