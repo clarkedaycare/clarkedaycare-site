@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=7">
+<link rel="stylesheet" href="/demo/look.css?v=8">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -848,7 +848,9 @@ function aStaff(){finInit();const W=S.weSet;
 let toV='rq',toP=0;
 const longR=(a,b)=>{const m=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'});return !b||a===b?fLong(a):m(a)+' to '+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):m(b))},
   longY=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric',year:'numeric'}),
-  offL=o=>(o.type==='sick'?(o.from===o.to?'Sick day':'Sick days'):'Vacation')+', '+longR(o.from,o.to),andL=L=>L.length<3?L.join(' and '):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
+  offK=o=>o.type==='sick'?(o.from===o.to?'Sick day':'Sick days'):'Vacation',offL=o=>offK(o)+', '+longR(o.from,o.to),
+  /* a short everyday note reads on after the type ("Vacation, family trip"); anything else keeps its own line, as typed */
+  offN=o=>{const n=(o.note||'').trim();return n.length<26&&/^(family|trip|travel|doctor|dentist|medical|personal|appointment|wedding|moving|school|visiting|out of town)\b/i.test(n)?[offK(o)+', '+n[0].toLowerCase()+n.slice(1)]:[offK(o),n]},andL=L=>L.length<3?L.join(' and '):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
 /* who else in the room is off on those days, and how many educators are left */
 function offRoom(r){const p=CLK.person(r.sid)||{},rm=+p.room,N=new Set();let lo=99,tot=0,n=0;
   for(let d=r.from;d<=r.to;d=addD(d,1)){if(!opnDay(d))continue;n++;const E=CLK.staff().filter(x=>(!x.start||x.start<=d)&&CLK.roomFor(x,d)===rm);let k=0;E.forEach(x=>{if(x.id===r.sid)return;if(CLK.offWhy(x,d))N.add(x.name);else k++});if(k<lo){lo=k;tot=E.length}}
@@ -857,10 +859,10 @@ function offRoom(r){const p=CLK.person(r.sid)||{},rm=+p.room,N=new Set();let lo=
 function offBal(p){const y=today.slice(0,4),yd=addD(today,-1),yr=yrsAt(p,today),from=p.start>y+'-01-01'?p.start:y+'-01-01',P=payOf(p,hrs(p,from,yd),yd),hd=hireOf(p),ent=yr>=5?15:yr>=1?10:0,cnt=t=>{let n=0;for(let d=y+'-01-01';d<=y+'-12-31';d=addD(d,1)){const o=offOn(p,d);if(o&&o.type===t&&wkday(d)&&!holName(d)&&(t==='vac'||d<today))n++}return n},used=cnt('vac'),sk=empH(p,today,90),sick=Math.min(5,cnt('sick'));
   return{pay:P.vac,hd,vac:ent?Math.max(0,ent-used)+' left':'None yet',vacX:ent?`${used} of ${ent} used`:'From '+longY(String(+hd.slice(0,4)+1)+hd.slice(4)),sick:sk?5-sick+' left':'None yet',sickX:sk?`${sick} of 5 used`:'From '+longY(addD(hd,90))}}
 function aTimeOff(seg){const Q=newReq().sort((a,b)=>a.from<b.from?-1:1),A=[...(S.off||[])].filter(o=>CLK.person(o.sid)),up=A.filter(o=>o.to>=today).sort((a,b)=>a.from<b.from?-1:1),old=A.filter(o=>o.to<today).sort((a,b)=>a.from<b.from?1:-1),nm=o=>CLK.person(o.sid).name,
-  it=(o,x)=>U.item(U.date(o.from,'lt'),nm(o),[x||offL(o)],{at:`data-tod="${esc(o.id)}"`,noGo:1});
-  const rq=()=>`${U.h2('New','Requests.')}${Q.map(r=>`<div class="mrq">${U.date(r.from,'lt')}<div><b>${esc(nm(r))}</b><small>${esc(offL(r))}</small>${r.note?`<small>${esc(r.note)}</small>`:''}${offRoom(r).map(l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${esc(l[1])}</small>`).join('')}<div class="mrb"><button type="button" class="ok" data-ra="${esc(r.id)}" aria-label="Approve ${esc(nm(r))}">Approve</button><button type="button" data-rn="${esc(r.id)}" aria-label="Decline ${esc(nm(r))}">Decline</button></div></div></div>`).join('')||'<p class="qno">No new requests. Staff ask from Shifts in their login.</p>'}
+  it=(o,x)=>U.item(U.date(o.from,'lt'),nm(o),[['tfd',x||longR(o.from,o.to)],offK(o)],{at:`data-tod="${esc(o.id)}"`,noGo:1});
+  const rq=()=>`${U.h2('New','Requests.')}${Q.map(r=>`<div class="mrq">${U.date(r.from,'lt')}<div><b>${esc(nm(r))}</b><span class="tfd">${esc(longR(r.from,r.to))}</span>${offN(r).filter(Boolean).map(l=>`<small>${esc(l)}</small>`).join('')}<div class="tfr">${offRoom(r).map(l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${esc(l[1])}</small>`).join('')}</div><div class="mrb"><button type="button" class="ok" data-ra="${esc(r.id)}" aria-label="Approve ${esc(nm(r))}">Approve</button><button type="button" data-rn="${esc(r.id)}" aria-label="Decline ${esc(nm(r))}">Decline</button></div></div></div>`).join('')||'<p class="qno">No new requests. Staff ask from Shifts in their login.</p>'}
   ${U.h2('Approved','Time Off.','<button type="button" class="qk" id="toa">+ Add</button>')}${up.map(o=>it(o)).join('')||'<p class="qno">Nothing planned.</p>'}
-  ${old.length?`<button type="button" class="qk toh" id="toh" aria-expanded="${!!toP}">${toP?'Hide past time off':'See past time off'}</button>${toP?old.map(o=>it(o,(o.type==='sick'?'Sick':'Vacation')+', '+(o.from===o.to?longY(o.from):longR(o.from,o.to)+', '+o.to.slice(0,4)))).join(''):''}`:''}`;
+  ${old.length?`<button type="button" class="qk toh" id="toh" aria-expanded="${!!toP}">${toP?'Hide past time off':'See past time off'}</button>${toP?old.map(o=>it(o,o.from===o.to?longY(o.from):longR(o.from,o.to)+', '+o.to.slice(0,4))).join(''):''}`:''}`;
   const bl=()=>{const St=staffIn(today),hs=St.map(hireOf),h=hs.length&&hs.every(x=>x===hs[0])?hs[0]:'',s9=h&&addD(h,90),y1=h&&String(+h.slice(0,4)+1)+h.slice(4),hol=S.weSet.payStat?Object.entries(statHols(+today.slice(0,4))).concat(Object.entries(statHols(+today.slice(0,4)+1))).filter(([d])=>d>=today).slice(0,4):[];
     return `${h?`<p class="qno qst">Everyone ${h>today?'starts':'started'} ${esc(longY(h))}${s9>today?`<br>Paid sick days begin ${esc(longY(s9))}`:''}${y1>today?`<br>Vacation days begin ${esc(longY(y1))}`:''}</p>`:''}${[1,2,3].map(r=>{const L=St.filter(p=>+p.room===r).sort((a,b)=>a.name.localeCompare(b.name));return L.length?U.head('Room '+r,'Vacation','Sick Days')+L.map(p=>{const b=offBal(p);return U.row(`data-ted="${esc(p.id)}"`,p.name,[c$(b.pay)+' vacation pay',h?'':(b.hd>today?'Starts ':'Started ')+fMed(b.hd)],b.vac,b.sick)}).join(''):''}).join('')}
     <p class="qno">Tap a name to log time off or change a start date.</p>

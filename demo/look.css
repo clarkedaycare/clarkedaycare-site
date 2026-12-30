@@ -84,3 +84,6 @@
 .q p.qno.qst{padding:1.2em 0 0;line-height:1.6}.q p.qno.qfn{font-size:.94em}.qto .qth,.q.qto .qr{grid-template-columns:minmax(0,1fr) 5.4em 5.4em}.q .toh{display:block;min-height:44px;margin-top:1em}
 @media (max-width:760px){.qto .qth,.q.qto .qr{grid-template-columns:minmax(0,1fr) 5.2em 5.2em}}
 @media (max-width:359px){.qto .qth,.q.qto .qr{grid-template-columns:minmax(0,1fr) 4.5em 4.6em}}
+/* time off, easier to scan: the name, then the dates in bold, then the rest; the room stands on its own */
+.tfd{display:block;margin:.16em 0 0;font-size:1.06em;font-weight:600;line-height:1.4;color:#102a5c}.mrq{gap:0 1em;padding:1.4em 0 .95em}.qh+.mrq{padding-top:1.15em}.mrq b,.qto .qe .qx b{font-size:1.22em;font-weight:700;line-height:1.3;letter-spacing:-.01em}.q .mrq small,.q.qto .qe small{margin-top:.1em;font-size:1em}
+.tfr{margin-top:.75em}.q .tfr small{font-weight:500;color:#102a5c}.q .mrq .tfr small.due{font-weight:700;color:#a64f05}.q .mrb{gap:2em;margin-top:.5em}.q .mrb button{font-size:1.1em}.q .mrb .ok{font-weight:700}.q.qto .qe{align-items:flex-start;gap:1em;padding:1.2em 0}.q.qto .qe small.tfd{margin-top:.16em;font-size:1.06em;font-weight:600;line-height:1.4;color:#102a5c}
