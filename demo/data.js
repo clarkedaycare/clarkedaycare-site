@@ -106,6 +106,7 @@ function sync(P,make){if(!P||!P.fam)return;PC={closures:P.closures||PC.closures,
     if(!c){c=store[p]={first,last,room:f.room,fam:'',active,pickups:[],docs:{}}}
     Object.assign(c,{first,last,room:f.room,active,moveOk:!!f.moveOk,moveDate:f.moveDate||'',parents:[[f.parent,f.phone],[f.parent2,f.phone2]].filter(x=>x[0]).map(([name,phone])=>({name,phone:phone||''}))});if(f.bday)c.bday=f.bday;
     if(make&&!c.fam&&!f.removed){const mails=[f.email,f.email2].filter(Boolean),s=P.fam.find(x=>x!==f&&!x.removed&&(mails.includes(x.email)||(x.email2&&mails.includes(x.email2)))&&(store['children/'+x.childId]||{}).fam);c.fam=s?store['children/'+s.childId].fam:newCode();ov.d[p]=clone(c);ch=true}});
+  P.fam.forEach(f=>{if(!f.removed&&!f.start)return;Object.keys(store).filter(isDay).forEach(p=>{const d=p.slice(5),K=store[p].kids||{};if(K[f.childId]&&(f.removed?d>=T:d<f.start)&&!(((ov.d[p]||{}).kids||{})[f.childId]))delete K[f.childId]})});
   /* absences parents report show on the room page for each day */
   (P.abs||[]).forEach(a=>{const c=store['children/'+a.childId];if(!c)return;(a.days||[]).forEach(x=>{const r=rec(x,'kids',a.childId);r.staffNotes=Object.assign({},r.staffNotes,{['pa'+a.id]:{by:'Parent',text:a.reason||'Away',at:a.at,from:a.days[0],to:a.days[a.days.length-1]}})})});
   if(ch)saveOv()}
@@ -255,7 +256,7 @@ const h2=(a,b,x)=>`<div class="qh"><h2>${a} <em>${b}</em></h2>${x||''}</div>`;
 const CAKE='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20.500h16M5 20.500V13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.500M5 16c1.200 0 1.200 1 2.300 1s1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1 1.200 1 2.400 1 1.200-1 2.300-1M12 11V8.200M12 5.600c.9-.7.9-1.500 0-2.600-.9 1.100-.9 1.900 0 2.600z"/></svg>',ENV='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5.500" width="17" height="13.500" rx="2.500"/><path d="M4.500 7.500 12 13l7.500-5.500"/></svg>';
 const ln=l=>typeof l==='string'?`<small>${esc(l)}</small>`:`<small class="${l[0]}">${l[0]==='inv'?ENV:''}${esc(l[1])}</small>`;
 /* a child's next birthday, on the right of a list */
-const bd=k=>{const b=CLK.nextBday(k);return b&&b.n>0?{h:`<span class="qbd"><b>${CAKE}${esc(b.d===CLK.today()?'Today':short(b.d))}</b><small>${CLK.yrs(b.n)}</small></span>`}:''};
+const bd=k=>{const b=CLK.nextBday(k);return b&&b.n>0?{h:`<span class="qbd"><b>${CAKE}${esc(b.d===CLK.today()?'Today':short(b.d))}</b><small>${b.d===CLK.today()?CLK.yrs(b.n):'Turns '+b.n}</small></span>`}:''};
 /* the same birthday in words, with the cake */
 const bdt=k=>{const t=CLK.bdayText(k);return t?`<b class="bdt">${CAKE}<span>${esc(t)}</span></b>`:''};
 /* one row: a tile, a name in bold, then quiet lines. it opens something when it has an attribute */

@@ -318,3 +318,10 @@ body .ftr a{padding:8px 0;font-weight:540;color:#102a5c;text-decoration:none}
 body .close .mbear.mbear{position:relative}
 body .close .mbear.mbear::before{content:"";position:absolute;left:0;bottom:-3px;width:78%;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,85,50,.28),transparent)}
 body .close .mbear img{position:relative}
+/* the licence line under Apply now, and the email on Contact Us */
+body .licp.licp{margin:12px 0 0;font-size:17px;line-height:1.35;font-weight:600;color:#4f7a2a;text-wrap:balance}
+body .hero .lead+.licp.licp{margin:10px auto 0;text-align:center}
+body section.close.close .licp.licp{margin:-12px 0 18px}
+body .hero .cmail.cmail{margin-top:8px}
+body .cmail a{color:#102a5c;text-decoration:none}body .cmail a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){body .licp.licp{font-size:16px}body section.close.close .licp.licp{margin:-8px auto 16px}body .hero .cmail.cmail{margin-top:6px}}

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=18">
+<link rel="stylesheet" href="/demo/look.css?v=19">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -370,7 +370,7 @@ textarea.inp{min-height:160px;resize:vertical;line-height:1.5}
 <body>
 <div id="root"></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=12"></script>
+<script src="/demo/data.js?v=13"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -420,6 +420,7 @@ if(!S.evV){[['2027-01-15','Crazy hair day','Come with your silliest hairdo'],['2
 if(S.evV===1){S.events=S.events.filter(e=>e.title!=='Music and movement');S.evV=2}
 if(!S.evP){[['-01-22','cookie day',3],['-01-27','family literacy day','1,2'],['-02-19','teddy bear picnic',1]].forEach(([d,t,to])=>{const e=(S.events||[]).find(x=>x.date.slice(4)===d&&x.title.toLowerCase()===t&&x.to==='all');if(e)e.to=to});S.evP=1}
 if(!S.fdV){CLK.sampleStarts().forEach(x=>{const f=S.fam.find(k=>k.childId===x.childId&&k.child===x.child&&!k.removed&&!k.start&&!k.signedIn);if(f)f.start=x.start});S.fdV=1}
+if(!S.fdP){['f19','f34'].forEach(id=>{const f=S.fam.find(x=>x.id===id);if(f&&f.start&&!f.removed)Object.keys(S.pay).forEach(m=>{if(m<f.start.slice(0,7))delete S.pay[m][id]})});S.fdP=1}
 if(!S.sibL){S.fam.filter(f=>!f.removed&&!f.signedIn&&f.email).forEach(f=>{const s=S.fam.find(x=>x!==f&&!x.removed&&x.signedIn&&x.email===f.email);if(s)Object.assign(f,{signedIn:true,invitedAt:s.invitedAt||f.invitedAt,pw:s.pw})});S.sibL=1}
 {const ks=Object.keys(S.pay).sort();for(let m=monAdd(ks[ks.length-1]||monAdd(ym,-1),1);m<=ym;m=monAdd(m,1)){S.pay[m]={};S.fam.forEach((f,i)=>{if(f.removed||(f.start&&f.start.slice(0,7)>m)||(m===ym&&[10,13,22,31].includes(i)))return;S.pay[m][f.id]={at:m+'-01',amt:f.fee}})}}
 const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false;toast('Couldn\'t save. The attachment may be too big.')}CLK.sync(S);return ok};save();
@@ -452,6 +453,8 @@ const sibsOf=f=>inFam().filter(x=>x.id!==f.id&&(mailIn(x,f.email)||mailIn(x,f.em
 const kidsOf=()=>{const f=famOf();if(!f)return[];const m=me.em||(me.who&&me.who===f.parent2?f.email2:f.email),K=inFam().filter(x=>mailIn(x,m));return K.length?K:[f]};
 const forWho=(x,K)=>{const L=[].concat(K||[]);if(L.length<2||(me&&me.role==='staff'&&!x.at)||x.to==='all')return'';const h=L.filter(k=>forFam(x,k));return h.length&&h.length<L.length?'For '+h.map(k=>k.childFirst).join(' and '):''};
 const FEES={inf:{lab:'Infant (0–18 months)',full:214100,red:90000},tod:{lab:'Toddler (18–36 months)',full:209600,red:90000},pk:{lab:'3 years to kindergarten',full:154800,red:54500}};
+/* a family owes for a month only from the month their child starts to the month they leave */
+const owesIn=(f,m)=>!(f.start&&f.start.slice(0,7)>m)&&!(f.lastDay&&f.lastDay.slice(0,7)<m);
 const bandOf=f=>f.band||(f.room===3?'pk':'tod');const feeOf=b=>FEES[b].full-FEES[b].red;
 const PROG=r=>r===3?'Preschool Program · Room 3':'Infant & Toddler · Room '+r;
 /* the director and staff see who an event is for. a family only gets the ones for their child, so it isn't written there */
@@ -636,9 +639,9 @@ const monBar=(k,m,lo,hi)=>`<div class="ppt cmb"><div class="ppw"><button data-${
 const GO='<svg class="go" viewBox="0 0 10 16" width="10" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const nlCard=(n,i)=>`<button class="cncard hil" data-news="${esc(n.id)}">${nlMini(n)}<span class="nlr">${GO}</span>${nlHill}</button>`;
 const secT=(a,b,extra)=>`<div class="tit"><h2>${a} <em>${b}</em></h2>${extra||''}</div>`;
-function remNotes(f){return Object.keys(S.rem||{}).sort().filter(m=>(S.rem[m]||{})[f.id]&&!(S.pay[m]||{})[f.id]).map(m=>`<div class="remn" role="status"><b>Payment reminder</b><span>${esc(f.childFirst)}'s ${esc(fMon(m))} fee of ${esc(money(f.fee))} was due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}. If you've already paid, thank you, we'll update this soon.</span></div>`).join('')}
+function remNotes(f){return Object.keys(S.rem||{}).sort().filter(m=>(S.rem[m]||{})[f.id]&&owesIn(f,m)&&!(S.pay[m]||{})[f.id]).map(m=>`<div class="remn" role="status"><b>Payment reminder</b><span>${esc(f.childFirst)}'s ${esc(fMon(m))} fee of ${esc(money(f.fee))} was due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}. If you've already paid, thank you, we'll update this soon.</span></div>`).join('')}
 /* a paid fee stays on the Payments page; Home only shows one that is still owing, on one line, with the director's reminder in it */
-function homeFee(f,K){const owe=m=>!(S.pay[m]||{})[f.id],sent=m=>((S.rem||{})[m]||{})[f.id];return Object.keys(S.rem||{}).filter(m=>m!==ym&&sent(m)&&owe(m)).sort().concat(owe(ym)?[ym]:[]).map(m=>`<button type="button" class="hfe" data-go="pay" data-kid="${f.id}"><span class="hfi">!</span><span class="hft"><b>${K.length>1?esc(f.childFirst)+'\'s ':''}${esc(new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'long'}))} fee not received yet</b><span>${esc(money(f.fee))}, due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}${sent(m)?'. If you\'ve already paid, thank you, we\'ll update this soon.':''}</span></span>${GO}</button>`).join('')}
+function homeFee(f,K){const owe=m=>owesIn(f,m)&&!(S.pay[m]||{})[f.id],sent=m=>((S.rem||{})[m]||{})[f.id];return Object.keys(S.rem||{}).filter(m=>m!==ym&&sent(m)&&owe(m)).sort().concat(owe(ym)?[ym]:[]).map(m=>`<button type="button" class="hfe" data-go="pay" data-kid="${f.id}"><span class="hfi">!</span><span class="hft"><b>${K.length>1?esc(f.childFirst)+'\'s ':''}${esc(new Date(m+'-15T12:00').toLocaleDateString('en-CA',{month:'long'}))} fee not received yet</b><span>${esc(money(f.fee))}, due ${esc(fLong(m+'-01').replace(/^\w+, /,''))}${sent(m)?'. If you\'ve already paid, thank you, we\'ll update this soon.':''}</span></span>${GO}</button>`).join('')}
 const EMO=t=>{t=(t||'').toLowerCase();return /pyjama|pj/.test(t)?'🧸':/santa/.test(t)?'📸':/break|closed|holiday/.test(t)?'🎄':/back to/.test(t)?'🏫':/picture|photo/.test(t)?'📷':/cookie|bake/.test(t)?'🍪':/hat|mitten|cold|snow|warm/.test(t)?'🧤':/rain|boot/.test(t)?'☔':/sun|hat/.test(t)?'🧢':'⭐'};
 const wd=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'short'});
 /* is the centre open right now, and if not, when does it open again */
@@ -686,13 +689,13 @@ let hitT=0;function calHit(K,d){const F=famEv(K),el=e=>e&&$$('[data-ev]').find(x
   clearTimeout(hitT);$$('.hit').forEach(x=>x.classList.remove('hit'));[...$$(`.cpn [data-cd="${d}"]`),...R].forEach(x=>x.classList.add('hit'));
   const r=R[0].getBoundingClientRect();if(r.top<8||r.bottom>innerHeight-8)R[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
   hitT=setTimeout(()=>$$('.hit').forEach(x=>x.classList.remove('hit')),2200)}
-function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse(),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id];
+function pPay(f,K){const ms=Object.keys(S.pay).sort().reverse().filter(m=>(S.pay[m]||{})[f.id]||owesIn(f,m)),FB=FEES[bandOf(f)],p=(S.pay[ym]||{})[f.id],soon=!p&&f.start&&f.start.slice(0,7)>ym,any=ms.some(m=>(S.pay[m]||{})[f.id]);
   let ys=[...new Set(ms.filter(m=>(S.pay[m]||{})[f.id]).map(m=>m.slice(0,4)))];if(!ys.length)ys=[today.slice(0,4)];
   return `<div class="pg nar">${secT('Your','payments.')}${K.length>1?`<div class="segw kidt" role="group" aria-label="Child">${K.map(k=>`<button data-pk="${k.id}" aria-pressed="${k.id===f.id}">${esc(k.childFirst)}</button>`).join('')}</div>`:''}
-  <div class="soft pnow${p?'':' due'}"><div class="pnt"><span class="pqi">${p?CHK:BANG}</span><div><b>${esc(mnName())} fee ${p?'received':'not received yet'}</b><span>${p?`${esc(money(p.amt))} · received ${esc(fShort(p.at))}`:`${esc(money(f.fee))} · we'll update this as soon as it arrives`}</span></div></div>
+  <div class="soft pnow${p||soon?'':' due'}"><div class="pnt"><span class="pqi">${soon?nic('cal',22):p?CHK:BANG}</span><div><b>${soon?`${esc(f.childFirst)} starts ${esc(new Date(f.start+'T12:00').toLocaleDateString('en-CA',{month:'long',day:'numeric'}))}`:`${esc(mnName())} fee ${p?'received':'not received yet'}`}</b><span>${soon?`First fee: ${esc(fMon(f.start.slice(0,7)))}`:p?`${esc(money(p.amt))} · received ${esc(fShort(p.at))}`:`${esc(money(f.fee))} · we'll update this as soon as it arrives`}</span></div></div>
   <dl class="pnf"><div><dt>Full monthly fee</dt><dd>${esc(money(FB.full))}</dd></div><div><dt>CCFRI</dt><dd>− ${esc(money(FB.red))}</dd></div><div><dt>Your monthly fee</dt><dd>${esc(money(FB.full-FB.red))}</dd></div></dl></div>
   <div class="tit sm"><h2>Your <em>receipts.</em></h2></div>
-  <div class="soft rcl"><div class="pr yrr"><div class="m"><b>Yearly receipt for taxes</b></div><label class="sr" for="ysel">Year</label><select id="ysel" class="ysel">${ys.map(v=>`<option>${v}</option>`).join('')}</select><button class="mini" id="yr">Download</button></div>
+  <div class="soft rcl">${any?'':`<p class="qno" style="padding-top:14px">${ms.length?'No receipts yet.':'Your receipts will show here.'}</p>`}<div class="pr yrr"${any?'':' hidden'}><div class="m"><b>Yearly receipt for taxes</b></div><label class="sr" for="ysel">Year</label><select id="ysel" class="ysel">${ys.map(v=>`<option>${v}</option>`).join('')}</select><button class="mini" id="yr">Download</button></div>
   ${ms.map(m=>{const q=(S.pay[m]||{})[f.id];return `<div class="pr"><div class="m"><b>${esc(fMon(m))}</b><span${q?'':' class="bad"'}>${q?'Received '+esc(fShort(q.at)):'Not received yet'}</span></div><div class="a">${esc(money(q?q.amt:f.fee))}</div>${q?`<button class="mini" data-rc="${m}">Receipt</button>`:''}</div>`}).join('')}</div></div>`}
 function absDlg(f){const openDays=(a,b)=>weekdays(a,b).filter(d=>!dayInfo(d).cl);let fr=today;while(WK(fr)||dayInfo(fr).cl)fr=addD(fr,1);
   openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(f.childFirst)} won't be in</h2><p>We'll let the educators know.</p>
@@ -907,7 +910,7 @@ function stWire(){
   $$('[data-tod]').forEach(b=>b.onclick=()=>{const o=S.off.find(x=>x.id===b.dataset.tod),n=CLK.person(o.sid).name;openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(n)}</h2><p>${esc(offL(o))}</p><button type="button" class="btn blk" id="ofx">Delete this time off</button>`);$('#ofx').onclick=()=>askDel('Delete this time off?',esc(n.split(' ')[0])+(o.to>=today?' goes back on the schedule.':'\'s past days will no longer count.'),()=>{S.off=S.off.filter(x=>x.id!==o.id);save();closeDlg();render();toast('Deleted.')})});
   finWire()}
 /* ---------- finances ---------- */
-function finMonth(m){finInit();if(S.fin&&!S.fin.expV){const smp=['x1','x2','x3','x4','x5'];S.fin.exp=S.fin.exp.filter(x=>!smp.includes(x.id)).concat([{id:'e1',name:'Base rent (sample)',amt:8000},{id:'e2',name:'Additional rent (sample)',amt:3500},{id:'e3',name:'GST on rent (sample)',amt:575},{id:'e4',name:'Utilities',amt:500},{id:'e5',name:'Insurance',amt:500},{id:'e6',name:'Supplies',amt:500},{id:'e7',name:'Phone and internet',amt:200},{id:'e8',name:'Website',amt:100},{id:'e9',name:'Cleaner',amt:500},{id:'e10',name:'Controller / finance',amt:2000}]);S.fin.expV=1;save()}const W=S.weSet,M=weMonth(m),fees=Object.values(S.pay[m]||{}).reduce((s,x)=>s+x.amt,0)/100,E=live(),n=k=>E.filter(f=>bandOf(f)===k).length,nIT=n('inf')+n('tod'),nPK=n('pk'),red=(nIT*900+nPK*545),ccof=nIT*12*20+r2(nPK*5.48*20),prov=r2(nIT*96+nPK*52.6),oth=S.fin.oth&&S.fin.oth[m]!=null?S.fin.oth[m]:0,opf=red+ccof+prov+oth,rev=fees+opf,gross=M.base+M.we+M.vac,contrib=r2(gross*W.contrib/100),reimb=M.claim,netPay=gross+contrib-reimb,ex=S.fin.exp.filter(x=>!x.m||x.m===m),exT=ex.reduce((s,x)=>s+(+x.amt||0),0);return{M,fees,opf,red,ccof,prov,oth,nIT,nPK,rev,gross,contrib,reimb,netPay,ex,exT,profit:rev-netPay-exT}}
+function finMonth(m){finInit();if(S.fin&&!S.fin.expV){const smp=['x1','x2','x3','x4','x5'];S.fin.exp=S.fin.exp.filter(x=>!smp.includes(x.id)).concat([{id:'e1',name:'Base rent (sample)',amt:8000},{id:'e2',name:'Additional rent (sample)',amt:3500},{id:'e3',name:'GST on rent (sample)',amt:575},{id:'e4',name:'Utilities',amt:500},{id:'e5',name:'Insurance',amt:500},{id:'e6',name:'Supplies',amt:500},{id:'e7',name:'Phone and internet',amt:200},{id:'e8',name:'Website',amt:100},{id:'e9',name:'Cleaner',amt:500},{id:'e10',name:'Controller / finance',amt:2000}]);S.fin.expV=1;save()}const W=S.weSet,M=weMonth(m),fees=Object.values(S.pay[m]||{}).reduce((s,x)=>s+x.amt,0)/100,E=S.fam.filter(f=>(S.pay[m]||{})[f.id]||(!f.removed&&owesIn(f,m))),n=k=>E.filter(f=>bandOf(f)===k).length,nIT=n('inf')+n('tod'),nPK=n('pk'),red=(nIT*900+nPK*545),ccof=nIT*12*20+r2(nPK*5.48*20),prov=r2(nIT*96+nPK*52.6),oth=S.fin.oth&&S.fin.oth[m]!=null?S.fin.oth[m]:0,opf=red+ccof+prov+oth,rev=fees+opf,gross=M.base+M.we+M.vac,contrib=r2(gross*W.contrib/100),reimb=M.claim,netPay=gross+contrib-reimb,ex=S.fin.exp.filter(x=>!x.m||x.m===m),exT=ex.reduce((s,x)=>s+(+x.amt||0),0);return{M,fees,opf,red,ccof,prov,oth,nIT,nPK,rev,gross,contrib,reimb,netPay,ex,exT,profit:rev-netPay-exT}}
 let finEd=false;
 function aFin(){const F=finMonth(finM),W=S.weSet,ln=(t,v,cls,sub,act)=>`<div class="fl ${cls||''}"><span>${t}${sub?`<small>${sub}</small>`:''}</span><b>${v}</b><span class="fa">${act||''}</span></div>`;
   return `${admT('Our','finances.','')}
@@ -942,7 +945,7 @@ function finWire(){
       if(bad){$('#xee').textContent='Please add a name and amount for each expense.';(bad.name?bad.w.querySelector('.xia'):bad.w.querySelector('.xin')).focus();return}
       L.forEach(x=>{const e=S.fin.exp.find(y=>y.id===x.id);if(e){e.name=x.name;e.amt=x.amt}});S.fin.exp=S.fin.exp.filter(y=>!gone.includes(y.id));finEd=false;save();re2();toast('Expenses saved.')}}}
 const roomSel=()=>`<div class="fbar"><div class="fgrp"><label for="rsel">Room</label><select id="rsel" class="roomsel">${[['all','All rooms'],[1,'Infant & Toddler · Room 1'],[2,'Infant & Toddler · Room 2'],[3,'Preschool Program · Room 3']].map(([k,t])=>`<option value="${k}" ${String(payRoom)===String(k)?'selected':''}>${t}</option>`).join('')}</select></div>`;
-function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},F=inFam(),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0),owe=un.reduce((s,f)=>s+f.fee,0),byC=(a,b)=>a.child.localeCompare(b.child);
+function aPay(){const P=S.pay[payM]||{},R=(S.rem||{})[payM]||{},F=inFam().filter(f=>P[f.id]||owesIn(f,payM)),paid=F.filter(f=>P[f.id]),un=F.filter(f=>!P[f.id]),tot=paid.reduce((s,f)=>s+P[f.id].amt,0),owe=un.reduce((s,f)=>s+f.fee,0),byC=(a,b)=>a.child.localeCompare(b.child);
   const row=(f,rm)=>{const p=P[f.id],r=R[f.id];return p?`<div class="payrow"><b>${esc(f.child)}</b><b>${esc(money(p.amt))}</b><button type="button" class="paymk" data-pe="${f.id}" aria-label="${esc(f.child)}, paid ${esc(mdY(p.at))}. Change or remove">Paid ${esc(mdY(p.at))}</button></div>`
     :`<div class="payrow"><b>${esc(f.child)}</b><b class="enred">${esc(money(f.fee))}</b><span>${[rm?'Room '+f.room:'Not paid',r?'reminded '+esc(mdY(r)):''].filter(Boolean).join(', ')}</span><button type="button" class="paymk" data-mk="${f.id}">Mark as paid</button><button type="button" class="payrm" data-rm="${f.id}">${r?'Remind again':'Remind'}</button></div>`};
   const rooms=L=>[1,2,3].map(r=>{const A=F.filter(f=>f.room===r),M=L.filter(f=>f.room===r).sort((a,b)=>(P[a.id]?1:0)-(P[b.id]?1:0)||byC(a,b));return M.length?`<h3 class="unh payhd">Room ${r}<small>${A.filter(f=>P[f.id]).length} of ${A.length} paid</small></h3>${M.map(f=>row(f)).join('')}`:''}).join('');
@@ -1569,8 +1572,8 @@ function attRoom(r,d){const x=CLK.day(d),K=x.kids||{},T=x.staff||{},live=d===tod
 const attBy=b=>b==='Admin'?'you':b;
 const algOf=c=>c&&c.allergy&&(c.allergyList||'').trim()?c.allergyList.trim():'';
 const rangeT=(a,b)=>a===b||!b?SDN(a):fShort(a)+' – '+(a.slice(0,7)===b.slice(0,7)?+b.slice(8):fShort(b));
-function attHome(){const K=CLK.kids(),x=CLK.day(today),h=K.filter(k=>{const a=(x.kids||{})[k.id];return a&&a.in&&!a.out}).length,T=CLK.staff().filter(p=>!CLK.offWhy(p,today)&&(!p.start||p.start<=today)),e=T.filter(p=>{const a=(x.staff||{})[p.id];return a&&a.in&&!a.out}).length,came=K.filter(k=>((x.kids||{})[k.id]||{}).in).length,done=!h&&came,any=attAny(today);
-  return `<button type="button" class="hms hat" data-at="att"><i class="htile g">${nic('att',26)}</i><span>${any?`${done?came:h} of ${K.length} children ${done?'attended':'here'}<small>${done?'All children have gone home':`${e} of ${T.length} educators in`}</small>`:`Attendance<small>${opnDay(today)?'No one has signed in yet today':'Clarke is closed today. See past days'}</small>`}</span>${GO}</button>`}
+function attHome(){const X=[1,2,3].map(r=>attRoom(r,today)),sum=k=>X.reduce((a,x)=>a+x[k],0),nk=X.reduce((a,x)=>a+x.kids.length,0),h=sum('here'),e=sum('ein'),came=sum('came'),done=!h&&came,any=attAny(today);
+  return `<button type="button" class="hms hat" data-at="att"><i class="htile g">${nic('att',26)}</i><span>${any?`${done?came:h} of ${nk} children ${done?'attended':'here'}<small>${done?'All children have gone home':`${e} of ${sum('en')} educators in`}</small>`:`Attendance<small>${opnDay(today)?'No one has signed in yet today':'Clarke is closed today. See past days'}</small>`}</span>${GO}</button>`}
 /* who came, in one room: the same table for the director and for staff */
 function whoTable(d,r,tap){const x=attRoom(r,d),live=d===today,late=new Date().getHours()<11?'Not in yet':'Not in',sg=a=>a.out?[tmA(a.out),'']:live?['Here','ok']:['Missing','bad'];
   return `${U.head('Educators','In','Out')}${x.edu.map(e=>{const a=e.a,[o,c]=a.in?(a.out||!live?sg(a):['On shift','ok']):[e.off?OFFL[e.off]:live?late:'Absent',''];return U.row(tap==='att'?`data-as="${esc(e.id)}"`:'',e.n,[[e.role,shTidy(e.sh)].filter(Boolean).join(', ')],tmA(a.in),o,c)}).join('')||'<p class="qno">No educators in this room yet.</p>'}
