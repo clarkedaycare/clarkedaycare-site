@@ -16,7 +16,7 @@
 .qt.d{color:#fff;background:#66993a}.qt.d i{font-style:normal;font-size:.76em;line-height:1.2;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.qt.d b{font-size:1.36em;line-height:1.1;font-weight:700}.qt.d.bd.bd{background:#dbe8f6;color:#102a5c}.qt.d.im{background:#102a5c}.qt.d.cl{background:#b5524a}.qt.d.pa{background:#f8cf5a;color:#102a5c}.qt.d.lt{background:#edf4e4;color:#102a5c}
 /* the summary box */
 .qb{margin:1em 0 0;border:2px solid #102a5c;border-radius:22px;padding:1.1em 1.25em}.qbt{display:flex;align-items:center;gap:1em}.qbt b{display:block;font-size:1.17em;line-height:1.4;font-weight:600}.qbt small{font-size:1em}.qok{flex:none;display:grid;place-items:center;width:2.95em;height:2.95em;border-radius:50%;background:#66993a;color:#fff}
-.qbr{margin-top:1em}.qbr div{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.62em 0;border-top:1px solid #dbe2ec;font-size:1.06em;font-weight:700;line-height:1.35;color:#102a5c}.qbr div:last-child{padding-bottom:0}.qb .qbr .rmsub{display:block;font-size:.9em;font-weight:400;line-height:1.4;color:#43557d}.qbr b{font-weight:600;color:#102a5c;white-space:nowrap}
+.qbr{margin-top:1em}.qbr div,.q .qbr button{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.62em 0;border-top:1px solid #dbe2ec;font-size:1.06em;font-weight:700;line-height:1.35;color:#102a5c}.qbr div:last-child{padding-bottom:0}.qb .qbr .rmsub{display:block;font-size:.9em;font-weight:400;line-height:1.4;color:#43557d}.qbr b{font-weight:600;color:#102a5c;white-space:nowrap}
 /* text tabs */
 .qtb{display:flex;gap:1.55em;margin:1em 0 0;border-bottom:1px solid #dbe2ec;overflow-x:auto;scrollbar-width:none}.qtb::-webkit-scrollbar{display:none}.q .qtb button,.qtb button{flex:none;min-height:44px;padding:.5em 0 .45em;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-weight:600;color:#43557d;cursor:pointer;white-space:nowrap}.q .qtb button[aria-pressed=true],.qtb button[aria-pressed=true]{color:#102a5c;border-bottom-color:#66993a}
 /* tables */
@@ -125,7 +125,7 @@
 /* Enrolment: five tabs, the same layout for every family */
 .q.nq #eadd.nq9{font-weight:600!important;margin:16px 18px 0!important}
 .nq{font-size:16.5px;color:#102a5c}.nq em,.nq i{font-style:normal}
-.q .nqh{display:flex;align-items:center;margin:26px 0 2px;padding:10px 18px;border:0;border-radius:99px;background:#dce8f6;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:#102a5c}.q .nqh.g{background:#e3efd5}.nqh span{margin-left:9px;font-weight:500;color:#43557d}
+.q .nqh{display:flex;align-items:center;margin:26px 0 2px;padding:10px 18px;border:0;border-radius:99px;background:#e3efd5;font-size:20px;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:#102a5c}.q .nqh.y{background:#fbe6a2}.nqh span{margin-left:9px;font-weight:500;color:#43557d}
 .nqc{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:0 8px}.nqc.f4{grid-template-columns:1fr 1fr 1.15fr 1fr}.nqc>*{text-align:center;white-space:nowrap}.nqc>:first-child{text-align:left}.nqc>:last-child{text-align:right}
 .nql{padding:12px 18px 9px;border-bottom:1px solid #dbe2ec;font-size:15px;line-height:1.3;font-weight:700}
 .nqr{padding:14px 18px 16px;border-top:1px solid #dbe2ec}.nql+.nqr,.nqh+.nqr{border-top:0}
@@ -155,3 +155,16 @@
 .mvb{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#dlg .mvb .btn{margin:0}#dlg .wpg{margin-top:18px}
 @media (min-width:900px){.nq .nqr{position:relative}.q .nqr:has(.nqa) .nqmv{position:absolute;right:18px;bottom:26px;margin:0}}
 .mvl{margin-top:14px;border-top:1px solid #dbe2ec}#dlg .mvl button{display:block;width:100%;padding:13px 2px 14px;border:0;border-bottom:1px solid #dbe2ec;border-radius:0;background:none;font:inherit;text-align:left;cursor:pointer}#dlg .mvl button:last-child{border-bottom:0}#dlg .mvl b{display:block;font-size:18.5px;line-height:1.35;font-weight:700;color:#102a5c}#dlg .mvl span{display:block;font-size:16px;line-height:1.45;color:#43557d}#dlg .mvl button:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+/* form, policy and deposit: Attach, then a green Attached */
+.nqck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;margin-top:15px;max-width:440px}.nqck b{display:block;margin:0 0 5px;font-size:15px;line-height:1.35;font-weight:600;color:#102a5c;text-align:center}
+.q .nqat,#dlg .nqat{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:38px;padding:4px 6px;border:0;border-radius:99px;background:none;box-shadow:inset 0 0 0 1.5px #b9c6dc;font:inherit;font-size:15px;line-height:1.2;font-weight:600;color:#102a5c;white-space:nowrap;cursor:pointer}.nqat::after{content:'';position:absolute;inset:-4px 0}.nqat svg{flex:none}.q .nqat.y,#dlg .nqat.y{background:#e6f1d9;box-shadow:none;color:#3f6d1f}
+#dlg .nqck{margin:12px 0 4px}#dlg .nqck.full{display:block;max-width:none;margin-top:14px;border-top:1px solid #dbe2ec}#dlg .nqck.full>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #dbe2ec}#dlg .nqck.full>div:last-child{border-bottom:0}#dlg .nqck.full b{margin:0;font-size:17px;text-align:left}#dlg .nqck.full .nqat{width:112px;flex:none}
+.nqv:empty{display:none}.q .p5{display:grid;place-items:center;min-height:44px;padding:6px 12px;border-radius:99px;background:#eceff5;font-size:16px;line-height:1.2;font-weight:600;text-align:center;color:#5a6b8f}
+@media (min-width:900px){.nqr .nqck{grid-column:1/-1}}
+.q .qbr button{position:relative;width:100%;border-width:1px 0 0;border-style:solid;border-color:#dbe2ec;border-radius:0;background:none;font-family:inherit;text-align:left;cursor:pointer}.qbr button>span{flex:1;min-width:0}.qbr button svg{flex:none;margin:0 -5px 0 -6px;color:#4f7a2a}.q .qbr button:first-child+*{border-top:1px solid #dbe2ec}
+/* Families: names line up with the room's name inside the green bar */
+.rmbar~.ql,.rmbar~.qno{padding-left:1em!important;padding-right:1em!important}
+/* a tab with one list starts right under the tabs */
+.q .nqr:first-child{border-top:0}.q.nq>.nql:first-child,.q.nq>.nqr:first-child{margin-top:8px}
+/* date icons: the same everywhere, MON over the day */
+.q .qt.d.wk i{text-transform:uppercase!important;letter-spacing:.05em!important;font-size:13px!important;line-height:1.25!important;font-weight:600}.q .qt.d.wk b{font-size:25px!important;line-height:1.05!important;font-weight:700}.dt.dt.wk small{text-transform:uppercase!important;letter-spacing:.05em!important;font-size:13px!important}.nqt .qt{align-self:center}

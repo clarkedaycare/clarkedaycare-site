@@ -247,7 +247,8 @@ const svg=(p,s,w)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="no
 const CX='<rect x="4" y="5.500" width="16" height="15" rx="2.500"/><path d="M4 10.200h16M8.400 3.500v4M15.600 3.500v4m-5.400 6 3.600 3.600m0-3.600-3.600 3.600"/>',NT='<path d="M6 4.500h12A1.500 1.500 0 0 1 19.500 6v9l-4.500 4.500H6A1.500 1.500 0 0 1 4.500 18V6A1.500 1.500 0 0 1 6 4.500zM8 9h8M8 12.700h5M19.500 15H15v4.500"/>',MV='<path d="M4.500 12h14M13 6.500 18.500 12 13 17.500"/>';
 const tile=t=>t==='bday'?'<span class="qt b"><img src="/img/bear-party.webp" alt=""></span>':t==='away'||t==='soon'?`<span class="qt a">${svg(CX,26)}</span>`:`<span class="qt n">${svg(t==='move'?MV:NT,26)}</span>`;
 const mon=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}),long=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{weekday:'long'}),short=d=>new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'});
-const date=(d,c)=>`<span class="qt d ${c||''}"><i>${esc(mon(d))}</i><b>${+d.slice(8)}</b></span>`;
+/* every date icon has the weekday on top. the month is in the heading or the words beside it */
+const date=(d,c)=>wkDate(d,c);
 const GO='<svg class="qgo" viewBox="0 0 10 16" width="9" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>';
 const CH=d=>`<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d<0?'M14.500 5.500 8 12l6.500 6.500':'M9.500 5.500 16 12l-6.500 6.500'}"/></svg>`;
 const h2=(a,b,x)=>`<div class="qh"><h2>${a} <em>${b}</em></h2>${x||''}</div>`;
@@ -260,7 +261,7 @@ const bdt=k=>{const t=CLK.bdayText(k);return t?`<b class="bdt">${CAKE}<span>${es
 /* one row: a tile, a name in bold, then quiet lines. it opens something when it has an attribute */
 const item=(t,name,lines,o={})=>`<${o.at?`button type="button" ${o.at}`:'div'} class="qe">${t}<span class="qx"><b>${esc(name)}</b>${lines.filter(Boolean).map(ln).join('')}</span>${o.tag?`<span class="rmt">${esc(o.tag)}</span>`:''}${o.right?`<span class="qs">${esc(o.right)}</span>`:''}${o.at&&!o.noGo?GO:''}</${o.at?'button':'div'}>`;
 const notes=(N,at)=>N.map(n=>item(tile(n.L[0].t),n.name,n.L.map(l=>l.x),{at:at?`${at}="${esc(n.id)}"`:'',noGo:1})).join('');
-const box=(big,lines,rows)=>`<div class="qb"><div class="qbt"><span class="qok">${svg('<path d="M5 12.500 10 17 19 7"/>',28,3)}</span><span><b>${esc(big)}</b>${lines.filter(Boolean).map(l=>`<small>${esc(l)}</small>`).join('')}</span></div>${rows&&rows.length?`<div class="qbr">${rows.map(([a,b,c])=>`<div><span>${esc(a)}${c?`<small class="rmsub">${esc(c)}</small>`:''}</span><b>${esc(b)}</b></div>`).join('')}</div>`:''}</div>`;
+const box=(big,lines,rows)=>`<div class="qb"><div class="qbt"><span class="qok">${svg('<path d="M5 12.500 10 17 19 7"/>',28,3)}</span><span><b>${esc(big)}</b>${lines.filter(Boolean).map(l=>`<small>${esc(l)}</small>`).join('')}</span></div>${rows&&rows.length?`<div class="qbr">${rows.map(([a,b,c,at])=>{const t=at?'button type="button" '+at:'div';return `<${t}><span>${esc(a)}${c?`<small class="rmsub">${esc(c)}</small>`:''}</span><b>${esc(b)}</b>${at?svg('<path d="M9 5l7 7-7 7"/>',20,2.6):''}</${at?'button':'div'}>`}).join('')}</div>`:''}</div>`;
 const tabs=(L,on,at,lab)=>`<div class="qtb" role="group" aria-label="${esc(lab||'View')}">${L.map(([k,t])=>`<button type="button" ${at}="${esc(k)}" aria-pressed="${String(on)===String(k)}">${esc(t)}</button>`).join('')}</div>`;
 const head=(t,a,b)=>`<div class="qth"><b>${esc(t)}</b><span>${esc(a||'')}</span><span>${esc(b||'')}</span></div>`;
 /* name, in and out */
