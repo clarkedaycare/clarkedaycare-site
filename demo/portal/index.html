@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=19">
+<link rel="stylesheet" href="/demo/look.css?v=20">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -566,7 +566,7 @@ function renderParent(r){const K=kidsOf(),f=K.find(k=>k.id===payKid)||K[0];if(!f
   r.innerHTML=`<div class="k par">${parSide(view?'news':tab,K)}<div class="pmn"><main class="w">${body}</main></div></div>`;if($('#shf'))shareWire(K);
   wireTop();$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;view=null;shOp=0;render();window.scrollTo(0,0)});
   $$('[data-news]').forEach(b=>b.onclick=()=>{view={news:b.dataset.news};render();window.scrollTo(0,0)});
-  $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.kid)payKid=b.dataset.kid;tab=b.dataset.go;view=null;shOp=b.dataset.rep?1:0;render();window.scrollTo(0,0);if(shOp&&$('#sho'))$('#sho').scrollIntoView({block:'start'})});
+  $$('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.kid)payKid=b.dataset.kid;tab=b.dataset.go;view=null;shOp=b.dataset.rep?1:0;render();window.scrollTo(0,0)});
   if($('#bk'))$('#bk').onclick=()=>{view=null;tab='news';render()};
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news);const b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
   $$('[data-ab]').forEach(b=>b.onclick=()=>absDlg(K.find(k=>k.id===b.dataset.ab)));$$('[data-pk]').forEach(b=>b.onclick=()=>{payKid=b.dataset.pk;render()});
@@ -668,8 +668,8 @@ function pHome(K){const ev=nxtEv(K).slice(0,3).map(nowEv),L=myNews(K),nl=L[0],wh
   <div class="hkd">${K.map(k=>`<div class="kcd"><p><b>${esc(k.child)}</b><span>${esc(ROOMFULL(k.room))}</span></p><button type="button" data-ab="${k.id}" aria-label="Report an absence for ${esc(k.childFirst)}">${nic('away',22)}<span>Report an absence</span>${GO}</button></div>`).join('')}</div>${absList(K)}${pinSec(K)}
   <div class="hcl"><div class="hc1"><section class="hnw">${secT('Latest','newsletter.')}${L.length>1?'<button class="pmore lnk2" data-go="news" aria-label="See all newsletters">See all</button>':''}${nl?`<button type="button" class="hnl" data-news="${esc(nl.id)}"><span class="hni">${PAPER}${nwSeen().includes(nl.id)?'':'<i class="pnd"></i>'}</span><span class="hnt"><b>${esc(mLab(nlMon(nl)+'-01'))}</b><span>Monthly newsletter</span><em>Read newsletter${GO}</em></span></button>`:'<p class="hne">No newsletters yet.</p>'}</section>${shareSec()}</div>
   <div class="hc2"><section class="hup">${secT('Coming','up.')}<button class="pmore lnk2" data-go="cal">See the calendar</button><div class="soft">${ev.length?ev.map((e,i)=>wkMon(ev.map(x=>x.date),i)+wkRow(e,forWho(e,K))).join(''):'<p class="hne">Coming soon!</p>'}</div></section></div></div></div>`}
-function pNews(K){const L=myNews(K),Y=[...new Set(L.map(n=>nlMon(n).slice(0,4)))],row=n=>`<button class="nli" data-news="${esc(n.id)}"><span class="nlt"><b>${esc(mLab(nlMon(n)+'-01'))}</b><span>${esc(nlFirst(n))}</span></span><span class="nlr">${GO}</span></button>`;
-  return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}${Y.map(y=>`${Y.length>1?`<h3 class="nly">${y}</h3>`:''}<div class="soft nlist">${L.filter(n=>nlMon(n).startsWith(y)).map(row).join('')}</div>`).join('')}</div>`}
+function pNews(K){const L=myNews(K),sn=nwSeen(),old=addD(today,-60),row=n=>{const d=new Date(nlMon(n)+'-15T12:00'),mo=o=>d.toLocaleDateString('en-CA',{month:o});return `<button type="button" class="mnl" data-news="${esc(n.id)}"><span class="mnd" aria-hidden="true">${esc(mo('short').replace('.',''))}<small>${d.getFullYear()}</small></span><span class="mnt"><b>${esc(mo('long'))} newsletter<span class="sr"> ${d.getFullYear()}</span></b><small>Posted ${esc(fShort(n.at))}</small></span>${!sn.includes(n.id)&&n.at>=old?'<em>New</em>':''}${GO}</button>`};
+  return `<div class="pg nar">${secT('Our','newsletters.')}${welCard()}<div class="tit sm mnh"><h2>Monthly <em>newsletters.</em></h2></div><div class="mnls">${L.map(row).join('')||'<p class="she">Your first newsletter will show here.</p>'}</div></div>`}
 /* first days: the director sees every child's, staff their own room's, and a family only their own child's */
 const fdEvs=(L,fam)=>CLK.starts(L).map(g=>({id:'fd-'+g.d,k:'fd',date:g.d,title:fam?g.lab:g.full,lab:g.lab,details:fam?'Welcome to Clarke!':g.x,to:fam?'all':g.to,fo:!fam&&g.n===1?g.F[0].id:''}));
 const fdK=K=>me.role==='staff'?fdEvs(live().filter(f=>+f.room===myCal()[0].room)):fdEvs([].concat(K||[]).filter(k=>k.start),1);
@@ -1122,23 +1122,24 @@ function shareSec(){fbInit();const m=fbEm(),n=reNew(S.fb.filter(x=>x.em&&x.em===
   return `<section class="hshare hsC"><img src="/img/bear-face.png" alt=""><div><b>${n?'Clarke replied to you':me.role==='staff'?'Share with Fara':'We\'d love to hear from you'}</b><button type="button" class="hsl" data-go="share"${n?' data-rep="1"':''}>${n?(n>1?'Read the replies':'Read the reply'):me.role==='staff'?'Send an idea or a question':'Share your thoughts'}${GO}</button></div></section>`}
 /* Your Messages opens with a tap. a reply they haven't opened yet is named on it while it's closed */
 let shOp=0;const shN=n=>n+(n===1?' message':' messages'),reNew=L=>L.filter(x=>x.re&&x.re.ts>((S.rseen||{})[fbEm()]||0)).length;
-function pShare(K){fbInit();const m=fbEm(),L=S.fb.filter(x=>x.em&&x.em===m).sort((a,b)=>b.ts-a.ts),nr=shOp?0:reNew(L);
+function pShare(K){fbInit();const m=fbEm(),L=S.fb.filter(x=>x.em&&x.em===m).sort((a,b)=>b.ts-a.ts),nr=shOp?0:reNew(L),sn0=(S.rseen||{})[m]||0,rw=d=>{const w=fbWhen(d);return /day$/.test(w)?' '+w.toLowerCase():', '+w.replace(' ',' ')};
   return `<div class="pg nar shpg">${secT('Share','with us.')}
-  <form id="shf" class="shbx" novalidate><p class="shi">From <b>${esc(me.who||K[0].parent)}</b><i> · </i><span>Only the director reads these.</span></p><fieldset class="fk"><legend class="sr">What would you like to share?</legend>${Object.keys(FBK).map(k=>`<label><input type="radio" name="fk" value="${k}"><span>${FIC(k,22)}<b>${FBK[k][0]}</b></span></label>`).join('')}</fieldset>
+  <div class="sh2" role="group" aria-label="Show"><button type="button" id="shw" aria-pressed="${!shOp}">New Message</button><button type="button" id="shs" aria-pressed="${!!shOp}">Sent${L.length?` (${L.length})`:''}${nr?`<i class="shd"></i><span class="sr">, ${nr>1?nr+' new replies':'new reply'}</span>`:''}</button></div>
+  <form id="shf" class="shbx" novalidate${shOp?' hidden':''}><p class="shi">From <b>${esc(me.who||K[0].parent)}</b><i> · </i><span>Only the director reads these.</span></p><fieldset class="fk"><legend class="sr">What would you like to share?</legend>${Object.keys(FBK).map(k=>`<label><input type="radio" name="fk" value="${k}"><span>${FIC(k,22)}<b>${FBK[k][0]}</b></span></label>`).join('')}</fieldset>
   <div class="fld"><label for="sm">Your message</label><textarea class="inp" id="sm" rows="4" maxlength="1000" placeholder="What would you like to share?"></textarea></div>
   <div class="scl"><label class="scq"><span>Would you like a call about this?</span><input type="checkbox" role="switch" id="sc"></label><div class="scn2" id="scw" hidden><label for="sct">Best number to call</label><input class="inp" id="sct" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="e.g. 604-555-0123" value="${esc((L.find(x=>x.call&&x.ph)||{}).ph||fbTel(K[0],m))}"></div></div>
   <p class="err" id="sx" role="alert"></p><div class="shb"><button class="btn sm">Send to Clarke</button><p>For anything urgent, please speak with us directly so we can help right away.</p></div></form>
-  <div class="tit sm sht0"><h2><button type="button" id="sho" aria-expanded="${!!shOp}" aria-controls="shl"><span>Your <em>messages.</em></span><small${nr?' class="y"':''}>${nr?(nr>1?nr+' new replies':'New reply'):shN(L.length)}</small>${GO}</button></h2></div>
-  <div class="soft shl" id="shl"${shOp?'':' hidden'}>${L.map(x=>`<div class="shm"><div class="shh"><b>${FBK[x.kind][0]}</b><span>${fbWhen(x.at)}</span></div><div class="sht"><p>${esc(x.msg)}</p>${x.call?`<span class="shc">${FIC('tel',16)}You asked for a call</span>`:''}${x.re?`<div class="shr"><b>Clarke replied</b><p>${esc(x.re.txt)}</p></div>`:''}</div></div>`).join('')||'<p class="she">No messages yet.</p>'}</div></div>`}
-function shareWire(K){const f=K[0],m=fbEm(),o=$('#sho'),mail=()=>S.fb.filter(x=>x.em&&x.em===m),seen=()=>{if(!reNew(mail()))return;S.rseen=S.rseen||{};S.rseen[m]=Math.max(...mail().map(x=>x.re?x.re.ts:0));save()};
+  <div class="sms" id="shl"${shOp?'':' hidden'}>${L.map(x=>`<div class="smi"><span class="fbt ${x.kind}">${FIC(x.kind,23)}</span><div><div class="smh"><b>${FBK[x.kind][0]}</b><small>${fbWhen(x.at)}</small></div><p>${esc(x.msg)}</p>${x.call?`<span class="smc">${FIC('tel',16)}You asked for a call</span>`:''}${x.re?`<div class="rpy"><b>Clarke replied${x.re.at?rw(x.re.at):''}${x.re.ts>sn0?'<em>New</em>':''}</b><p>${esc(x.re.txt)}</p></div>`:''}</div></div>`).join('')||'<p class="she">Nothing sent yet. Your messages and our replies will show here.</p>'}</div></div>`}
+function shareWire(K){const f=K[0],m=fbEm(),o=$('#shs'),nw=$('#shw'),mail=()=>S.fb.filter(x=>x.em&&x.em===m),seen=()=>{if(!reNew(mail()))return;S.rseen=S.rseen||{};S.rseen[m]=Math.max(...mail().map(x=>x.re?x.re.ts:0));save()};
   /* opened in place, so a half-written message stays */
-  if(shOp)seen();if(o)o.onclick=()=>{shOp=shOp?0:1;o.setAttribute('aria-expanded',!!shOp);$('#shl').hidden=!shOp;if(shOp){seen();const c=o.querySelector('small');c.className='';c.textContent=shN(mail().length)}};
+  const show=n=>{shOp=n;nw.setAttribute('aria-pressed',!n);o.setAttribute('aria-pressed',!!n);$('#shf').hidden=!!n;$('#shl').hidden=!n;if(n){seen();o.querySelectorAll('.shd,.sr').forEach(x=>x.remove())}};
+  if(shOp)seen();if(o){o.onclick=()=>show(1);nw.onclick=()=>show(0)}
   const kind=()=>($('#shf input[name=fk]:checked')||{}).value||'fb';
   $$('#shf input[name=fk]').forEach(i=>i.onchange=()=>{$('#sm').placeholder=FBK[kind()][1]});
   $('#sc').onchange=()=>{$('#scw').hidden=!$('#sc').checked;$('#sx').textContent=''};
   $('#shf').onsubmit=e=>{e.preventDefault();const msg=$('#sm').value.trim(),call=$('#sc').checked,tel=$('#sct').value.trim();if(!msg){$('#sx').textContent='Please write a short message first.';$('#sm').focus();return}
     if(call&&tel.replace(/\D/g,'').length<10){$('#sx').textContent='Please add a phone number with the area code.';$('#sct').focus();return}
-    fbInit();S.fb.push({id:'b'+Date.now(),em:m,who:me.who||f.parent,kids:me.role==='staff'?'Educator, Room '+(CLK.person(me.sid)||{}).room:fbKids(K),ph:call?tel:fbTel(f,m),call:call?1:0,kind:kind(),msg,at:today,ts:Date.now(),st:'new',re:null});shOp=1;save();render();
+    fbInit();S.fb.push({id:'b'+Date.now(),em:m,who:me.who||f.parent,kids:me.role==='staff'?'Educator, Room '+(CLK.person(me.sid)||{}).room:fbKids(K),ph:call?tel:fbTel(f,m),call:call?1:0,kind:kind(),msg,at:today,ts:Date.now(),st:'new',re:null});shOp=1;save();render();window.scrollTo(0,0);
     openDlg(`<button class="x" aria-label="Close">×</button><div class="fty"><img src="/img/bear-sweater.webp" width="440" height="621" alt=""><h2 tabindex="-1">Thank you for sharing with us.</h2><p>${call?`We\'ll call you at ${esc(tel)}.`:'Your voice helps us grow and create a better experience for our Clarke families.'}</p><button type="button" class="btn sm" id="fok">Close</button></div>`);$('#fok').onclick=closeDlg;$('.fty h2').focus({preventScroll:true})}}
 /* director */
 let fbF='all',fbA=0;
@@ -1405,7 +1406,7 @@ const dirEv=()=>allEv().concat(tourEvs(),fdEvs(live())).filter(notPast).concat(e
 const dirAll=()=>allEv().concat(tourEvs(),fdEvs(live()),enrEvs()),famAll=K=>allEv().filter(e=>forFam(e,K)).concat(stT(),fdK(K));
 const ENT={tour:'Tours',wait:'Waitlist',offer:'Offered',enr:'Enrolled',inq:'Inquiries',dec:'Archive'};
 function aEnr(){enrInit();famV3();const n={inq:inqL().length,tour:tourUp().length+tourOk().length,wait:waitL('it').length+waitL('pk').length,offer:ofrL().length,enr:enrL().length,dec:pastL().length};
-  return `${admT('Our','enrolment.','')}<div class="enq"><div class="efil"><div class="segw s5t" role="group" aria-label="Show">${Object.keys(ENT).map(k=>`<button data-ef="${k}" aria-pressed="${enrF===k}">${ENT[k]} <span class="ct5">(${n[k]})</span></button>`).join('')}</div></div>
+  return `${admT('Our','enrolment.','')}<div class="enq"><div class="efil"><div class="segw s5t" role="group" aria-label="Show">${Object.keys(ENT).map(k=>`<button data-ef="${k}" aria-pressed="${enrF===k}"><span class="ct5">${n[k]}</span> <span>${ENT[k]}</span></button>`).join('')}</div></div>
   <div class="q nq">${({inq:inqList,tour:tourList,wait:wtList,offer:ofList,enr:enList,dec:clList}[enrF]||tourList)()}</div></div>`}
 /* email templates */
 function eTpl(e,k){const c=eFirst(e),hi=eHi(e)||'there',sig='\n\nWarmly,\nFara\nClarke Daycare Centre\n101 – 511 Clarke Road, Coquitlam',g=GRPL[grpOf(e)].toLowerCase(),sd=e.start?mLab(e.start):'',dl=e.offer?fLong(e.offer.deadline).replace(/^\w+, /,''):'';
@@ -1461,10 +1462,11 @@ function moveDlg(e){if(!anySpot(e))return fullDlg(e);const sb=live().find(x=>mai
     e.stage='enr';e.enrRoom=room;e.pr0=!!e.prio;e.prio=false;e.famId=nf.id;eLog(e,'Enrolled · '+ROOMFULL(room));{const D=e.docs||{};delete e.docs;save();if(!kidSet(nf,{docs:Object.assign({},kidOf(nf).docs,D,{app:appDoc(e)})})){e.docs=D;save()}}closeDlg();render();toast(parts[0]+' is enrolled in Room '+room+'.')}}
 /* Move to: any child, any tab. going forward asks only for what's needed. going back keeps their note, star and history, and doesn't email anyone */
 const tabOf=e=>e.stage==='inq'?(tourDone(e)||upTour(e)?'tour':'inq'):e.stage,tourSoon=e=>!!upTour(e)&&!tourPast(e),TABIN={tour:'in Tours',wait:'on the Waitlist',offer:'in Offered',enr:'in Enrolled',inq:'in Inquiries',dec:'archived'};
-function mvDlg(e){const at=tabOf(e),sn=tourSoon(e),off=sn?` Their ${sLabS(e.tour.date)} tour comes off your calendar.`:'',
-    H={tour:tourD(e)||sn?'Back with the families who toured.':'Choose a date and time.',wait:['tour','inq'].includes(at)?'Joins the list for their program.':'Back in line, with the same star and note.',offer:at==='enr'&&e.offer?'Back to their offer.':'Choose a room and an answer date.'+off,enr:'Choose a room and a first day.'+off,inq:sn?'Cancels their '+sLabS(e.tour.date)+' tour.':'Back with the inquiries.',dec:'Not going ahead. Keeps a copy.'};
-  if(sn)H.tour='Keeps their '+sLabS(e.tour.date)+' tour.';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>Move ${esc(eFirst(e))}</h2><p>${esc(eFirst(e))} is ${TABIN[at]} now. Where to?</p><div class="mvl">${Object.keys(ENT).filter(k=>k!==at).map(k=>{const no=['offer','enr'].includes(k)&&!anySpot(e);return `<button type="button" data-mg="${k}"${no?' disabled':''}><b>${ENT[k]}</b><span>${no?PRG(e)+' is full.':esc(H[k])}</span></button>`}).join('')}</div>`);
+function mvDlg(e){const at=tabOf(e),nm=esc(eFirst(e)),sn=tourSoon(e),
+    row=k=>{if(k===at)return `<div class="mvn" aria-current="step"><b>${ENT[k]}</b><em>${nm} is here</em></div>`;const no=['offer','enr'].includes(k)&&!anySpot(e),nt=no?PRG(e)+' is full.':sn&&['offer','enr','inq'].includes(k)?`Cancels their ${esc(fShort(e.tour.date))} tour`:'';
+      return `<button type="button" data-mg="${k}"${no?' disabled':''}><span><b>${ENT[k]}</b>${nt?`<small>${nt}</small>`:''}</span>${no?'':GO}</button>`};
+  /* the steps in the order a family goes through them */
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>Move ${nm} to</h2><div class="mvs">${['inq','tour','wait','offer','enr'].map(row).join('')}${at==='dec'?'':'<button type="button" class="ar" data-mg="dec">Move to Archive</button>'}</div>`);
   $$('[data-mg]').forEach(b=>b.onclick=()=>mvAsk(e,b.dataset.mg))}
 /* leaving Enrolled, or cancelling a booked tour, asks first */
 function mvAsk(e,to){if(to==='dec')return closeEDlg(e);const at=tabOf(e),nm=esc(eFirst(e)),ask=(h,p,b)=>{openDlg(`<button class="x" aria-label="Close">×</button><h2>${h}</h2><p>${p}</p><div class="mvb"><button class="btn fill" id="mgy">${b}</button><button class="btn" id="mgn">Go back</button></div>`);$('#mgy').onclick=()=>mvGo(e,to);$('#mgn').onclick=()=>mvDlg(e)};
@@ -1819,7 +1821,7 @@ function renderStaff(r){const p=meS();if(!p){setMe(null);return render()}documen
   else body={home:()=>sHome(p),kids:()=>sKids(p),cal:()=>pCal(myCal()),news:()=>pNews(ALLR),shift:()=>sShifts(p),share:()=>pShare(ALLR)}[stab]();
   r.innerHTML=`<div class="k par stf">${stSide(view?'news':stab==='share'?'home':stab)}<div class="pmn"><main class="w">${body}</main></div></div>`;if($('#shf'))shareWire(ALLR);wireTop();
   const on=(q,f)=>$$(q).forEach(b=>b.onclick=()=>f(b.dataset)),go=t=>{stab=t;view=null;shOp=0;render();window.scrollTo(0,0)};
-  on('[data-st]',d=>go(d.st));$$('[data-go]').forEach(b=>b.onclick=()=>{const rep=b.dataset.rep;go(b.dataset.go);if(rep){shOp=1;render()}});on('[data-news]',d=>{view={news:d.news};render();window.scrollTo(0,0)});if($('#bk'))$('#bk').onclick=()=>go('news');
+  on('[data-st]',d=>go(d.st));$$('[data-go]').forEach(b=>b.onclick=()=>{const rep=b.dataset.rep;go(b.dataset.go);if(rep){shOp=1;render();window.scrollTo(0,0)}});on('[data-news]',d=>{view={news:d.news};render();window.scrollTo(0,0)});if($('#bk'))$('#bk').onclick=()=>go('news');
   if($('#nf'))$('#nf').onclick=()=>{const n=S.news.find(x=>x.id===view.news),b=fileBlob(n.file);b?openBlob(b,n.file.name):toast('That file can\'t be opened.')};
   on('[data-cm]',d=>{calM=monAdd(calM,+d.cm);render()});$$('.cpn [data-cd]').forEach(b=>b.onclick=()=>calHit(myCal(),b.dataset.cd));
   on('[data-kc]',d=>kidCard(d.kc));on('[data-nn]',()=>noteDlg(null));on('[data-sk]',d=>{skT=d.sk;skM=ym;render()});on('[data-sl]',()=>{skT='today';go('kids')});on('[data-sm2]',d=>{skM=monAdd(skM,+d.sm2);render()});on('[data-sx]',d=>{swA=addD(swA,7*d.sx);render()});
@@ -2441,7 +2443,7 @@ button.tr{cursor:default}
 }
 
 /* 68: mobile layout tidy */
-@media (max-width:379px){.hdr nav:has(.ngap){gap:8px 6px!important}.hdr nav:has(.ngap) button{font-size:14px!important}.segw.s5t button{font-size:12.5px!important}}
+@media (max-width:379px){.hdr nav:has(.ngap){gap:8px 6px!important}.hdr nav:has(.ngap) button{font-size:14px!important}}
 .mo{display:none}
 .abtop{margin:18px 0 6px;max-width:560px}
 @media (max-width:760px){
@@ -2478,8 +2480,6 @@ button.tr{cursor:default}
  .enw{display:flex;flex-direction:column}.enw>*{min-width:0}
  .enq{order:-1;margin-bottom:14px}
  .segw.s5t{display:grid!important;grid-template-columns:repeat(6,auto);justify-content:space-between;width:100%}
- .segw.s5t button{padding:6px 0 8px!important;font-size:14px!important;line-height:1.25;text-align:center}
- .segw.s5t .ct5{display:block;font-size:13.5px}
 }
 
 /* 69: payments filters, room left and show right */

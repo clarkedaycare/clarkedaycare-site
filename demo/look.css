@@ -180,3 +180,39 @@
 .q .nqa .nqaq{grid-column:1/-1;margin:0 0 3px;max-width:none;font-size:16.5px;line-height:1.4;font-weight:700;color:#102a5c}.q .nqa .nqar{grid-column:1/-1;justify-self:start;display:flex;align-items:center;min-height:40px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:#43557d}.q .nqa button.nqar{font-weight:600;cursor:pointer}.q .nqa button.nqar:hover{text-decoration:underline;text-underline-offset:3px}
 .nqft{display:flex;align-items:center;justify-content:space-between;gap:14px}.nqnl+.nqft{margin-top:12px}.q .nqft .nqn,#dlg .nqft .nqn{width:auto;margin:0}.nqft:has(.nqnf){display:block}.nqft:has(.nqnf) .nqmv{display:none}
 #dlg .mvl button:disabled{cursor:default}#dlg .mvl button:disabled b{color:#7d89a3;text-decoration:none}#dlg .rad:has(input:disabled){opacity:.55;cursor:default}
+/* Enrolment tabs: the number on top, the name under it */
+.k .efil.efil:has(.s5t){overflow:visible!important}.k .segw.segw.s5t{overflow:visible!important;border-bottom:1px solid #dbe2ec!important}
+.k .segw.segw.s5t button{display:grid!important;justify-items:center;gap:0;font-size:16px!important;line-height:1.3;font-weight:500;text-align:center;color:#43557d}
+.k .segw.segw.s5t .ct5{display:block;font-size:26px;line-height:1.2;font-weight:700;color:#102a5c}
+.k .segw.segw.s5t button[aria-pressed=true]{font-weight:600;color:#102a5c}.k .segw.segw.s5t button[aria-pressed=true] .ct5{color:#4f7a2a}
+@media (max-width:760px){.k .segw.segw.s5t button{padding:0 0 9px!important;font-size:13.5px!important}.k .segw.segw.s5t .ct5{font-size:23px;line-height:1.25}}
+@media (max-width:379px){.k .segw.segw.s5t button{font-size:12.5px!important}}
+@media (max-width:349px){.k .segw.segw.s5t button{font-size:11.5px!important}}
+/* the Move box: every step in order */
+#dlg .mvs{display:grid;gap:10px;margin-top:18px}
+#dlg .mvs>button,#dlg .mvn{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:54px;padding:8px 20px;border:0;border-radius:16px;background:#dfeafa;font:inherit;text-align:left;color:#102a5c;cursor:pointer}
+#dlg .mvs b{display:block;font-size:18px;line-height:1.3;font-weight:600}#dlg .mvs small{display:block;font-size:15px;line-height:1.35;color:#43557d}#dlg .mvs .go{flex:none;color:#24508f}
+#dlg .mvn{background:none;box-shadow:inset 0 0 0 1.5px #dbe2ec;cursor:default}#dlg .mvn b{font-weight:500;color:#5a6b8f}#dlg .mvn em{font-style:normal;font-size:15.5px;line-height:1.3;font-weight:600;text-align:right;color:#4f7a2a}
+#dlg .mvs>button:disabled{background:#f3f5f9;cursor:default}#dlg .mvs>button:disabled b{color:#6f7c98}
+#dlg .mvs>button.ar{justify-content:center;min-height:44px;padding:4px 20px;background:none;font-size:17px;font-weight:500;color:#43557d}
+@media (hover:hover){#dlg .mvs>button:not(:disabled):not(.ar):hover{background:#cfdff6}#dlg .mvs>button.ar:hover{text-decoration:underline;text-underline-offset:3px}}
+/* Share with Us: New Message and Sent */
+.shpg [hidden]{display:none!important}
+.sh2{display:grid;grid-template-columns:1fr 1fr;margin:2px 0 20px;border-bottom:1px solid #dbe2ec}
+.sh2 button{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0 0 -1px;padding:4px 6px 9px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;font:inherit;font-size:17px;font-weight:500;color:#43557d;cursor:pointer}
+.sh2 button[aria-pressed=true]{border-bottom-color:#66993a;font-weight:600;color:#102a5c}
+.sh2 .shd{width:10px;height:10px;flex:none;border-radius:50%;background:#66993a}
+.smi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:18px 0;border-bottom:1px solid #dbe2ec}.smi:first-child{padding-top:2px}.smi:last-child{border-bottom:0}
+.smi .fbt.fbt{display:grid;place-items:center;width:44px;height:44px;margin:0;border-radius:14px}
+.smi .fbt.love{background:#e6f0da;color:#3f6d1f}.smi .fbt.idea{background:#fbeecb;color:#8a6100}.smi .fbt.talk{background:#f9e3e1;color:#a8322a}.smi .fbt.fb{background:#dfe9f8;color:#24508f}
+.smh{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.smh b{font-size:18px;line-height:1.35;font-weight:600;color:#102a5c}.smh small{flex:none;font-size:15.5px;color:#43557d}
+.k .smi p{margin:2px 0 0;max-width:none;font-size:16.5px;line-height:1.45;font-weight:400;color:#23376a;white-space:pre-line;overflow-wrap:anywhere}
+.smc{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:15.5px;color:#43557d}
+.rpy{margin-top:11px;padding:10px 14px 12px;border-radius:14px;background:#eef5e6}.rpy b{display:flex;align-items:center;gap:9px;font-size:15.5px;line-height:1.4;font-weight:600;color:#3f6d1f}.rpy em,.mnl em{flex:none;padding:1px 10px 2px;border-radius:99px;background:#dcebcb;font-style:normal;font-size:14px;line-height:1.45;font-weight:600;color:#3f6d1f}
+/* Newsletters: one simple list */
+.k .tit.mnh.mnh{margin-top:30px;margin-bottom:9px}.mnls{border-top:2px solid #102a5c}.mnl .go{flex:none;color:#4f7a2a}
+.mnl{display:flex;align-items:center;gap:15px;width:100%;padding:13px 0;border:0;border-bottom:1px solid #dbe2ec;border-radius:0;background:none;font:inherit;text-align:left;color:#102a5c;cursor:pointer}.mnl:last-child{border-bottom:0}
+.mnd{display:grid;place-items:center;align-content:center;flex:none;width:52px;height:52px;border-radius:15px;background:#e6f0da;font-size:15px;line-height:1.15;font-weight:700;letter-spacing:.03em;text-transform:uppercase}.mnd small{font-size:12.5px;font-weight:500;letter-spacing:0;color:#43557d}
+.mnt{flex:1;min-width:0}.mnt b{display:block;font-size:18px;line-height:1.35;font-weight:600}.mnt small{display:block;font-size:15.5px;line-height:1.4;color:#43557d}.mnl em{background:#e6f0da}
+@media (min-width:761px){.sh2{grid-template-columns:auto auto;justify-content:start;gap:30px}.sh2 button{padding:4px 0 9px}}
+@media (hover:hover){.mnl:hover .go{transform:translateX(4px)}.mnl .go{transition:transform .15s}}
