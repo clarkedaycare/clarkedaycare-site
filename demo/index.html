@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=22">
+<link rel="stylesheet" href="/demo/look.css?v=23">
 <style>
 /* The iPad at the door: parents sign children in and out, educators clock in and see their room.
    Same look as the family portal: white, navy lines, light green bands, Outfit. */
@@ -97,7 +97,7 @@ h1{font-size:clamp(38px,7.4vw,60px);line-height:1.04;font-weight:800;letter-spac
 </header>
 <main class="wrap"><section class="view" id="view"></section></main>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
-<script src="/demo/data.js?v=14"></script>
+<script src="/demo/data.js?v=15"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -143,10 +143,10 @@ function parentCode(){pad('Parents','Enter your family code',v=>CLK.kids().some(
 function vFamily(){const L=famKids();return `<h1>Hi! <em>Tap ${L.length>1?'a Child.':'Your Child.'}</em></h1><p class="sub">Tap a name to sign them in or out.</p>${L.map(k=>{const a=kidRec(k.id);return `<button type="button" class="fk" data-fk="${esc(k.id)}"><span><b>${esc(k.first)}</b><small>${esc(room(k.room))}</small>${a.out?`<small>Signed out at ${esc(tm(a.out))}</small>`:a.in?`<small class="ok">Signed in at ${esc(tm(a.in))}</small>`:''}</span><span class="act">${a.in&&!a.out?'Sign out':'Sign in'}</span>${GO}</button>`}).join('')}<button type="button" class="out" id="out">Done</button>`}
 function tapKid(id){const k=CLK.child(id),a=kidRec(id),inn=!a.in||!!a.out;
   openDlg(`${X}<h2>${inn?'Sign in':'Sign out'} ${esc(k.first)}?</h2><p class="lead">${esc(room(k.room))}</p><div class="facts"><div><span>${inn?'Drop-off':'Pick-up'}</span><b>${esc(tm(new Date().toISOString()))}</b></div></div>
-  <label class="fld"><span>Note for educators <i>(optional)</i></span><textarea class="inp" id="nt" maxlength="300" placeholder="${inn?'e.g. Grandma is picking up at 3:00':'e.g. Away tomorrow'}"></textarea></label>
+  ${inn?'<label class="fld"><span>Note for educators <i>(optional)</i></span><textarea class="inp" id="nt" maxlength="300" placeholder="e.g. Grandma is picking up at 3:00"></textarea></label>':'<p class="hint pkh">Something to tell us? Send a message in your portal, or email <b>hello@clarkedaycare.com</b></p>'}
   <div class="btns"><button type="button" class="btn go1" id="dy">${inn?'Sign in':'Sign out'}</button><button type="button" class="btn" id="dn">Go back</button></div>`);
-  $('#dn').onclick=closeDlg;$('#dy').onclick=()=>{const n=$('#nt').value.trim(),t=new Date().toISOString(),join=(x,y)=>[x,y].filter(Boolean).join('; ');
-    write('kids',id,inn?Object.assign({in:t},CLK.again(a),n?{note:join(a.note,n)}:{}):Object.assign({out:t},n?{noteOut:join(a.noteOut,n)}:{}));
+  $('#dn').onclick=closeDlg;$('#dy').onclick=()=>{const n=inn?$('#nt').value.trim():'',t=new Date().toISOString(),join=(x,y)=>[x,y].filter(Boolean).join('; ');
+    write('kids',id,inn?Object.assign({in:t},CLK.again(a),n?{note:join(a.note,n)}:{}):{out:t});
     const more=famKids().filter(x=>x.id!==id).some(x=>{const r=kidRec(x.id);return inn?!r.in||r.out:r.in&&!r.out});done(`${k.first} is signed ${inn?'in':'out'}`,tm(t),more?()=>go('family'):null)}}
 
 /* educators */

@@ -30,8 +30,8 @@ const SH=[[7,24,16,34],[7,53,17,6],[8,26,17,37],[7,22,16,38],[7,56,17,3],[8,24,1
 function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=new Date();const at=(h,m)=>{const t=new Date(d);t.setHours(h,m,0,0);return t.toISOString()};const ok=iso=>full||new Date(iso)<=now;
   const kids={},staff={};let j=0;
   for(let i=0;i<38;i++){if(absent.includes(i))continue;if(!full&&[5,11,14,19,26,33,36,37].includes(i))continue;const a=TI[j%16],b=TO[(j*7)%16];j++;const r={name:F[i]+' '+L[i],room:i<12?1:i<24?2:3,in:at(...a)};if(!ok(r.in))continue;if(full)r.out=at(...b);kids['k'+i]=r}
-  const note=(k,n,o)=>{if(kids[k]){kids[k].note=n;if(o)kids[k].noteOut=o}};
-  note('k0','Grandma is picking up today');note('k9','Picking up early at 3:30 for a dentist appointment',full?'Away Friday':0);note('k2','Has a slight cough, please call if it gets worse');note('k12','Bottle in the bag, last fed at 7:00');note('k27','Dropping lunch off later today');note('k17','Dad is picking up today');
+  const note=(k,n)=>{if(kids[k])kids[k].note=n};
+  note('k0','Grandma is picking up today');note('k9','Picking up early at 3:30 for a dentist appointment');note('k2','Has a slight cough, please call if it gets worse');note('k12','Bottle in the bag, last fed at 7:00');note('k27','Dropping lunch off later today');note('k17','Dad is picking up today');
   if(full&&kids.k9)kids.k9.out=at(15,25);
   const by=(k,f,w,r)=>{if(kids[k]&&kids[k][f==='in'?'in':'out']){kids[k][f+'By']=w;kids[k][f+'Reason']=r}};
   by('k7','in','Priya Sharma','Parent forgot to sign in');by('k16','in','Hannah Park','Parent forgot to sign in');by('k30','in','Leila Hosseini','Parent forgot to sign in');
