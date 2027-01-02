@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="/img/bear-face.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/demo/look.css?v=21">
+<link rel="stylesheet" href="/demo/look.css?v=22">
 <style>
 :root{--n:#102a5c;--g:#66993a;--gd:#4f7a2a;--l:#8cba5c;--o:#e06c0a;--p:#f0a764;--pe:#f0c9a0;--cr:#fdf1e4;--y:#fff8dc;--soft:#43557d;--red:#c9473a;--line:#f1e4d4;--ln2:#d5dbe6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -1313,30 +1313,30 @@ function fullDlg(e){const w=e.stage==='wait',p=itpk(e)==='pk'?'Preschool':'Infan
 const fmtDay=d=>d.slice(8)==='01'?'':' ('+new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'})+')';
 const nameList=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 function byMonth(list){const M={};list.forEach(x=>{const k=x.date.slice(0,7);(M[k]=M[k]||[]).push(x)});return Object.keys(M).sort().map(k=>({k,items:M[k]}))}
-/* Upcoming Spots: one line for each spot, by month. an offer holds the soonest spot in its room, and what's left is open */
-function spRows(g){const P=spotPlan(),rooms=g==='pk'?[3]:[1,2],rows=[],open=[];
-  rooms.forEach(r=>{const n=roomN(r),L=Array.from({length:Math.max(0,CAP[r]-n)},()=>({date:today,kind:'now',room:r})).concat((r===3?P.pk.filter(x=>x.kind!=='now'&&!x.used):P.it.filter(x=>x.room===r)).map(x=>Object.assign({},x,{room:r})).sort((a,b)=>a.date<b.date?-1:1));
-    /* children already enrolled for a spot that opens later take it first */
-    L.splice(0,Math.max(0,n-CAP[r]));
-    ofrL().filter(e=>e.offer.room===r).forEach(e=>{const x=L.shift();rows.push({e,d:x?x.date:e.start>today?e.start:today})});open.push(...L)});
-  byMonth(open.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0)).forEach(({k,items})=>{const f=c=>items.filter(x=>x.kind===c),up=f('up'),lf=f('left'),kg=f('k').length,rm=[...new Set(f('now').map(x=>x.room))].sort(),why=[];
-    if(rm.length)why.push(g==='pk'?'Preschool has space':rm.length>1?'Rooms 1 and 2 have space':`Room ${rm[0]} has space`);
-    if(up.length)why.push(up.length>1?up.length+' children move up to Preschool':up[0].who+' moves up to Preschool');
-    if(kg)why.push(kg>1?kg+' children leave for kindergarten':'1 child leaves for kindergarten');
-    if(lf.length)why.push(lf.length>1?lf.length+' children leave':lf[0].who+' leaves');
-    rows.push({k,d:items[0].date,items,t:items.length+(items.length>1?' spots open':' spot open'),why:why.join('. ')})});
+/* Upcoming Spots: a section for each room, with one line for each month. an offer holds the soonest spot in its room, and what's left is open */
+function spRows(r){const P=spotPlan(),n=roomN(r),rows=[],up1=x=>x.kind==='up'?x.who+' moves up to Preschool':x.kind==='k'?'1 child leaves for kindergarten':x.kind==='left'?x.who+' leaves':'',
+  L=Array.from({length:Math.max(0,CAP[r]-n)},()=>({date:today,kind:'now'})).concat((r===3?P.pk.filter(x=>x.kind!=='now'&&!x.used):P.it.filter(x=>x.room===r)).slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0));
+  /* children already enrolled for a spot that opens later take it first */
+  L.splice(0,Math.max(0,n-CAP[r]));
+  ofrL().filter(e=>e.offer.room===r).forEach(e=>{const x=L.shift();rows.push({e,d:x?x.date:e.start>today?e.start:today,why:x?up1(x):''})});
+  byMonth(L).forEach(({k,items})=>{const f=c=>items.filter(x=>x.kind===c),up=f('up'),kg=f('k'),lf=f('left'),why=[];
+    if(f('now').length)why.push(`Room ${r} has space`);
+    if(up.length)why.push(up.length>1?up.length+' children move up to Preschool':up1(up[0]));
+    if(kg.length)why.push(kg.length>1?kg.length+' children leave for kindergarten':up1(kg[0]));
+    if(lf.length)why.push(lf.length>1?lf.length+' children leave':up1(lf[0]));
+    rows.push({k,d:items[0].date,t:items.length+(items.length>1?' spots open':' spot open'),why:why.join('. ')})});
   return rows.sort((a,b)=>a.d.slice(0,7)<b.d.slice(0,7)?-1:a.d.slice(0,7)>b.d.slice(0,7)?1:!!b.e-!!a.e)}
 const spMo=(d,c)=>`<i class="nqsd${c?' '+c:''}" aria-hidden="true">${new Date(d+'T12:00').toLocaleDateString('en-CA',{month:'short'}).replace('.','').slice(0,4).toUpperCase()}<u>${d.slice(0,4)}</u></i>`,spTwo=e=>ofrL().some(x=>x!==e&&eFirst(x)===eFirst(e))?e.child:eFirst(e),spBy=e=>'Answer by '+mdY(e.offer.deadline);
-function spotCard(g){const rooms=g==='pk'?[3]:[1,2],cap=rooms.reduce((x,r)=>x+CAP[r],0),n=Math.min(cap,rooms.reduce((x,r)=>x+roomN(r),0)),L=spRows(g);
-  return `<section class="nqsg"><div class="nqsh"><b>${g==='pk'?'Preschool':'Infant &amp; Toddler'}</b><span>${n} of ${cap} children</span></div>${L.map(x=>`<button type="button" class="nqsr" ${x.e?`data-so="${esc(x.e.id)}"`:`data-sk="${g}|${x.k}"`}>${spMo(x.d,x.e?'of':'op')}<span><span class="sr">${esc(mLab(x.d))}: </span><b>${x.e?'Offered to '+esc(spTwo(x.e)):x.t}</b><em${x.e?' class="nqx"':''}>${x.e?esc(spBy(x.e)):esc(x.why)}</em></span>${GO}</button>`).join('')||'<p>Full. No spots opening in the next 12 months.</p>'}</section>`}
+const spPr=r=>r===3?'Preschool':'Infant &amp; Toddler';
+function spotCard(r){return `<section class="nqsg"><div class="nqsh nqrh"><b>Room ${r}<small>${spPr(r)}</small></b><span>${Math.min(CAP[r],roomN(r))} of ${CAP[r]} spots filled</span></div>${spRows(r).map(x=>`<button type="button" class="nqsr" ${x.e?`data-so="${esc(x.e.id)}"`:`data-sk="${r}|${x.k}"`}>${spMo(x.d,x.e?'of':'op')}<span><span class="sr">${esc(mLab(x.d))}: </span><b>${x.e?'Offered to '+esc(spTwo(x.e)):x.t}</b>${x.why?`<em>${esc(x.why)}</em>`:''}${x.e?`<em class="nqx">${esc(spBy(x.e))}</em>`:''}</span>${GO}</button>`).join('')||'<p>Full. No spots opening in the next 12 months.</p>'}</section>`}
 /* an offer, opened from Upcoming Spots: the same answers as on the Offered tab */
-function spOffer(e){const x=spRows(itpk(e)).concat(spRows(itpk(e)==='pk'?'it':'pk')).find(y=>y.e===e),o=e.offer,B=(a,t,c)=>`<button type="button" class="${c}" data-sa="${a}">${t}</button>`;
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(e.child)}</h2><p class="nqpg">${PRG(e)}, ${esc(mLab(x?x.d:today))}</p><p class="nqpg by">${esc(spBy(e))}</p><div class="q"><div class="nqa nqsa"><p class="nqaq">Did they accept?</p>${B('move','Yes, enrol','p1')+B('no','No','p2')+(o.rem?`<span class="nqar">Reminded ${esc(mdY(o.rem))}</span>`:B('orem','Send a reminder','nqar'))}</div></div>`);
+function spOffer(e){const o=e.offer,x=spRows(o.room).find(y=>y.e===e),B=(a,t,c)=>`<button type="button" class="${c}" data-sa="${a}">${t}</button>`;
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${esc(e.child)}</h2><p class="nqpg">${spPr(o.room)}, Room ${o.room}</p><p class="nqpg wy">${esc(mLab(x?x.d:today))}${x&&x.why?'. '+esc(x.why)+'.':''}</p><p class="nqpg by">${esc(spBy(e))}</p><div class="q"><div class="nqa nqsa"><p class="nqaq">Did they accept?</p>${B('move','Yes, enrol','p1')+B('no','No','p2')+(o.rem?`<span class="nqar">Reminded ${esc(mdY(o.rem))}</span>`:B('orem','Send a reminder','nqar'))}</div></div>`);
   $$('#dlg [data-sa]').forEach(b=>b.onclick=()=>eAct(e.id,b.dataset.sa))}
 /* an open spot: who's next on the waitlist, and a button to offer it to them */
-function spOpen(v){const[g,k]=v.split('|'),x=spRows(g).find(y=>y.k===k);if(!x)return;const f=x.items[0],st=f.date<=today?'':f.date.slice(8)==='01'?f.date:nextM(k+'-01'),W=waitL(g).slice(0,3),c=r=>x.items.filter(i=>i.room===r).length,rm=g==='it'&&x.items.length>1?c(1)&&c(2)?`${c(1)} in Room 1, ${c(2)} in Room 2.`:`All in Room ${f.room}.`:g==='it'?`Room ${f.room}.`:'';
-  openDlg(`<button class="x" aria-label="Close">×</button><h2>${x.t}</h2><p class="nqpg">${g==='pk'?'Preschool':'Infant &amp; Toddler'}, ${esc(mLab(k+'-01'))}</p><p class="nqpg wy">${esc(x.why)}.${rm?'<br>'+rm:''}</p><div class="q nqsw"><b class="nqaq">Next on the waitlist</b>${W.map(e=>`<div><span><b>${esc(e.child)}</b><em>${e.start?'Prefers '+esc(mLab(e.start)):'Any start date'}</em></span><button type="button" class="p2" data-sf="${esc(e.id)}" aria-label="Offer ${esc(e.child)} a spot">Offer</button></div>`).join('')||'<p>No one is waiting right now.</p>'}</div>`);
-  $$('#dlg [data-sf]').forEach(b=>b.onclick=()=>offerDlg(S.enr.find(y=>y.id===b.dataset.sf),f.room,st))}
+function spOpen(v){const[q,k]=v.split('|'),r=+q,x=spRows(r).find(y=>y.k===k);if(!x)return;const st=x.d<=today?'':x.d.slice(8)==='01'?x.d:nextM(k+'-01'),W=waitL(r===3?'pk':'it').slice(0,3);
+  openDlg(`<button class="x" aria-label="Close">×</button><h2>${x.t}</h2><p class="nqpg">${spPr(r)}, Room ${r}</p><p class="nqpg wy">${esc(mLab(k+'-01'))}. ${esc(x.why)}.</p><div class="q nqsw"><b class="nqaq">Next on the waitlist</b>${W.map(e=>`<div><span><b>${esc(e.child)}</b><em>${e.start?'Prefers '+esc(mLab(e.start)):'Any start date'}</em></span><button type="button" class="p2" data-sf="${esc(e.id)}" aria-label="Offer ${esc(e.child)} a spot">Offer</button></div>`).join('')||'<p>No one is waiting right now.</p>'}</div>`);
+  $$('#dlg [data-sf]').forEach(b=>b.onclick=()=>offerDlg(S.enr.find(y=>y.id===b.dataset.sf),r,st))}
 const mShort=k=>new Date(k+'T12:00').toLocaleDateString('en-CA',{month:'short',year:'numeric'});const ageAt=e=>e.bday?(e.start&&e.start>today&&!['enr'].includes(e.stage)?ageTxt(ageM(e.bday,e.start))+' in '+mShort(e.start):ageTxt(ageM(e.bday))):'';
 /* Enrolment: five tabs, each family laid out the same way. name and program, their details in columns, a note, then the next step */
 const PRG=e=>itpk(e)==='pk'?'Preschool':'Infant &amp; Toddler',PLU=(m,a,b)=>m+' '+(m===1?a:b),
@@ -1371,7 +1371,7 @@ const tourList=()=>{const C=tourUp(),D=tourOk();
   return nqH('Coming Up',C.length)+(C.map(e=>`<div class="nqr nqt">${U.date(e.tour.date,'bd')}<button type="button" class="nqb" data-eo="${esc(e.id)}"><b>${esc(e.child)}</b><strong>${PRG(e)}</strong><span>${esc(joinP(e))}</span>${dayInfo(e.tour.date).cl?'<span class="nqx">Clarke is closed this day</span>':''}</button><span class="nqw">${esc(mdY(e.tour.date))}<br>${esc(tm12(e.tour.time))}</span>${noteB(e)}</div>`).join('')||nqE('No tours booked.'))
     +nqH('Toured',D.length)+(D.length?nqL('Age at start','Preferred start','Toured')+D.map(e=>{const m=folM(e),t=tourD(e);return nqR(e,[ageSt(e),stD(e),t?esc(sY(t)):'Not set'],{prog:PRG(e),sub:[e.sib&&'Sibling at Clarke',t&&m>t&&'Followed up '+mdY(m)],act:nqB('data-ta="towait"',e.id,'Add to waitlist','p1')+nqB('data-ta="fup"',e.id,'Follow up','p2')})}).join(''):nqE('No one here yet. After their tour, families show here so you can move them.'))
     +'<button type="button" class="enlk nq9" id="tadd">+ Book a tour</button>'};
-const wtList=()=>`<div class="nqsp">${nqH('Upcoming Spots','')}${spotCard('it')}${spotCard('pk')}</div>`+[['it','Infant &amp; Toddler'],['pk','Preschool']].map(([g,t])=>{const L=waitL(g);return nqH(t,L.length,g)+(L.length?nqL('Age at start','Preferred start','Toured')+L.map(e=>nqR(e,[ageSt(e),stD(e),tourD(e)?esc(sY(tourD(e))):e.toured?'Not set':'Not yet'],{star:1,sub:[e.sib&&'Sibling at Clarke',enOff(e)],act:anySpot(e)?nqB('data-ta="offer"',e.id,'Offer a spot','p1'):'<span class="p4">No spot opening yet</span>'})).join(''):nqE('No one waiting.'))+`<button type="button" class="enlk nq9" data-wa="${g}">+ Add to ${t} waitlist</button>`}).join('');
+const wtList=()=>`<div class="nqsp">${nqH('Upcoming Spots','')}${[1,2,3].map(spotCard).join('')}</div>`+[['it','Infant &amp; Toddler'],['pk','Preschool']].map(([g,t])=>{const L=waitL(g);return nqH(t,L.length,g)+(L.length?nqL('Age at start','Preferred start','Toured')+L.map(e=>nqR(e,[ageSt(e),stD(e),tourD(e)?esc(sY(tourD(e))):e.toured?'Not set':'Not yet'],{star:1,sub:[e.sib&&'Sibling at Clarke',enOff(e)],act:anySpot(e)?nqB('data-ta="offer"',e.id,'Offer a spot','p1'):'<span class="p4">No spot opening yet</span>'})).join(''):nqE('No one waiting.'))+`<button type="button" class="enlk nq9" data-wa="${g}">+ Add to ${t} waitlist</button>`}).join('');
 /* the three things a family sends, kept on the Enrolled tab: each has an Attach button, which turns into a green Attached with a check after it */
 const NEED=[['reg','Form','Registration form'],['pol','Policy','Daycare policy'],['dep','Deposit','Deposit']],docsOf=e=>(e.stage==='enr'?(kidOf(enFam(e)||{}).docs):e.docs)||{},setDocs=(e,D)=>{if(e.stage==='enr'){const f=enFam(e);return!!f&&kidSet(f,{docs:D})}const was=e.docs;e.docs=D;if(save())return true;e.docs=was;save();return false},hasN=(e,k)=>(k==='dep'&&!!e.dep)||CLK.hasFile(docsOf(e)[k]),needs=e=>NEED.filter(([k])=>!hasN(e,k)),
   chkI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500 10 17.500 19.500 7"/></svg>',
