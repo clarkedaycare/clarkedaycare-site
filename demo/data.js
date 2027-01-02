@@ -11,7 +11,7 @@ function statHols(y){if(HC[y])return HC[y];const nth=(m,wd,n)=>{let d=new Date(y
   const vic=(()=>{let d=new Date(y,4,24);while(d.getDay()!==1)d.setDate(d.getDate()-1);return key(d)})();
   const gf=(()=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;const t=new Date(y,mo-1,da);t.setDate(t.getDate()-2);return key(t)})();
   return HC[y]={[y+'-01-01']:"New Year's Day",[nth(2,1,3)]:'Family Day',[gf]:'Good Friday',[vic]:'Victoria Day',[y+'-07-01']:'Canada Day',[nth(8,1,1)]:'B.C. Day',[nth(9,1,1)]:'Labour Day',[y+'-09-30']:'Truth and Reconciliation Day',[nth(10,1,2)]:'Thanksgiving',[y+'-11-11']:'Remembrance Day',[y+'-12-25']:'Christmas Day'}}return statHols})();
-const closures=()=>{if(PC.closures)return PC.closures;const y=new Date().getFullYear();return[{id:'c1',name:'Winter break',from:y+'-12-24',to:(y+1)+'-01-01'},{id:'c2',name:'Summer break',from:(y+1)+'-08-23',to:(y+1)+'-08-27'}]};
+const closures=()=>{if(PC.closures)return PC.closures;const N=new Date(),y=N.getFullYear()-(N.getMonth()<6?1:0);return[{id:'c1',name:'Winter break',from:y+'-12-24',to:(y+1)+'-01-01'},{id:'c2',name:'Summer break',from:(y+1)+'-08-23',to:(y+1)+'-08-27'}]};
 const holName=d=>statHols(+d.slice(0,4))[d]||'',brk=d=>closures().find(c=>c.from<=d&&d<=c.to),wkend=d=>{const w=new Date(d+'T12:00').getDay();return w===0||w===6};
 const open=d=>!wkend(d)&&!holName(d)&&!brk(d);
 const sampleEvents=()=>{const T=keyOf(new Date());const Y=+T.slice(0,4)-(+T.slice(5,7)<7?1:0),D=Y+'-12-',J=(Y+1)+'-01-';
@@ -39,7 +39,8 @@ function mk(off,full){const d=new Date();d.setDate(d.getDate()-off);const now=ne
   if(off===0)delete kids.k2;
   S.forEach((x,i)=>{const h=SH[i],v=((off*3+i*5)%5)-2;const r={name:x[0],role:x[1],shift:x[3],room:x[2],in:at(h[0],h[1]+v)};if(!ok(r.in))return;if(full)r.out=at(h[2],h[3]-v);staff['s'+i]=r});if(off===0)Object.keys(staff).forEach(k=>{if(staff[k].name==='Priya Sharma')delete staff[k]});
   store['days/'+key(d)]={date:key(d),kids,staff}}
-mk(0,false);mk(1,true);mk(2,true);for(let o=3;o<=45;o++){const d=new Date();d.setDate(d.getDate()-o);if(d.getDay()%6)mk(o,true)}
+/* only days the centre was open */
+for(let o=0;o<=45;o++){const d=new Date();d.setDate(d.getDate()-o);if(open(key(d)))mk(o,o>0)}
 {const T=new Date(),K=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const Y=T.getFullYear();
  for(let i=0;i<38;i++){const c=store['children/k'+i];const age=c.room<3?1+(i%2):3+(i%2);const d=new Date(Y-age,(i*5)%12,1+(i*7)%27);c.bday=K(d)}
  const rel=(i,off,age)=>{const d=new Date(T);d.setDate(d.getDate()+off);d.setFullYear(d.getFullYear()-age);store['children/k'+i].bday=K(d)};rel(6,0,2);rel(10,9,2);rel(1,16,1);rel(20,5,2);rel(30,12,4);
@@ -58,23 +59,20 @@ mk(0,false);mk(1,true);mk(2,true);for(let o=3;o<=45;o++){const d=new Date();d.se
  const PF=['Sarah','David','Amy','Jason','Mei','Ravi','Laura','Tom','Nadia','Chris','Hana','Omar'],GP=['Grandma','Grandpa','Auntie','Uncle'];
  Object.keys(store).filter(k=>k.startsWith('children/')).forEach((k,i)=>{const c=store[k];const ph=n=>'604-555-'+String(1000+((i*37+n*13)%9000)).padStart(4,'0');
   c.pickups=i%4===3?[]:[{name:PF[i%12]+' '+c.last,phone:ph(1)},{name:PF[(i+5)%12]+' '+c.last,phone:ph(2)}].concat(i%3===0?[{name:GP[i%4]+' '+['Rose','Peter','Joan','Frank'][i%4]+' '+c.last,phone:ph(3)}]:[]);
-  c.docs={};if(![4,13,25].includes(i))c.docs.reg={name:'Registration Form.pdf',sample:true,title:'Registration Form',who:c.first+' '+c.last,at:ago(40+i)};if(![4,22,33].includes(i))c.docs.pol={name:'Daycare Policy.pdf',sample:true,title:'Daycare Policy (signed)',who:c.first+' '+c.last,at:ago(38+i)}});
+  c.docs={};c.docs.reg={name:'Registration Form.pdf',sample:true,title:'Registration Form',who:c.first+' '+c.last,at:ago(40+i)};c.docs.pol={name:'Daycare Policy.pdf',sample:true,title:'Daycare Policy (signed)',who:c.first+' '+c.last,at:ago(38+i)}});
  const al={k2:'Peanuts, tree nuts',k12:'Eggs',k20:'Dairy',k31:'Bee stings',k7:'Penicillin'};Object.entries(al).forEach(([id,t])=>{if(store['children/'+id])Object.assign(store['children/'+id],{allergy:true,allergyList:t})});
  const cr=(nm,t,exp)=>({name:t+'.pdf',sample:true,title:t,who:nm,at:ago(120),exp});
  Object.keys(store).filter(k=>k.startsWith('staff/')).forEach((k,i)=>{const p=store[k];p.creds={cert:cr(p.name,'Certification',inM(30+i)),fa:cr(p.name,'First Aid',inM(14+i*2)),crc:cr(p.name,'Criminal Record Check',inM(40+i))}});
- const sp=i=>store['staff/s'+i];sp(1).creds.fa.exp=inM(2,4);sp(4).creds.fa.exp=inM(0,-10);sp(6).creds.crc.exp=inM(5,-3);delete sp(7).creds.cert;}
-
-/* one educator forgot to clock out, about a week ago */
-{const d=new Date();d.setDate(d.getDate()-5);while(d.getDay()!==3)d.setDate(d.getDate()-1);const x=store['days/'+key(d)];if(x&&x.staff.s4)delete x.staff.s4.out}
+ const sp=i=>store['staff/s'+i];sp(1).creds.fa.exp=inM(2,4);sp(6).creds.crc.exp=inM(5,-3);}
 
 /* a sample swap: Maria opens for Priya on a Friday soon */
 {const d=new Date();d.setDate(d.getDate()+2);let i=0;while((d.getDay()!==5||!open(key(d)))&&i++<60)d.setDate(d.getDate()+1);store['staff/s0'].dayS={[key(d)]:{s:'8:30-17:30'}};store['staff/s1'].dayS={[key(d)]:{s:'7:30-16:30'}}}
 
 /* today so far: some have gone home already, and one parent reported an absence */
-{const now=new Date(),x=store['days/'+key(now)],at=(h,m)=>{const t=new Date(now);t.setHours(h,m,0,0);return t};
+{const now=new Date(),x=store['days/'+key(now)],at=(h,m)=>{const t=new Date(now);t.setHours(h,m,0,0);return t};if(open(key(now))){
  Object.keys(x.kids).forEach((id,n)=>{const r=x.kids[id],t=id==='k9'?at(15,31):at(...TO[(n*7)%16]);if(r.in&&!r.out&&t<=now)r.out=t.toISOString()});
  Object.keys(x.staff).forEach(id=>{const h=SH[+id.slice(1)],t=at(h[2],h[3]);if(x.staff[id].in&&t<=now)x.staff[id].out=t.toISOString()});
- if(now.getDay()%6)x.kids.k3={name:'Noah Kim',room:1,staffNotes:{pq:{by:'Parent',text:'Home with a cold',at:at(6,50).toISOString(),from:key(now),to:key(now)}}}}
+ x.kids.k3={name:'Noah Kim',room:1,staffNotes:{pq:{by:'Parent',text:'Home with a cold',at:at(6,50).toISOString(),from:key(now),to:key(now)}}}}}
 
 /* ---------- saved changes: only what someone really changed is kept, on top of the samples ---------- */
 const base=clone(store),subs=[];
